@@ -112,6 +112,11 @@ model PartnerStaff {
   userId    String?
   // MANAGER | CHECKIN_STAFF
   role      String   @default("CHECKIN_STAFF")
+  // İctimai vitrin üçün profil məlumatları (Partnyorlar səhifəsi)
+  fullName  String?
+  position  String?
+  photoUrl  String?
+  bio       String?
   invitedAt DateTime @default(now())
   // isActive: dəvət qəbul edilib (şifrə yaradıb) və hesabı açıqdır
   isActive  Boolean  @default(false)

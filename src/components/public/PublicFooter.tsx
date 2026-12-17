@@ -25,6 +25,7 @@ export function PublicFooter() {
           <div>
             <h4 className="text-sm font-bold text-slate-900">Vitrin</h4>
             <ul className="mt-3 space-y-2 text-sm text-slate-500">
+              <li><Link className="hover:text-green-700" href="/partnyorlar">Partnyorlar və komandaları</Link></li>
               <li><Link className="hover:text-green-700" href="/turlar">Canlı turlar</Link></li>
               <li><Link className="hover:text-green-700" href="/mekanlar">Canlı məkanlar</Link></li>
               <li><Link className="hover:text-green-700" href="/qiymetler">Abunə paketləri</Link></li>

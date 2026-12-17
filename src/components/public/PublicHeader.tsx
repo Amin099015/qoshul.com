@@ -6,6 +6,7 @@ import { QosulWordmark } from "@/components/ui/Logo";
 
 // Bölmə 3.1 — Üst Naviqasiya. QEYD: B2C elementləri (səbət, axtarış, profil) QADAĞANDIR.
 const NAV = [
+  { href: "/partnyorlar", label: "Partnyorlar" },
   { href: "/turlar", label: "Turlar" },
   { href: "/mekanlar", label: "Məkanlar" },
   { href: "/#nece-isleyir", label: "Necə işləyir?" },

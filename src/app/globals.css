@@ -23,9 +23,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5 {
-  font-family: var(--font-display);
-  color: #0F172A; /* Heading Dark */
+/* Başlıq tiqoqrafiyası — @layer base DAXİLİNDƏ: Tailwind-in text-* utilitaları
+   (sonrakı utilities layer) bu rəngi üstələyə bilsin (məs. tünd fonda text-white). */
+@layer base {
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    color: #0F172A; /* Heading Dark */
+  }
 }
 
 /* Leaflet xəritə z-index düzəlişi */

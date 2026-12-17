@@ -42,7 +42,8 @@ async function main() {
 
   // ---- 1. Brend & ictimai səhifələr (QA 1, 2, 16) ----
   for (const [path, mustContain] of [
-    ["/", "Biznesini Qoşul ilə idarə et"],
+    ["/", "komandanı nümayiş et"],
+    ["/partnyorlar", "Partnyorlar və komandaları"],
     ["/turlar", "Canlı turlar"],
     ["/mekanlar", "Canlı məkanlar"],
     ["/qiymetler", "Abunə paketləri"],

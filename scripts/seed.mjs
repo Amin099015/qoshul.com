@@ -29,6 +29,12 @@ function cover(category, title, c1, c2, icon) {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
+// Partnyor loqotipi — monogram kvadrat (offline-safe SVG)
+function logo(initials, c1, c2) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#g)"/><circle cx="104" cy="24" r="34" fill="#fff" opacity="0.12"/><circle cx="18" cy="112" r="40" fill="#fff" opacity="0.08"/><text x="64" y="82" text-anchor="middle" font-family="Arial" font-size="52" font-weight="bold" fill="#ffffff">${initials}</text></svg>`;
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
 async function main() {
   console.log("🌱 Qoşul seed başlayır...");
 
@@ -82,7 +88,18 @@ async function main() {
     data: { appNumber: "APP-2026-0401", type: "TOUR", businessName: "Xəzər Travel", phone: "+994 50 200 10 10", email: "info@xezertravel.az", category: "Daxili turlar", subcategory: "Region turu", lat: 40.4093, lng: 49.8671, addressText: "Bakı, İçərişəhər, Qız Qalası yanı", fleetDescription: "3 minibus və 1 avtobus", photosJson: JSON.stringify([cover("Xəzər Travel", "Xəzər Travel", "#15803D", "#22c55e", "🚌")]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 40 * 86400000) },
   });
   const tourPartner = await prisma.partner.create({
-    data: { applicationId: tourApp.id, ownerUserId: tourUser.id, type: "TOUR", name: "Xəzər Travel", verifiedBadge: true, status: "ACTIVE" },
+    data: { applicationId: tourApp.id, ownerUserId: tourUser.id, type: "TOUR", name: "Xəzər Travel", logoUrl: logo("XT", "#15803D", "#22c55e"), verifiedBadge: true, status: "ACTIVE" },
+  });
+
+  // Xəzər Travel komandası — ictimai vitrində görünən işçi profilləri
+  await prisma.partnerStaff.createMany({
+    data: [
+      { partnerId: tourPartner.id, email: "elnur@xezertravel.az", userId: tourUser.id, role: "MANAGER", fullName: "Elnur Xəlilov", position: "Kuruluş Direktoru", photoUrl: "/avatars/elnur.png", bio: "15 il turizm sektorunda — Qafqaz və İpək Yolu marşrutlarının uzmanı. Xəzər Travel-i 2011-ci ildə qurub.", isActive: true },
+      { partnerId: tourPartner.id, email: "tural@xezertravel.az", role: "MANAGER", fullName: "Tural Əhmədov", position: "Tur Meneceri", photoUrl: "/avatars/tural.png", bio: "Marşrut planlaşdırması və qrup loqistikası. Hər ay 20+ daxili turun təşkilatını idarə edir.", isActive: true },
+      { partnerId: tourPartner.id, email: "nermin@xezertravel.az", role: "CHECKIN_STAFF", fullName: "Nərmin Sultanova", position: "Baş Bələdçi", photoUrl: "/avatars/nermin.png", bio: "Sertifikatlı bələdçi — Qəbələ, Şəki və Şuşa tarixi yerlərinin canlı hekayəçisi.", isActive: true },
+      { partnerId: tourPartner.id, email: "kenan@xezertravel.az", role: "CHECKIN_STAFF", fullName: "Kənan Qasımov", position: "Sürücü-Bələdçi", photoUrl: "/avatars/kenan.png", bio: "25 il dağ yollarında stajı olan peşəkar sürücü. Sprinter və midibus parkının cavabdehi.", isActive: true },
+      { partnerId: tourPartner.id, email: "leyla@xezertravel.az", role: "CHECKIN_STAFF", fullName: "Ləyla İsmayılova", position: "Rezervasiya Əməkdaşı", photoUrl: "/avatars/leyla.png", bio: "Qoşul tətbiqi üzərindən gələn rezervasiyaları qəbul edir, oturacaq düzülüşünü izləyir.", isActive: true },
+    ],
   });
   const tourSub = await prisma.subscription.create({
     data: { partnerId: tourPartner.id, planId: proPlan.id, status: "ACTIVE", startAt: new Date(Date.now() - 5 * 86400000), endAt: daysFromNow(25), amountAzn: 99 },
@@ -97,7 +114,17 @@ async function main() {
     data: { appNumber: "APP-2026-0402", type: "VENUE", businessName: "Nurgül Lounge", phone: "+994 55 300 20 20", email: "info@nurgul.az", category: "Lounge", subcategory: "Music lounge", priceTier: 3, lat: 40.3863, lng: 49.8606, addressText: "Bakı, Nərimanov r-nu, Ə. Haqverdiyev pr. 12", capacity: 120, areaSqm: 240, openTime: "10:00", closeTime: "23:00", amenitiesJson: JSON.stringify(["Wi-Fi", "Parkinq", "Canlı musiqi", "VIP otaq", "Terassa / Bağ", "Kredit kartı ilə ödəniş"]), photosJson: JSON.stringify([cover("Lounge", "Nurgül Lounge", "#F97316", "#fbbf24", "🎵")]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 30 * 86400000) },
   });
   const venuePartner = await prisma.partner.create({
-    data: { applicationId: venueApp.id, ownerUserId: venueUser.id, type: "VENUE", name: "Nurgül Lounge", verifiedBadge: true, status: "ACTIVE" },
+    data: { applicationId: venueApp.id, ownerUserId: venueUser.id, type: "VENUE", name: "Nurgül Lounge", logoUrl: logo("NL", "#EA580C", "#fbbf24"), verifiedBadge: true, status: "ACTIVE" },
+  });
+
+  // Nurgül Lounge komandası — ictimai vitrində görünən işçi profilləri
+  await prisma.partnerStaff.createMany({
+    data: [
+      { partnerId: venuePartner.id, email: "nurgul@nurgul.az", userId: venueUser.id, role: "MANAGER", fullName: "Nurgül Əliyeva", position: "Kuruluşçu və Menecer", photoUrl: "/avatars/nurgul.png", bio: "Nurgül Lounge-un sahibi — 12 illik hospitality təcrübəsi, terrassa konseptinin müəllifi.", isActive: true },
+      { partnerId: venuePartner.id, email: "shebnem@nurgul.az", role: "MANAGER", fullName: "Şəbnəm Rəhimova", position: "Baş Hostess", photoUrl: "/avatars/shebnem.png", bio: "Zona düzülüşü və masa rezervasiyalarının koordinasiyası. Qonaq qarşılama axınının cavabdehi.", isActive: true },
+      { partnerId: venuePartner.id, email: "elvin@nurgul.az", role: "CHECKIN_STAFF", fullName: "Elvin Yusifov", position: "Baş Barista", photoUrl: "/avatars/elvin.png", bio: "Kofe bar meneceri — xüsusi qovurma və mövsümi kokteyl kartının yaradıcısı.", isActive: true },
+      { partnerId: venuePartner.id, email: "zaur@nurgul.az", role: "CHECKIN_STAFF", fullName: "Zaur Məmmədli", position: "Check-in Əməkdaşı", photoUrl: "/avatars/zaur.png", bio: "Qoşul QR biletlərini oxuyur, gecə keçidlərini qeydə alır — VIP qonaqların kontakt nöqtəsi.", isActive: true },
+    ],
   });
   const venueSub = await prisma.subscription.create({
     data: { partnerId: venuePartner.id, planId: proPlan.id, status: "ACTIVE", startAt: new Date(Date.now() - 2 * 86400000), endAt: daysFromNext(28), amountAzn: 99 },
@@ -211,6 +238,7 @@ async function main() {
   const counts = {
     users: await prisma.user.count(),
     partners: await prisma.partner.count(),
+    staff: await prisma.partnerStaff.count(),
     tours: await prisma.tour.count(),
     venues: await prisma.venue.count(),
     reservations: await prisma.reservation.count(),

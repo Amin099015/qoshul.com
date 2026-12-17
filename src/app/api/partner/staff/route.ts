@@ -19,6 +19,10 @@ export async function GET() {
       email: s.email,
       role: s.role,
       isActive: s.isActive,
+      fullName: s.fullName,
+      position: s.position,
+      photoUrl: s.photoUrl,
+      bio: s.bio,
       invitedAt: s.invitedAt.toISOString(),
     }))
   );
@@ -27,6 +31,8 @@ export async function GET() {
 const postSchema = z.object({
   email: z.string().email("Düzgün e-poçt daxil edin"),
   role: z.enum(["MANAGER", "CHECKIN_STAFF"]),
+  fullName: z.string().trim().min(2, "İşçinin adı ən azı 2 simvol olmalıdır").max(120).optional(),
+  position: z.string().trim().min(2, "Vəzifə ən azı 2 simvol olmalıdır").max(120).optional(),
 });
 
 export async function POST(req: Request) {
@@ -53,7 +59,14 @@ export async function POST(req: Request) {
   if (exists) return NextResponse.json({ error: "Bu e-poçt artıq işçi kimi əlavə edilib." }, { status: 409 });
 
   const staff = await prisma.partnerStaff.create({
-    data: { partnerId, email, role: parsed.data.role },
+    data: {
+      partnerId,
+      email,
+      role: parsed.data.role,
+      // İctimai vitrin üçün profil məlumatları (Partnyorlar səhifəsində görünür)
+      ...(parsed.data.fullName ? { fullName: parsed.data.fullName } : {}),
+      ...(parsed.data.position ? { position: parsed.data.position } : {}),
+    },
   });
 
   await audit({
@@ -62,10 +75,43 @@ export async function POST(req: Request) {
     action: "STAFF_INVITED",
     entityType: "partner_staff",
     entityId: staff.id,
-    metadata: { email, role: parsed.data.role },
+    metadata: { email, role: parsed.data.role, fullName: parsed.data.fullName ?? null },
   });
 
-  return NextResponse.json({ ok: true, message: `Dəvət ${email} ünvanına göndərildi.` }, { status: 201 });
+  return NextResponse.json({ ok: true, message: `Dəvət ${email} ünvanına göndərildi — profil «Partnyorlar» vitrinində görünəcək.` }, { status: 201 });
+}
+
+// PATCH /api/partner/staff — işçi profilini (ad, vəzifə, bio) yenilə
+const patchSchema = z.object({
+  id: z.string().uuid(),
+  fullName: z.string().trim().min(2).max(120).optional(),
+  position: z.string().trim().min(2).max(120).optional(),
+  bio: z.string().trim().max(400).optional(),
+});
+
+export async function PATCH(req: Request) {
+  const session = await requirePartner();
+  if (!session) return NextResponse.json({ error: "Partnyor girişi tələb olunur." }, { status: 401 });
+
+  const body = await req.json().catch(() => null);
+  const parsed = patchSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Profil məlumatları yanlışdır." }, { status: 400 });
+
+  const { id, ...fields } = parsed.data;
+  const staff = await prisma.partnerStaff.findFirst({ where: { id, partnerId: session.partnerId! } });
+  if (!staff) return NextResponse.json({ error: "İşçi tapılmadı." }, { status: 404 });
+
+  await prisma.partnerStaff.update({ where: { id }, data: fields });
+  await audit({
+    actorId: session.uid,
+    actorEmail: session.email,
+    action: "STAFF_PROFILE_UPDATED",
+    entityType: "partner_staff",
+    entityId: id,
+    metadata: fields,
+  });
+
+  return NextResponse.json({ ok: true, message: "İşçi profili yeniləndi." });
 }
 
 export async function DELETE(req: Request) {

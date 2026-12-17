@@ -1,16 +1,19 @@
 "use client";
 
 // Şirkət Profili & İşçilər — /panel/tenzimlemeler (Bölmə 7: Tənzimləmələr)
-// İşçi (Staff) əlavə etmə, şifrə dəyişmə.
+// İşçi (Staff) əlavə etmə (ad+vəzifə ilə — ictimai vitrin profili), şifrə dəyişmə.
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Button, Alert, inputCls, Badge } from "@/components/ui/kit";
 import { fmtDate } from "@/lib/utils";
 
-interface StaffRow { id: string; email: string; role: string; isActive: boolean; invitedAt: string }
+interface StaffRow { id: string; email: string; role: string; isActive: boolean; fullName?: string | null; position?: string | null; photoUrl?: string | null; bio?: string | null; invitedAt: string }
 
 export function SettingsClient({ partnerName, partnerType }: { partnerName: string; partnerType: string }) {
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [newEmail, setNewEmail] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newPosition, setNewPosition] = useState("");
   const [newRole, setNewRole] = useState("CHECKIN_STAFF");
   const [staffMsg, setStaffMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pwd, setPwd] = useState({ current: "", next: "", confirm: "" });
@@ -36,13 +39,15 @@ export function SettingsClient({ partnerName, partnerType }: { partnerName: stri
     const res = await fetch("/api/partner/staff", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: newEmail.trim().toLowerCase(), role: newRole }),
+      body: JSON.stringify({ email: newEmail.trim().toLowerCase(), role: newRole, fullName: newName.trim() || undefined, position: newPosition.trim() || undefined }),
     });
     const d = await res.json();
     setBusy(false);
     if (!res.ok) { setStaffMsg({ ok: false, text: d.error ?? "İşçi əlavə edilə bilmədi." }); return; }
     setStaffMsg({ ok: true, text: d.message ?? "Dəvət göndərildi." });
     setNewEmail("");
+    setNewName("");
+    setNewPosition("");
     load();
   }
 
@@ -89,23 +94,31 @@ export function SettingsClient({ partnerName, partnerType }: { partnerName: stri
       {/* İşçilər */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-bold text-slate-900">İşçi (Staff) hesabları</h2>
-        <p className="mt-1 text-xs text-slate-500">Dəvət edilmiş işçi /giris-də e-poçtu ilə qoşulub şifrə yaradır. Check-in personalı yalnız rezervasiya oxuya bilir.</p>
+        <p className="mt-1 text-xs text-slate-500">
+          Ad və vəzifə yazdığınız işçi profili <Link href="/partnyorlar" className="font-semibold text-green-700 underline underline-offset-2">Partnyorlar</Link> səhifəsində hamıya açıq görünür.
+          Dəvət edilmiş işçi /giris-də e-poçtu ilə qoşulub şifrə yaradır. Check-in personalı yalnız rezervasiya oxuya bilir.
+        </p>
 
         {staffMsg && <div className="mt-3"><Alert tone={staffMsg.ok ? "success" : "error"}>{staffMsg.text}</Alert></div>}
 
-        <div className="mt-4 flex flex-wrap gap-3">
-          <input className={`${inputCls} max-w-xs flex-1`} placeholder="isçi@sirket.az" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
-          <select className={`${inputCls} max-w-[180px]`} value={newRole} onChange={(e) => setNewRole(e.target.value)}>
-            <option value="CHECKIN_STAFF">Check-in işçisi</option>
-            <option value="MANAGER">Menecer</option>
-          </select>
-          <Button loading={busy} onClick={inviteStaff}>İşçi dəvət et</Button>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <input className={inputCls} placeholder="Ad Soyad (məs. Tural Əhmədov)" value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <input className={inputCls} placeholder="Vəzifə (məs. Baş Bələdçi)" value={newPosition} onChange={(e) => setNewPosition(e.target.value)} />
+          <input className={inputCls} placeholder="isçi@sirket.az" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
+          <div className="flex gap-2">
+            <select className={`${inputCls} flex-1`} value={newRole} onChange={(e) => setNewRole(e.target.value)}>
+              <option value="CHECKIN_STAFF">Check-in işçisi</option>
+              <option value="MANAGER">Menecer</option>
+            </select>
+            <Button loading={busy} onClick={inviteStaff}>Dəvət et</Button>
+          </div>
         </div>
 
         <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-bold text-slate-500">
+                <th className="px-4 py-2.5">İşçi</th>
                 <th className="px-4 py-2.5">E-poçt</th>
                 <th className="px-4 py-2.5">Rol</th>
                 <th className="px-4 py-2.5">Status</th>
@@ -115,10 +128,26 @@ export function SettingsClient({ partnerName, partnerType }: { partnerName: stri
             </thead>
             <tbody className="divide-y divide-slate-100">
               {staff.length === 0 ? (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-400">Hələ işçi əlavə edilməyib.</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-400">Hələ işçi əlavə edilməyib.</td></tr>
               ) : staff.map((s) => (
                 <tr key={s.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-semibold text-slate-800">{s.email}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full ${s.photoUrl ? "" : "bg-gradient-to-br from-green-600 to-emerald-400 text-xs font-bold text-white"}`}>
+                        {s.photoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={s.photoUrl} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          (s.fullName ?? "?").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-slate-800">{s.fullName ?? "—"}</p>
+                        {s.position && <p className="truncate text-xs text-green-700">{s.position}</p>}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-500">{s.email}</td>
                   <td className="px-4 py-3"><Badge tone={s.role === "MANAGER" ? "blue" : "slate"}>{s.role === "MANAGER" ? "Menecer" : "Check-in işçisi"}</Badge></td>
                   <td className="px-4 py-3"><Badge tone={s.isActive ? "green" : "yellow"}>{s.isActive ? "Aktiv" : "Dəvət gözləyir"}</Badge></td>
                   <td className="px-4 py-3 text-xs text-slate-500">{fmtDate(s.invitedAt)}</td>
