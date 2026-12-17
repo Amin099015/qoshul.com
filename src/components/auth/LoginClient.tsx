@@ -1,0 +1,221 @@
+"use client";
+
+// KODLA GİRİŞ — Bölmə 6.2: 2 tab + şifrə yaratma addımı
+// Tab 1: 'Təsdiq kodum var (İlk giriş)' — e-poçt + QSL-XXXX-XX kod
+// Tab 2: 'Partnyor girişi' — e-poçt + şifrə (Super Admin də buradan girir)
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Tabs, Alert, inputCls, Button } from "@/components/ui/kit";
+import { QosulMascots } from "@/components/ui/Logo";
+
+type Step = "login" | "set-password";
+
+export function LoginClient() {
+  const router = useRouter();
+  const [tab, setTab] = useState<"code" | "login">("code");
+  const [step, setStep] = useState<Step>("login");
+
+  // Tab 1
+  const [codeEmail, setCodeEmail] = useState("");
+  const [code, setCode] = useState("");
+  // Şifrə addımı
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  // Tab 2
+  const [email, setEmail] = useState("");
+  const [pwd, setPwd] = useState("");
+
+  const [error, setError] = useState("");
+  const [warn, setWarn] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [okMsg, setOkMsg] = useState("");
+
+  async function verifyCode(e: React.FormEvent) {
+    e.preventDefault();
+    setError(""); setWarn(""); setOkMsg("");
+    if (!codeEmail.trim() || !code.trim()) {
+      setError("E-poçt və təsdiq kodu sahələrini doldurun.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/verify-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: codeEmail.trim(), code: code.trim() }),
+      });
+      const data = await res.json();
+      if (res.status === 429) {
+        setError(data.error ?? "Giriş müvəqqəti bloklandı.");
+        return;
+      }
+      if (!res.ok) {
+        setError(data.error ?? "Kod yoxlanıla bilmədi.");
+        if (data.remaining !== undefined && data.remaining <= 2) {
+          setWarn(`Diqqət: daha ${data.remaining} səhv cəhd hüququnuz qalıb — sonrakı səhv 15 dəqiqəlik blok yaradır.`);
+        }
+        return;
+      }
+      setOkMsg("Kod təsdiqləndi — artıq daimi şifrənizi təyin edin.");
+      setStep("set-password");
+    } catch {
+      setError("Şəbəkə xətası — yenidən cəhd edin.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitSetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setError(""); setWarn("");
+    if (password.length < 8) { setError("Şifrə ən azı 8 simvol olmalıdır."); return; }
+    if (password !== confirmPassword) { setError("Şifrələr üst-üstə düşmür."); return; }
+    if (fullName.trim().length < 2) { setError("Ad və soyadınızı yazın."); return; }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/set-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password, confirmPassword, fullName: fullName.trim(), phone: phone.trim() || undefined }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Şifrə təyin edilə bilmədi."); return; }
+      router.push("/panel");
+      router.refresh();
+    } catch {
+      setError("Şəbəkə xətası — yenidən cəhd edin.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function login(e: React.FormEvent) {
+    e.preventDefault();
+    setError(""); setWarn(""); setOkMsg("");
+    if (!email.trim() || !pwd) { setError("E-poçt və şifrəni daxil edin."); return; }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password: pwd }),
+      });
+      const data = await res.json();
+      if (res.status === 429) { setError(data.error ?? "Giriş müvəqqəti bloklandı."); return; }
+      if (!res.ok) {
+        setError(data.error ?? "Giriş alınmadı.");
+        if (data.remaining !== undefined && data.remaining <= 2) {
+          setWarn(`Diqqət: daha ${data.remaining} səhv cəhd hüququnuz qalıb.`);
+        }
+        return;
+      }
+      router.push(data.redirect ?? "/panel");
+      router.refresh();
+    } catch {
+      setError("Şəbəkə xətası — yenidən cəhd edin.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        {step === "login" ? (
+          <>
+            <div className="mb-6 text-center">
+              <h1 className="text-2xl font-extrabold text-slate-900">
+                {tab === "code" ? "Kodla giriş" : "Partnyor girişi"}
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-500">
+                {tab === "code" ? "İlk aktivləşdirmə — təsdiq kodu ilə" : "Artıq aktivləşdirilmiş hesablar üçün"}
+              </p>
+            </div>
+
+            {error && <div className="mb-4"><Alert tone="error">{error}</Alert></div>}
+            {warn && <div className="mb-4"><Alert tone="warning">{warn}</Alert></div>}
+            {okMsg && <div className="mb-4"><Alert tone="success">{okMsg}</Alert></div>}
+
+            <Tabs
+              active={tab}
+              onChange={(t) => { setTab(t as "code" | "login"); setError(""); setWarn(""); }}
+              tabs={[
+                { id: "code", label: "Təsdiq kodum var (İlk giriş)", icon: "🔑" },
+                { id: "login", label: "Partnyor girişi", icon: "🔓" },
+              ]}
+            />
+
+            {tab === "code" ? (
+              <form onSubmit={verifyCode} className="mt-6 space-y-5">
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold text-slate-700">Müraciət zamanı yazdığınız e-poçt</span>
+                  <input type="email" className={inputCls} placeholder="info@sirket.az" value={codeEmail} onChange={(e) => setCodeEmail(e.target.value)} />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold text-slate-700">Təsdiq kodu</span>
+                  <input className={`${inputCls} font-mono tracking-widest`} placeholder="məs. QSL-84K9-2M" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+                  <span className="mt-1 block text-xs text-slate-400">Kod tək istifadəlikdir, e-poçta bağlıdır və 72 saat keçərlidir.</span>
+                </label>
+                <Button type="submit" full size="lg" loading={busy}>Təsdiqlə və paneli aç</Button>
+              </form>
+            ) : (
+              <form onSubmit={login} className="mt-6 space-y-5">
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold text-slate-700">E-poçt</span>
+                  <input type="email" className={inputCls} placeholder="info@sirket.az" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold text-slate-700">Şifrə</span>
+                  <input type="password" className={inputCls} placeholder="••••••••" value={pwd} onChange={(e) => setPwd(e.target.value)} />
+                </label>
+                <Button type="submit" full size="lg" loading={busy}>Daxil ol</Button>
+                <p className="text-center text-xs text-slate-400">
+                  Şifrəni unutmusunuzsa Qoşul komandası sizə sıfırlama kodu göndərənə qədər gözləyin.
+                </p>
+              </form>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="mb-6 text-center">
+              <QosulMascots className="mb-2" />
+              <h1 className="text-2xl font-extrabold text-slate-900">Şifrənizi təyin edin</h1>
+              <p className="mt-1.5 text-sm text-slate-500">Kod təsdiqləndi — ilk girişdən sonra bu kod bağlanacaq (tək istifadəlikdir).</p>
+            </div>
+
+            {error && <div className="mb-4"><Alert tone="error">{error}</Alert></div>}
+
+            <form onSubmit={submitSetPassword} className="space-y-5">
+              <div className="grid grid-cols-2 gap-4">
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold text-slate-700">Ad və soyad</span>
+                  <input className={inputCls} placeholder="Elnur Məmmədov" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold text-slate-700">Telefon</span>
+                  <input className={inputCls} placeholder="+994 50 000 00 00" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </label>
+              </div>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-slate-700">Şifrə</span>
+                <input type="password" className={inputCls} placeholder="ən azı 8 simvol" value={password} onChange={(e) => setPassword(e.target.value)} />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-semibold text-slate-700">Şifrə təkrarı</span>
+                <input type="password" className={inputCls} placeholder="şifrəni yenidən yazın" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+              </label>
+              <Button type="submit" full size="lg" loading={busy}>Şifrəni təyin et və panelə keç</Button>
+            </form>
+          </>
+        )}
+      </div>
+
+      <div className="mt-5 rounded-xl bg-blue-50 px-4 py-3 text-center text-xs leading-relaxed text-blue-700">
+        Təhlükəsizlik: 5 ardıcıl səhv kod cəhdindən sonra giriş 15 dəqiqəlik bloklanır.
+        Kodlar bazada SHA-256 hash şəklində saxlanılır.
+      </div>
+    </div>
+  );
+}
