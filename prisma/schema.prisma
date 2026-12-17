@@ -1,0 +1,340 @@
+// Qoşul B2B Veb Platforması — Vahid Verilənlər Bazası Sxemi
+// Single Source of Truth: Veb ↔ Mobil Tətbiq eyni bazadan oxuyur/yazır.
+// Bölmə 10 — Məlumat Bazası Sxemi (11 əsas cədvəl + dəstəkçi cədvəllər)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("QOSUL_DB_URL")
+}
+
+// 1. users
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String?
+  // USER | PARTNER_ADMIN | PARTNER_STAFF | SUPER_ADMIN
+  role         String
+  fullName     String
+  phone        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  partnerOwned     Partner?      @relation("PartnerOwner")
+  auditLogs        AuditLog[]    @relation("AuditActor")
+  reservationsMade Reservation[] @relation("ReservationUser")
+}
+
+// 2. partner_applications
+model PartnerApplication {
+  id           String    @id @default(uuid())
+  // Unikal müraciət nömrəsi, məs. APP-2026-0412
+  appNumber    String    @unique
+  // VENUE | TOUR
+  type         String
+  businessName String
+  phone        String
+  email        String
+  category     String?
+  subcategory  String?
+  // 1 = ₼ | 2 = ₼₼ | 3 = ₼₼₼
+  priceTier    Int?
+  lat          Float?
+  lng          Float?
+  addressText  String
+  capacity     Int?
+  areaSqm      Float?
+  openTime     String?
+  closeTime    String?
+  // JSON massiv — 16 teqə qədər
+  amenitiesJson String?
+  fleetDescription String?
+  // JSON massiv — maksimum 6 şəkil (data URL)
+  photosJson   String?
+  // PENDING | APPROVED | REJECTED
+  status       String    @default("PENDING")
+  rejectReason String?
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  approvalCode ApprovalCode?
+  partner      Partner?
+
+  @@index([status, createdAt])
+}
+
+// 3. approval_codes — QSL-XXXX-XX kodları (SHA-256 hash, 72 saat)
+model ApprovalCode {
+  id            String    @id @default(uuid())
+  applicationId String    @unique
+  boundEmail    String
+  codeHash      String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdBy     String
+  createdAt     DateTime  @default(now())
+
+  application PartnerApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+// 4. partners
+model Partner {
+  id            String   @id @default(uuid())
+  applicationId String?  @unique
+  ownerUserId   String   @unique
+  // VENUE | TOUR
+  type          String
+  name          String
+  logoUrl       String?
+  verifiedBadge Boolean  @default(true)
+  // ACTIVE | SUSPENDED
+  status        String   @default("ACTIVE")
+  createdAt     DateTime @default(now())
+
+  owner         User                @relation("PartnerOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  application   PartnerApplication? @relation(fields: [applicationId], references: [id])
+  venues        Venue[]
+  tours         Tour[]
+  staff         PartnerStaff[]
+  subscriptions Subscription[]
+}
+
+// 5. partner_staff
+model PartnerStaff {
+  id        String   @id @default(uuid())
+  partnerId String
+  // Dəvət edilmiş e-poçt — istifadəçi qoşulandan sonra userId bağlanır
+  email     String
+  userId    String?
+  // MANAGER | CHECKIN_STAFF
+  role      String   @default("CHECKIN_STAFF")
+  invitedAt DateTime @default(now())
+  // isActive: dəvət qəbul edilib (şifrə yaradıb) və hesabı açıqdır
+  isActive  Boolean  @default(false)
+
+  partner Partner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@unique([partnerId, email])
+}
+
+// 6. venues
+model Venue {
+  id                     String  @id @default(uuid())
+  partnerId              String
+  name                   String
+  city                   String
+  address                String
+  lat                    Float
+  lng                    Float
+  category               String
+  subcategory            String?
+  priceTier              Int     @default(2)
+  capacity               Int
+  areaSqm                Float?
+  openTime               String
+  closeTime             String
+  // Canlı boş masa/yer sayı — mobil tətbiqə real vaxtda yansıyır
+  currentAvailableSeats  Int     @default(0)
+  amenitiesJson          String
+  photosJson             String?
+  isPublished            Boolean @default(true)
+  createdAt              DateTime @default(now())
+
+  partner Partner       @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  zones   Zone[]
+  events  VenueEvent[]
+}
+
+// Zonalar: Əsas zal, Terrassa, VIP otaq, Açıq hava
+model Zone {
+  id              String @id @default(uuid())
+  venueId         String
+  name            String
+  totalTables     Int    @default(0)
+  availableTables Int    @default(0)
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+}
+
+// Kampaniya / tədbir elanları — vebdə yaradılan kimi tətbiqdəki event lentinə düşür
+model VenueEvent {
+  id          String    @id @default(uuid())
+  venueId     String
+  title       String
+  description String?
+  // CAMPAIGN | EVENT
+  kind        String    @default("CAMPAIGN")
+  startAt     DateTime?
+  status      String    @default("PUBLISHED") // PUBLISHED | ENDED
+  createdAt   DateTime  @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+}
+
+// 7. tours
+model Tour {
+  id            String    @id @default(uuid())
+  partnerId     String
+  title         String
+  description   String?
+  category      String
+  city          String
+  priceAzn      Float
+  startDatetime DateTime
+  endDatetime   DateTime
+  startLat      Float?
+  startLng      Float?
+  startAddress  String?
+  // Marşrut mərhələləri (timeline: toplanış, fasilə, düşərgə, aktivliklər, dönüş)
+  timelineJson  String?
+  busLayoutId   String?
+  coverUrl      String?
+  // DRAFT | PUBLISHED | CANCELLED
+  status        String    @default("DRAFT")
+  createdAt     DateTime  @default(now())
+
+  partner   Partner         @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  busLayout BusLayout?      @relation(fields: [busLayoutId], references: [id])
+  seats     SeatInventory[]
+
+  @@index([status, startDatetime])
+}
+
+// 8. bus_layouts
+model BusLayout {
+  id             String @id @default(uuid())
+  // məs. 'Sprinter 20', 'Midibus 32', 'Avtobus 45'
+  name           String
+  totalSeats     Int
+  // { rows, cols, aisleAfterCol }
+  gridConfigJson String
+
+  tours Tour[]
+}
+
+// 9. seat_inventory — UNIQUE(tour_id, seat_number) = Race Condition qoruması
+model SeatInventory {
+  id            String    @id @default(uuid())
+  tourId        String
+  seatNumber    Int
+  // AVAILABLE | HOLD | BOOKED | BLOCKED_OFFLINE
+  status        String    @default("AVAILABLE")
+  holdExpiresAt DateTime?
+  reservationId String?
+  updatedAt     DateTime  @default(now())
+
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([tourId, seatNumber])
+  @@index([tourId, status])
+}
+
+// 10. reservations
+model Reservation {
+  id            String   @id @default(uuid())
+  // TOUR | VENUE
+  targetType    String
+  targetId      String
+  seatNumber    Int?
+  userId        String?
+  customerName  String
+  customerPhone String?
+  // APP | OFFLINE
+  source        String
+  qrToken       String   @unique
+  // CONFIRMED | CHECKED_IN | CANCELLED
+  status        String   @default("CONFIRMED")
+  checkedInAt   DateTime?
+  createdAt     DateTime @default(now())
+
+  user User? @relation("ReservationUser", fields: [userId], references: [id])
+}
+
+// 11a. subscriptions
+model Subscription {
+  id        String   @id @default(uuid())
+  partnerId String
+  planId    String
+  // ACTIVE | EXPIRED | PAST_DUE
+  status    String   @default("ACTIVE")
+  startAt   DateTime
+  endAt     DateTime
+  amountAzn Float
+  createdAt DateTime @default(now())
+
+  partner  Partner    @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  plan     Plan       @relation(fields: [planId], references: [id])
+  payments Payment[]
+}
+
+model Payment {
+  id             String   @id @default(uuid())
+  subscriptionId String
+  amountAzn      Float
+  // CARD | TRANSFER
+  method         String   @default("CARD")
+  receiptNo      String   @unique
+  paidAt         DateTime @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+}
+
+// Abunə paketləri — Super Admin paneldən qiymətləri/limitləri kod dəyişmədən idarə edir
+model Plan {
+  id           String  @id @default(uuid())
+  // STARTER | PRO | ENTERPRISE
+  code         String  @unique
+  name         String
+  audience     String
+  monthlyPrice Float
+  yearlyPrice  Float
+  // JSON: { maxActiveListings, maxStaff, features: string[] }
+  featuresJson String
+  popular      Boolean @default(false)
+  sortOrder    Int     @default(0)
+
+  subscriptions Subscription[]
+}
+
+// 11b. audit_logs — dəyişdirilməz tarixçə
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorId      String?
+  actorEmail   String
+  action       String
+  entityType   String
+  entityId     String?
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id])
+}
+
+// E-poçt outbox — Bölmə 6.3 şablonları (SMTP adapteri produksiyada bura qoşulur)
+model EmailOutbox {
+  id       String   @id @default(uuid())
+  toEmail  String
+  subject  String
+  bodyText String
+  // APPROVED | REJECTED | INFO | NEW_APPLICATION
+  kind     String
+  sentAt   DateTime @default(now())
+}
+
+// Giriş cəhdləri — 5 səhv cəhd → 15 dəqiqəlik blok (Bölmə 6.2 Rate Limiting)
+model LoginActivity {
+  id        String   @id @default(uuid())
+  email     String
+  ip        String
+  // CODE | LOGIN
+  attempt   String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([email, attempt, createdAt])
+  @@index([ip, attempt, createdAt])
+}
