@@ -22,7 +22,8 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 
 | URL | Giriş | Məqsəd |
 | --- | --- | --- |
-| `/` | İctimai | Hero, canlı statistika, seçilmiş turlar/məkanlar, FAQ |
+| `/` | İctimai | Yeni dizayn: tünd yaşıl hero + «Komandalar — canlı profil» lövhəsi, KPI, **Partnyorlar və komandaları**, Necə işləyir, FAQ |
+| `/partnyorlar` | İctimai | Bütün partnyorlar və işçi profilləri (şəkil, ad, vəzifə, bio) — tab + filtr + axtarış |
 | `/turlar` | İctimai | Canlı turlar vitrini (filtr + «Qoşul tətbiqində aç» QR modal) |
 | `/mekanlar` | İctimai | Canlı məkanlar vitrini (read-only) |
 | `/qiymetler` | İctimai | 3 səviyyəli abunə paketləri (Super Admin-dən idarə olunur) |
@@ -33,7 +34,7 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 | `/panel/mekan` | Partnyor | Canlı boş masa sayı, zonalar, kampaniyalar |
 | `/panel/rezervasiyalar` | Partnyor | Cədvəl + filtrlər + **QR Check-in** + Excel ixracı |
 | `/panel/abunelik` | Partnyor | Paket, limitlər, ödəniş tarixçəsi, yüksəltmə |
-| `/panel/tenzimlemeler` | Partnyor | Profil, işçi (staff) idarəetməsi, şifrə dəyişmə |
+| `/panel/tenzimlemeler` | Partnyor | Profil, işçi (staff) idarəetməsi — ad+vəzifə ilə ictimai profil, şifrə dəyişmə |
 | `/super-admin` | Qoşul komandası | Müraciət növbəsi, QSL kod, partnyorlar, paketlər, audit, outbox |
 
 ## Giriş axını (Approval-Code Gating)
