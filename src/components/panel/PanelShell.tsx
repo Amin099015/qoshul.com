@@ -94,7 +94,7 @@ export function PanelShell({ partner, user, suspended, children }: Props) {
             <p className="truncate text-[11px] text-slate-400">{user.email}</p>
           </div>
           <button onClick={logout} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-red-50 hover:text-red-600">
-            Çıxış → /giris
+            Çıxış
           </button>
         </div>
       </aside>

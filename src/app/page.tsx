@@ -97,7 +97,7 @@ export default async function HomePage() {
           </div>
 
           {/* Veb ↔ App sinxronizasiya vizualı */}
-          <div className="relative hidden lg:block">
+          <div className="relative hidden pb-14 lg:block">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                 <span className="h-3 w-3 rounded-full bg-red-400" /><span className="h-3 w-3 rounded-full bg-amber-400" /><span className="h-3 w-3 rounded-full bg-green-500" />
@@ -120,7 +120,8 @@ export default async function HomePage() {
                 Əli M. — Qəbələ turu — Oturacaq #12 rezerv edildi — 2 dəq əvvəl
               </div>
             </div>
-            <div className="absolute -bottom-6 -right-4 w-40 rotate-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-md">
+            {/* Mobil tətbiq önizləməsi — panelin sağ alt küncünə süngüləşir (oturacaqları örtmür) */}
+            <div className="absolute -bottom-1 right-2 w-36 rotate-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-md">
               <div className="flex h-20 items-center justify-center rounded-xl bg-blue-50 text-3xl">📱</div>
               <p className="mt-2 text-center text-[10px] font-semibold text-slate-500">Qoşul mobil tətbiq — eyni baza, real vaxt</p>
             </div>
