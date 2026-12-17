@@ -47,3 +47,7 @@ prisma/dev.db-journal
 dev.log
 *.log
 .env.local
+
+# ZCode Sites deployment artifacts
+.zcode-site/
+.zcode-site.json

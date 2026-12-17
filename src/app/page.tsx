@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { QosulMascots } from "@/components/ui/Logo";
 import { TourCard, VenueCard } from "@/components/public/Cards";
-import { sweepExpiredHolds } from "@/lib/seats";
 import { fmtAzn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 async function getData() {
+  // Prisma zənciri dinamik yüklənir — modul-səviyyəli qəza (mühərrik tapılmır və s.)
+  // bütün səhifəni yıxmır, xəta try/catch-də yaxlanır.
+  const [{ prisma }, { sweepExpiredHolds }] = await Promise.all([import("@/lib/prisma"), import("@/lib/seats")]);
   await sweepExpiredHolds();
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -41,7 +42,17 @@ async function getData() {
 }
 
 export default async function HomePage() {
-  const { tours, venues, stats } = await getData();
+  // Zərif eniş (graceful fallback): DB xətası səhifəni yıxmır — boş vitrin
+  // göstərilir, xəta isə server loguna düşür (istifadəçi HTML-ində açıqlanmır).
+  let payload: Awaited<ReturnType<typeof getData>> | null = null;
+  try {
+    payload = await getData();
+  } catch (err) {
+    console.error("[qosul] Ana səhifə DB xətası:", err);
+  }
+  const tours = payload?.tours ?? [];
+  const venues = payload?.venues ?? [];
+  const stats = payload?.stats ?? { partners: 0, monthReservations: 0, activeEvents: 0, occupancy: 0 };
 
   const kpis = [
     { label: "Aktiv Turlar və Tədbirlər", value: stats.activeEvents + venues.length, hint: "Platformada hazırda görünən canlı tədbir sayı" },

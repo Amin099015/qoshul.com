@@ -81,6 +81,25 @@ Seed həmçinin 2 ədəd **PENDING** müraciət yaradır (Şuşa Travel, Cafe N�
 
 > Sandbox mühitində SMTP olmadığından bütün e-poçtlar `email_outbox` cədvəlinə yazılır və Super Admin panelində «E-poçt outbox» tabında görünür. Produksiyada SMTP adapteri `src/lib/email.ts`-dəki `send()` funksiyasına qoşulur.
 
+## Produksiya yayımı (ZCode Sites)
+
+Sayt **Next.js standalone** çıxışı ilə ZCode Sites buluduna yayımlanır:
+
+```bash
+bash scripts/stage.sh          # next build + .zcode-site/stage hazırlanır
+# (deploy zcode-site CLI ilə aparılır)
+```
+
+Arxitektura: `output: "standalone"` (`next.config.ts`) + Prisma mühərriki üçün `outputFileTracingIncludes`;
+`deploy/start.sh` — bulud instansiyasında: SQLite bazası demo seed-dən `$DATA_DIR`-ə kopyalanır,
+`AUTH_SECRET` instansiya üçün yaradılır (paketə sirr daxil edilmir), server `0.0.0.0:$PORT`-da işləyir.
+
+**Live URL:** `https://qosul-t71r.zai-ai.site`
+
+Qeydlər:
+- Bulud instansiyasının `$DATA_DIR`-i müvəqqətidir — instance recycle olduqda yazılışlar (yeni rezervasiyalar, hesab dəyişiklikləri) demo seed vəziyyətinə qayıdır. Davamlı produksiya üçün PostgreSQL-ə keçid (`prisma/schema.prisma` → `provider = "postgresql"`) tövsiyə olunur.
+- `AUTH_SECRET` instansiya başına generasiya olunur — instance yenidən başladıqda aktiv sessiyalar açılır (demo hesablarla yenidən giriş kifayətdir).
+
 ## GitHub-a yükləmə
 
 Repo lokalda git ilə tam tarixçə ilə hazırdır. Uzaq GitHub repo yaradın və itəlin:
