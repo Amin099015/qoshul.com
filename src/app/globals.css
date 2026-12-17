@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Qoşul Dizayn Sistemi — Bölmə 2 (Tailwind default palitrası dəqiq uyğundur) */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --qosul-green: #15803D;
+  --qosul-orange: #F97316;
+  --qosul-blue: #2563EB;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #FFFFFF;
+  color: #334155; /* Body Gray */
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+  color: #0F172A; /* Heading Dark */
+}
+
+/* Leaflet xəritə z-index düzəlişi */
+.leaflet-container { z-index: 0; font: inherit; }
+.leaflet-pane, .leaflet-top, .leaflet-bottom { z-index: 5 !important; }
+
+/* Yumşaq görünən scroll */
+::-webkit-scrollbar { height: 8px; width: 8px; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Input-ların default görünüşünü təmizlə */
+input[type="file"]::file-selector-button {
+  display: none;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 1px;
+}
+
+@keyframes qosul-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: qosul-fade-up 0.5s ease-out both; }
