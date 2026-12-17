@@ -100,13 +100,14 @@ Qeydlər:
 - Bulud instansiyasının `$DATA_DIR`-i müvəqqətidir — instance recycle olduqda yazılışlar (yeni rezervasiyalar, hesab dəyişiklikləri) demo seed vəziyyətinə qayıdır. Davamlı produksiya üçün PostgreSQL-ə keçid (`prisma/schema.prisma` → `provider = "postgresql"`) tövsiyə olunur.
 - `AUTH_SECRET` instansiya başına generasiya olunur — instance yenidən başladıqda aktiv sessiyalar açılır (demo hesablarla yenidən giriş kifayətdir).
 
-## GitHub-a yükləmə
+## GitHub repozitoriyası
 
-Repo lokalda git ilə tam tarixçə ilə hazırdır. Uzaq GitHub repo yaradın və itəlin:
+Kod tam tarixçə ilə burda yayımlanır: **https://github.com/Amin099015/qoshul.com**
 
 ```bash
-git remote add origin https://github.com/<istifadəci>/qosul-b2b-platform.git
-git push -u origin main
+git clone https://github.com/Amin099015/qoshul.com.git
+cd qoshul.com
+npm install && cp .env.example .env && npm run db:push && npm run db:seed
 ```
 
 ## Qovluq strukturu
