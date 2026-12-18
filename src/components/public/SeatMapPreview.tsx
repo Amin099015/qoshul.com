@@ -6,15 +6,10 @@ import { useEffect, useRef, useState } from "react";
 
 type SeatStatus = "AVAILABLE" | "HOLD" | "BOOKED";
 interface Seat { n: number; status: SeatStatus; just?: boolean }
-interface Toast { id: number; name: string; seat: number; phase: "in" | "out" }
+interface Toast { id: number; seat: number; phase: "in" | "out" }
 
 const INITIAL_BOOKED = [2, 4, 5, 7, 10, 11, 13, 16];
 const INITIAL_HOLD = [3];
-const NAMES = [
-  "Aysel K.", "Rəşad M.", "Günay S.", "Orxan Ə.", "Leyla H.",
-  "Natiq C.", "Səbinə V.", "Elçin T.", "Zəhra N.", "Kamran B.",
-  "Nurlan A.", "Dilruba F.",
-];
 
 function initialSeats(): Seat[] {
   return Array.from({ length: 20 }, (_, i) => ({
@@ -50,8 +45,8 @@ export function SeatMapPreview() {
       seatsRef.current = next;
       setSeats(next);
 
-      // Canlı bildiriş (toast)
-      const toast: Toast = { id: Date.now(), name: NAMES[Math.floor(Math.random() * NAMES.length)]!, seat: pick, phase: "in" };
+      // Canlı bildiriş (toast) — uydurma ad YOXDUR, yalnız interfeys hadisəsi
+      const toast: Toast = { id: Date.now(), seat: pick, phase: "in" };
       setToasts((t) => [...t.slice(-1), toast]);
       window.setTimeout(() => setToasts((t) => t.map((x) => (x.id === toast.id ? { ...x, phase: "out" } : x))), 3600);
       window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== toast.id)), 4100);
@@ -73,11 +68,11 @@ export function SeatMapPreview() {
     <div className="relative">
       {/* Əsas şüşə kart — oturacaq xəritəsi */}
       <div className="glass-strong relative overflow-visible rounded-[1.75rem] p-6">
-        {/* Başlıq */}
+        {/* Başlıq — panel interfeys önizləməsi (uydurma partnyor məlumatı yoxdur) */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate font-display text-base font-bold text-slate-900">Qəbələ — Nohur Gölu turu</p>
-            <p className="mt-0.5 text-xs text-slate-500">Sprinter · 20 yer · Xəzər Travel</p>
+            <p className="truncate font-display text-base font-bold text-slate-900">Avtobus oturacaq xəritəsi</p>
+            <p className="mt-0.5 text-xs text-slate-500">Qoşul paneli · Sprinter · 20 yer</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-1 text-[11px] font-bold text-green-700 ring-1 ring-green-500/20">
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-green-500" />
@@ -142,7 +137,7 @@ export function SeatMapPreview() {
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-bold leading-tight text-slate-800">Yeni rezervasiya</p>
-              <p className="truncate text-[11px] font-medium text-slate-500">{t.name} · Yer {t.seat} · Qoşul App</p>
+              <p className="truncate text-[11px] font-medium text-slate-500">Yer {t.seat} · Qoşul App</p>
             </div>
           </div>
         ))}
@@ -159,10 +154,10 @@ export function SeatMapPreview() {
         </div>
       </div>
 
-      {/* Sol orta üzən mini stat */}
+      {/* Sol orta üzən mini stat — xəritənin öz canlı sayğacı */}
       <div className="float-soft pointer-events-none absolute -left-8 top-32 z-10 hidden lg:block glass rounded-2xl px-4 py-2.5">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Bu gün</p>
-        <p className="font-display text-lg font-extrabold leading-none text-slate-900">{Math.max(booked, 12)} rezervasiya</p>
+        <p className="font-display text-lg font-extrabold leading-none text-slate-900">{booked} rezervasiya</p>
       </div>
     </div>
   );

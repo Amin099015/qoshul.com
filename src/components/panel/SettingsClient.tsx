@@ -1,9 +1,8 @@
 "use client";
 
 // Şirkət Profili & İşçilər — /panel/tenzimlemeler (Bölmə 7: Tənzimləmələr)
-// İşçi (Staff) əlavə etmə (ad+vəzifə ilə — ictimai vitrin profili), şifrə dəyişmə.
+// İşçi (Staff) hesabları — yalnız daxili check-in/rezervasiya üçün (ictimai vitrində görünmür).
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { Button, Alert, inputCls, Badge } from "@/components/ui/kit";
 import { fmtDate } from "@/lib/utils";
 
@@ -91,12 +90,12 @@ export function SettingsClient({ partnerName, partnerType }: { partnerName: stri
         </div>
       </div>
 
-      {/* İşçilər */}
+      {/* İşçilər — daxili check-in personalı (ictimai vitrində görünmür) */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-bold text-slate-900">İşçi (Staff) hesabları</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Ad və vəzifə yazdığınız işçi profili <Link href="/partnyorlar" className="font-semibold text-green-700 underline underline-offset-2">Partnyorlar</Link> səhifəsində hamıya açıq görünür.
-          Dəvət edilmiş işçi /giris-də e-poçtu ilə qoşulub şifrə yaradır. Check-in personalı yalnız rezervasiya oxuya bilir.
+          Dəvət edilmiş işçi /giris-də e-poçtu ilə qoşulub şifrə yaradır. Bu hesablar yalnız daxili
+          check-in və rezervasiya idarəetməsi üçündür — ictimai «Partnyorlar» vitrində heç bir işçi məlumatı göstərilmir.
         </p>
 
         {staffMsg && <div className="mt-3"><Alert tone={staffMsg.ok ? "success" : "error"}>{staffMsg.text}</Alert></div>}

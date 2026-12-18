@@ -156,7 +156,7 @@ export function LoginClient() {
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-semibold text-slate-700">Təsdiq kodu</span>
                   <input className={`${inputCls} font-mono tracking-widest`} placeholder="məs. QSL-84K9-2M" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
-                  <span className="mt-1 block text-xs text-slate-400">Kod tək istifadəlikdir, e-poçta bağlıdır və 72 saat keçərlidir.</span>
+                  <span className="mt-1 block text-xs font-medium text-slate-500">Kod tək istifadəlikdir, e-poçta bağlıdır və 72 saat keçərlidir.</span>
                 </label>
                 <Button type="submit" full size="lg" loading={busy}>Təsdiqlə və paneli aç</Button>
               </form>
@@ -171,7 +171,7 @@ export function LoginClient() {
                   <input type="password" className={inputCls} placeholder="••••••••" value={pwd} onChange={(e) => setPwd(e.target.value)} />
                 </label>
                 <Button type="submit" full size="lg" loading={busy}>Daxil ol</Button>
-                <p className="text-center text-xs text-slate-400">
+                <p className="text-center text-xs font-medium text-slate-500">
                   Şifrəni unutmusunuzsa Qoşul komandası sizə sıfırlama kodu göndərənə qədər gözləyin.
                 </p>
               </form>
@@ -212,7 +212,7 @@ export function LoginClient() {
         )}
       </div>
 
-      <div className="mt-5 glass rounded-2xl px-4 py-3 text-center text-xs leading-relaxed text-slate-500">
+      <div className="mt-5 glass-strong rounded-2xl px-4 py-3 text-center text-xs font-medium leading-relaxed text-slate-600">
         Təhlükəsizlik: 5 ardıcıl səhv kod cəhdindən sonra giriş 15 dəqiqəlik bloklanır.
         Kodlar bazada SHA-256 hash şəklində saxlanılır.
       </div>

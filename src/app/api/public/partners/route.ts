@@ -1,6 +1,6 @@
-// GET /api/public/partners — İctimai partnyor vitrini: partnyorlar və komandaları
-// Aktiv partnyorlar, loqo, tip, statistika və işçi profilləri (şəkil, ad, vəzifə, bio).
-// QEYD: B2B qayda — burada satış/səbət elementi YOXDUR, sadəcə tanıtım profilləri.
+// GET /api/public/partners — İctimai partnyor vitrini
+// Aktiv partnyorlar, loqo, tip və YALNIZ qeydiyyat məlumatları (kateqoriya, ünvan, statistika).
+// QAYDA: işçi/komanda profilləri burada QƏTİYYƏN qaytarılmır.
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -19,27 +19,14 @@ export async function GET(req: Request) {
       take: limit,
       include: {
         owner: { select: { fullName: true, phone: true } },
-        application: { select: { category: true, subcategory: true, addressText: true } },
-        staff: {
-          where: { fullName: { not: null } },
-          orderBy: [{ isActive: "desc" }, { role: "asc" }],
-          select: {
-            id: true,
-            fullName: true,
-            position: true,
-            photoUrl: true,
-            bio: true,
-            role: true,
-            isActive: true,
-          },
-        },
+        application: { select: { category: true, subcategory: true, addressText: true, phone: true, lat: true, lng: true, priceTier: true, capacity: true, areaSqm: true, openTime: true, closeTime: true, amenitiesJson: true, photosJson: true, fleetDescription: true } },
         venues: {
           where: { isPublished: true },
-          select: { id: true, name: true, city: true, category: true, currentAvailableSeats: true },
+          select: { id: true, name: true, city: true, category: true, currentAvailableSeats: true, zones: { select: { totalTables: true } } },
         },
         tours: {
           where: { status: "PUBLISHED" },
-          select: { id: true, title: true, city: true, priceAzn: true },
+          select: { id: true, title: true, city: true, priceAzn: true, seats: { select: { status: true } } },
         },
       },
     });
@@ -54,22 +41,23 @@ export async function GET(req: Request) {
       category: p.application?.category ?? (p.type === "TOUR" ? "Tur şirkəti" : "Məkan"),
       subcategory: p.application?.subcategory ?? null,
       address: p.application?.addressText ?? null,
-      contactPerson: p.owner.fullName,
-      phone: p.owner.phone,
+      phone: p.application?.phone ?? p.owner.phone ?? null,
+      lat: p.application?.lat ?? null,
+      lng: p.application?.lng ?? null,
+      priceTier: p.application?.priceTier ?? null,
+      capacity: p.application?.capacity ?? null,
+      tables: p.venues.reduce((acc, v) => acc + v.zones.reduce((a, z) => a + z.totalTables, 0), 0) || null,
+      areaSqm: p.application?.areaSqm ?? null,
+      openTime: p.application?.openTime ?? null,
+      closeTime: p.application?.closeTime ?? null,
+      amenities: (() => { try { const v = JSON.parse(p.application?.amenitiesJson || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } })(),
+      photos: (() => { try { const v = JSON.parse(p.application?.photosJson || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } })(),
+      fleetDescription: p.application?.fleetDescription ?? null,
       stats: {
         activeTours: p.tours.length,
+        availableSeats: p.tours.reduce((acc, t) => acc + t.seats.filter((s) => s.status === "AVAILABLE").length, 0),
         venues: p.venues.length,
-        staff: p.staff.length,
       },
-      staff: p.staff.map((s) => ({
-        id: s.id,
-        fullName: s.fullName,
-        position: s.position,
-        photoUrl: s.photoUrl,
-        bio: s.bio,
-        role: s.role, // MANAGER | CHECKIN_STAFF
-        active: s.isActive,
-      })),
     }));
 
     return NextResponse.json({ partners: payload, count: payload.length });

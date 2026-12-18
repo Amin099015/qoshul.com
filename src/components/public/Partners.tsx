@@ -1,10 +1,13 @@
 "use client";
 
 // Qoşul — Partnyor vitrin kartları (ictimai profil).
-// QAYDA: burada YALNIZ partnyorun ÜMUMİ profili göstərilir — qeydiyyat zamanı
-// toplanmış məlumatlar (kateqoriya, ünvan, tutum, iş saatları, rahatlıqlar)
-// və yüklənmiş şəkillər əsasında. İşçi profilləri göstərilmir.
-import Link from "next/link";
+// QAYDA (dəqiq): kartda YALNIZ qeydiyyat formasında topladığımız real sahələr var:
+//   Məkanlar: şəkillər, ad, kateqoriya/alt-kateqoriya, xəritə konumu/ünvan, tutum
+//   (nəfər/masa), sahə (m²), iş saatları, orta hesab (₼/₼₼/₼₼₼), seçilmiş
+//   xüsusiyyətlər (16 teq).
+//   Tur şirkətləri: ad, kateqoriya, ofis/başlanğıc nöqtəsi (ünvan + xəritə),
+//   park həcmi, aktiv turlar və boş yer sayı.
+// İşçi/komanda profilləri burada YOXDUR.
 import { useState } from "react";
 
 // ---------- növlər ----------
@@ -20,15 +23,19 @@ export interface PartnerProfileData {
   subcategory: string | null;
   address: string | null;
   phone: string | null;
+  // xəritə konumu (qeydiyyatda xəritədən seçilir)
+  lat: number | null;
+  lng: number | null;
   priceTier: number | null;
   capacity: number | null;
+  tables: number | null;
   areaSqm: number | null;
   openTime: string | null;
   closeTime: string | null;
   amenities: string[];
   photos: string[];
   fleetDescription: string | null;
-  stats: { activeTours: number; venues: number };
+  stats: { activeTours: number; availableSeats: number; venues: number };
 }
 
 // ---------- köməkçilər ----------
@@ -43,8 +50,17 @@ function tierLabel(tier: number | null): string | null {
   return "₼".repeat(Math.min(tier, 3));
 }
 
+function fmtTime(t: string | null): string | null {
+  if (!t) return null;
+  return t.slice(0, 5);
+}
+
 export function typeLabel(type: "TOUR" | "VENUE"): string {
   return type === "TOUR" ? "Tur şirkəti" : "Məkan";
+}
+
+function osmUrl(lat: number, lng: number): string {
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
 }
 
 // ---------- Partnyor profil kartı ----------
@@ -54,6 +70,10 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
   const photos = partner.photos.slice(0, 6);
   const tier = tierLabel(partner.priceTier);
   const isVenue = partner.type === "VENUE";
+  const mapLink = partner.lat != null && partner.lng != null ? osmUrl(partner.lat, partner.lng) : null;
+  const hours = fmtTime(partner.openTime) && fmtTime(partner.closeTime)
+    ? `${fmtTime(partner.openTime)}–${fmtTime(partner.closeTime)}`
+    : null;
 
   return (
     <article className="glass-hover glass group flex flex-col overflow-hidden rounded-[1.75rem]">
@@ -65,7 +85,7 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
             <img
               src={photos[photoIdx]}
               alt={`${partner.name} — şəkil ${photoIdx + 1}`}
-              className="h-full w-full object-cover transition-opacity duration-500"
+              className="h-full w-full object-cover transition-opacity duration-500 group-hover:scale-[1.03] group-hover:transition-transform group-hover:duration-700"
               loading="lazy"
             />
             {photos.length > 1 && (
@@ -120,18 +140,77 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
               <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-white/80">{partner.subcategory}</span>
             )}
             {tier && (
-              <span className="rounded-full bg-slate-900/5 px-2.5 py-0.5 text-[11px] font-bold tracking-widest text-slate-600">{tier}</span>
+              <span title="Orta hesab" className="rounded-full bg-slate-900/5 px-2.5 py-0.5 text-[11px] font-bold tracking-widest text-slate-600">{tier}</span>
             )}
           </div>
         </div>
 
-        {/* Ünvan + telefon */}
+        {/* Xəritə konumu / ünvan — OpenStreetMap pin linki */}
         {partner.address && (
-          <p className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
-            <svg className="mt-0.5 shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
-            {partner.address}
+          (mapLink ? (
+            <a
+              href={mapLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/map flex w-fit items-start gap-1.5 text-xs leading-relaxed text-slate-500 transition hover:text-green-700"
+              title="OpenStreetMap-də xəritə pinini aç"
+            >
+              <svg className="mt-0.5 shrink-0 transition-transform duration-300 group-hover/map:-translate-y-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+              {partner.address} · <span className="font-semibold text-green-700 underline underline-offset-2">xəritədə</span>
+            </a>
+          ) : (
+            <p className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
+              <svg className="mt-0.5 shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+              {partner.address}
+            </p>
+          ))
+        )}
+
+        {/* Qeydiyyat məlumatları — yalnız real sahələr */}
+        {isVenue ? (
+          <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/50 py-2.5 ring-1 ring-white/80 sm:grid-cols-4">
+            <div className="px-2.5 text-center">
+              <div className="font-display text-base font-extrabold text-slate-900">{partner.capacity ?? "—"}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Tutum (nəfər)</div>
+            </div>
+            <div className="px-2.5 text-center">
+              <div className="font-display text-base font-extrabold text-slate-900">{partner.tables ?? "—"}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Masa</div>
+            </div>
+            <div className="px-2.5 text-center">
+              <div className="font-display text-base font-extrabold text-slate-900">{hours ?? "—"}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">İş saatı</div>
+            </div>
+            <div className="px-2.5 text-center">
+              <div className="font-display text-base font-extrabold text-slate-900">{partner.areaSqm ? `${Math.round(partner.areaSqm)} m²` : "—"}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Sahə</div>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 divide-x divide-white/80 rounded-2xl bg-white/50 py-2.5 ring-1 ring-white/80">
+            <div className="px-3 text-center">
+              <div className="font-display text-lg font-extrabold text-slate-900">{partner.stats.activeTours}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Aktiv tur</div>
+            </div>
+            <div className="px-3 text-center">
+              <div className="font-display text-lg font-extrabold text-slate-900">{partner.stats.availableSeats}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Boş yer</div>
+            </div>
+            <div className="px-3 text-center">
+              <div className="font-display text-lg font-extrabold text-slate-900">{new Date(partner.since).getFullYear()}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Qoşuldan</div>
+            </div>
+          </div>
+        )}
+
+        {/* Park həcmi / nəqliyyat sayı (tur şirkətləri) */}
+        {partner.fleetDescription && !isVenue && (
+          <p className="rounded-2xl bg-white/50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-500 ring-1 ring-white/80">
+            <span className="font-bold text-slate-600">Park:</span> {partner.fleetDescription}
           </p>
         )}
+
+        {/* Telefon */}
         {partner.phone && (
           <a href={`tel:${partner.phone.replace(/[\s()-]/g, "")}`} className="flex w-fit items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-green-700">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z" /></svg>
@@ -139,63 +218,15 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
           </a>
         )}
 
-        {/* Qeydiyyat məlumatları */}
-        <div className="grid grid-cols-3 divide-x divide-white/80 rounded-2xl bg-white/50 py-2.5 ring-1 ring-white/80">
-          {isVenue ? (
-            <>
-              <div className="px-3 text-center">
-                <div className="font-display text-lg font-extrabold text-slate-900">{partner.capacity ?? "—"}</div>
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Tutum</div>
-              </div>
-              <div className="px-3 text-center">
-                <div className="font-display text-lg font-extrabold text-slate-900">
-                  {partner.openTime && partner.closeTime ? `${partner.openTime.slice(0, 5)}–${partner.closeTime.slice(0, 5)}` : "—"}
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">İş saatı</div>
-              </div>
-              <div className="px-3 text-center">
-                <div className="font-display text-lg font-extrabold text-slate-900">{partner.areaSqm ? `${Math.round(partner.areaSqm)} m²` : "—"}</div>
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Sahə</div>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="px-3 text-center">
-                <div className="font-display text-lg font-extrabold text-slate-900">{partner.stats.activeTours}</div>
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Aktiv tur</div>
-              </div>
-              <div className="px-3 text-center">
-                <div className="font-display text-lg font-extrabold text-slate-900">
-                  {partner.stats.venues > 0 ? partner.stats.venues : partner.photos.length}
-                </div>
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                  {partner.stats.venues > 0 ? "Məkan" : "Qalereya"}
-                </div>
-              </div>
-              <div className="px-3 text-center">
-                <div className="font-display text-lg font-extrabold text-slate-900">{new Date(partner.since).getFullYear()}</div>
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Qoşuldan</div>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Park təsviri (tur şirkətləri) */}
-        {partner.fleetDescription && !isVenue && (
-          <p className="rounded-2xl bg-white/50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-500 ring-1 ring-white/80">
-            <span className="font-bold text-slate-600">Park:</span> {partner.fleetDescription}
-          </p>
-        )}
-
-        {/* Rahatlıqlar */}
+        {/* Seçilmiş xüsusiyyətlər — qeydiyyatdakı 16 teq */}
         {partner.amenities.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {partner.amenities.slice(0, 6).map((a) => (
-              <span key={a} className="rounded-full bg-white/70 px-2.5 py-1 text-[10.5px] font-medium text-slate-500 ring-1 ring-white/90">{a}</span>
+            {partner.amenities.slice(0, 8).map((a) => (
+              <span key={a} className="rounded-full bg-white/70 px-2.5 py-1 text-[10.5px] font-medium text-slate-500 ring-1 ring-white/90 transition-colors duration-300 hover:bg-green-50 hover:text-green-700">{a}</span>
             ))}
-            {partner.amenities.length > 6 && (
-              <span className="rounded-full bg-white/70 px-2.5 py-1 text-[10.5px] font-bold text-slate-400 ring-1 ring-white/90">
-                +{partner.amenities.length - 6}
+            {partner.amenities.length > 8 && (
+              <span className="rounded-full bg-white/70 px-2.5 py-1 text-[10.5px] font-bold text-slate-400 ring-1 ring-white/90" title={partner.amenities.slice(8).join(", ")}>
+                +{partner.amenities.length - 8}
               </span>
             )}
           </div>

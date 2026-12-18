@@ -91,16 +91,6 @@ async function main() {
     data: { applicationId: tourApp.id, ownerUserId: tourUser.id, type: "TOUR", name: "Xəzər Travel", logoUrl: logo("XT", "#15803D", "#22c55e"), verifiedBadge: true, status: "ACTIVE" },
   });
 
-  // Xəzər Travel komandası — ictimai vitrində görünən işçi profilləri
-  await prisma.partnerStaff.createMany({
-    data: [
-      { partnerId: tourPartner.id, email: "elnur@xezertravel.az", userId: tourUser.id, role: "MANAGER", fullName: "Elnur Xəlilov", position: "Kuruluş Direktoru", photoUrl: "/avatars/elnur.png", bio: "15 il turizm sektorunda — Qafqaz və İpək Yolu marşrutlarının uzmanı. Xəzər Travel-i 2011-ci ildə qurub.", isActive: true },
-      { partnerId: tourPartner.id, email: "tural@xezertravel.az", role: "MANAGER", fullName: "Tural Əhmədov", position: "Tur Meneceri", photoUrl: "/avatars/tural.png", bio: "Marşrut planlaşdırması və qrup loqistikası. Hər ay 20+ daxili turun təşkilatını idarə edir.", isActive: true },
-      { partnerId: tourPartner.id, email: "nermin@xezertravel.az", role: "CHECKIN_STAFF", fullName: "Nərmin Sultanova", position: "Baş Bələdçi", photoUrl: "/avatars/nermin.png", bio: "Sertifikatlı bələdçi — Qəbələ, Şəki və Şuşa tarixi yerlərinin canlı hekayəçisi.", isActive: true },
-      { partnerId: tourPartner.id, email: "kenan@xezertravel.az", role: "CHECKIN_STAFF", fullName: "Kənan Qasımov", position: "Sürücü-Bələdçi", photoUrl: "/avatars/kenan.png", bio: "25 il dağ yollarında stajı olan peşəkar sürücü. Sprinter və midibus parkının cavabdehi.", isActive: true },
-      { partnerId: tourPartner.id, email: "leyla@xezertravel.az", role: "CHECKIN_STAFF", fullName: "Ləyla İsmayılova", position: "Rezervasiya Əməkdaşı", photoUrl: "/avatars/leyla.png", bio: "Qoşul tətbiqi üzərindən gələn rezervasiyaları qəbul edir, oturacaq düzülüşünü izləyir.", isActive: true },
-    ],
-  });
   const tourSub = await prisma.subscription.create({
     data: { partnerId: tourPartner.id, planId: proPlan.id, status: "ACTIVE", startAt: new Date(Date.now() - 5 * 86400000), endAt: daysFromNow(25), amountAzn: 99 },
   });
@@ -117,15 +107,6 @@ async function main() {
     data: { applicationId: venueApp.id, ownerUserId: venueUser.id, type: "VENUE", name: "Nurgül Lounge", logoUrl: logo("NL", "#EA580C", "#fbbf24"), verifiedBadge: true, status: "ACTIVE" },
   });
 
-  // Nurgül Lounge komandası — ictimai vitrində görünən işçi profilləri
-  await prisma.partnerStaff.createMany({
-    data: [
-      { partnerId: venuePartner.id, email: "nurgul@nurgul.az", userId: venueUser.id, role: "MANAGER", fullName: "Nurgül Əliyeva", position: "Kuruluşçu və Menecer", photoUrl: "/avatars/nurgul.png", bio: "Nurgül Lounge-un sahibi — 12 illik hospitality təcrübəsi, terrassa konseptinin müəllifi.", isActive: true },
-      { partnerId: venuePartner.id, email: "shebnem@nurgul.az", role: "MANAGER", fullName: "Şəbnəm Rəhimova", position: "Baş Hostess", photoUrl: "/avatars/shebnem.png", bio: "Zona düzülüşü və masa rezervasiyalarının koordinasiyası. Qonaq qarşılama axınının cavabdehi.", isActive: true },
-      { partnerId: venuePartner.id, email: "elvin@nurgul.az", role: "CHECKIN_STAFF", fullName: "Elvin Yusifov", position: "Baş Barista", photoUrl: "/avatars/elvin.png", bio: "Kofe bar meneceri — xüsusi qovurma və mövsümi kokteyl kartının yaradıcısı.", isActive: true },
-      { partnerId: venuePartner.id, email: "zaur@nurgul.az", role: "CHECKIN_STAFF", fullName: "Zaur Məmmədli", position: "Check-in Əməkdaşı", photoUrl: "/avatars/zaur.png", bio: "Qoşul QR biletlərini oxuyur, gecə keçidlərini qeydə alır — VIP qonaqların kontakt nöqtəsi.", isActive: true },
-    ],
-  });
   const venueSub = await prisma.subscription.create({
     data: { partnerId: venuePartner.id, planId: proPlan.id, status: "ACTIVE", startAt: new Date(Date.now() - 2 * 86400000), endAt: daysFromNext(28), amountAzn: 99 },
   });
@@ -238,7 +219,6 @@ async function main() {
   const counts = {
     users: await prisma.user.count(),
     partners: await prisma.partner.count(),
-    staff: await prisma.partnerStaff.count(),
     tours: await prisma.tour.count(),
     venues: await prisma.venue.count(),
     reservations: await prisma.reservation.count(),
