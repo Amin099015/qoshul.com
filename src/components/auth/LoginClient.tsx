@@ -7,7 +7,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Tabs, Alert, inputCls, Button } from "@/components/ui/kit";
 import { QosulMascots } from "@/components/ui/Logo";
-
 type Step = "login" | "set-password";
 
 export function LoginClient() {
@@ -122,10 +121,11 @@ export function LoginClient() {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <div className="glass-strong rounded-[1.75rem] p-8">
         {step === "login" ? (
           <>
             <div className="mb-6 text-center">
+              <QosulMascots size={64} className="mb-3 justify-center" />
               <h1 className="text-2xl font-extrabold text-slate-900">
                 {tab === "code" ? "Kodla giriş" : "Partnyor girişi"}
               </h1>
@@ -212,7 +212,7 @@ export function LoginClient() {
         )}
       </div>
 
-      <div className="mt-5 rounded-xl bg-blue-50 px-4 py-3 text-center text-xs leading-relaxed text-blue-700">
+      <div className="mt-5 glass rounded-2xl px-4 py-3 text-center text-xs leading-relaxed text-slate-500">
         Təhlükəsizlik: 5 ardıcıl səhv kod cəhdindən sonra giriş 15 dəqiqəlik bloklanır.
         Kodlar bazada SHA-256 hash şəklində saxlanılır.
       </div>

@@ -42,11 +42,11 @@ async function main() {
 
   // ---- 1. Brend & ictimai səhifələr (QA 1, 2, 16) ----
   for (const [path, mustContain] of [
-    ["/", "komandanı nümayiş et"],
-    ["/partnyorlar", "Partnyorlar və komandaları"],
+    ["/", "boş yerlərini canlı doldur"],
+    ["/partnyorlar", "ümumi profilləri"],
     ["/turlar", "Canlı turlar"],
     ["/mekanlar", "Canlı məkanlar"],
-    ["/qiymetler", "Abunə paketləri"],
+    ["/qiymetler", "yönləndirilən müştəri"],
     ["/qeydiyyat", "Partnyor qeydiyyatı"],
     ["/giris", "Kodla giriş"],
   ]) {

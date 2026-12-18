@@ -1,25 +1,15 @@
 "use client";
 
-// Qoşul — Partnyor və Komanda komponentləri (ictimai vitrin)
-// B2B qayda: burada satış/səbət YOXDUR — sadəcə tanıtım profilləri və «Qoşul tətbiqində aç» deep link-i.
-
-import { useState } from "react";
+// Qoşul — Partnyor vitrin kartları (ictimai profil).
+// QAYDA: burada YALNIZ partnyorun ÜMUMİ profili göstərilir — qeydiyyat zamanı
+// toplanmış məlumatlar (kateqoriya, ünvan, tutum, iş saatları, rahatlıqlar)
+// və yüklənmiş şəkillər əsasında. İşçi profilləri göstərilmir.
 import Link from "next/link";
-import { Badge } from "@/components/ui/kit";
+import { useState } from "react";
 
 // ---------- növlər ----------
 
-export interface StaffMember {
-  id: string;
-  fullName: string | null;
-  position: string | null;
-  photoUrl: string | null;
-  bio: string | null;
-  role: string; // MANAGER | CHECKIN_STAFF
-  active: boolean;
-}
-
-export interface PartnerShowcaseData {
+export interface PartnerProfileData {
   id: string;
   name: string;
   type: "TOUR" | "VENUE";
@@ -29,10 +19,16 @@ export interface PartnerShowcaseData {
   category: string;
   subcategory: string | null;
   address: string | null;
-  contactPerson: string;
   phone: string | null;
-  stats: { activeTours: number; venues: number; staff: number };
-  staff: StaffMember[];
+  priceTier: number | null;
+  capacity: number | null;
+  areaSqm: number | null;
+  openTime: string | null;
+  closeTime: string | null;
+  amenities: string[];
+  photos: string[];
+  fleetDescription: string | null;
+  stats: { activeTours: number; venues: number };
 }
 
 // ---------- köməkçilər ----------
@@ -42,254 +38,188 @@ function initialsOf(name: string): string {
   return parts.map((p) => p[0] ?? "").join("").toUpperCase();
 }
 
-// Ad hash-ından təkrarolunmaz, lakin sabit qram başlığı rəngi
-function avatarGradient(name: string): string {
-  const palettes = [
-    "from-green-600 to-emerald-400",
-    "from-orange-500 to-amber-300",
-    "from-sky-600 to-cyan-400",
-    "from-violet-600 to-purple-400",
-    "from-rose-600 to-pink-400",
-    "from-teal-600 to-teal-300",
-  ];
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.codePointAt(0)!) % 997;
-  return palettes[h % palettes.length];
+function tierLabel(tier: number | null): string | null {
+  if (!tier) return null;
+  return "₼".repeat(Math.min(tier, 3));
 }
 
-export function roleLabel(role: string): string {
-  return role === "MANAGER" ? "Menecer" : "Check-in işçisi";
+export function typeLabel(type: "TOUR" | "VENUE"): string {
+  return type === "TOUR" ? "Tur şirkəti" : "Məkan";
 }
 
-const typeMeta = {
-  TOUR: {
-    label: "Tur şirkəti",
-    badge: "bg-green-100 text-green-800",
-    chip: "bg-green-50 text-green-700 ring-green-600/20",
-    accent: "text-green-700",
-    dot: "bg-green-500",
-  },
-  VENUE: {
-    label: "Məkan",
-    badge: "bg-orange-100 text-orange-800",
-    chip: "bg-orange-50 text-orange-700 ring-orange-600/20",
-    accent: "text-orange-600",
-    dot: "bg-orange-500",
-  },
-} as const;
+// ---------- Partnyor profil kartı ----------
 
-// ---------- İşçi avatarı ----------
+export function PartnerProfileCard({ partner }: { partner: PartnerProfileData }) {
+  const [photoIdx, setPhotoIdx] = useState(0);
+  const photos = partner.photos.slice(0, 6);
+  const tier = tierLabel(partner.priceTier);
+  const isVenue = partner.type === "VENUE";
 
-export function StaffAvatar({ member, size = "md" }: { member: StaffMember; size?: "sm" | "md" | "lg" }) {
-  const px = { sm: "h-9 w-9 text-xs", md: "h-12 w-12 text-sm", lg: "h-20 w-20 text-xl" }[size];
-  const name = member.fullName ?? "?";
   return (
-    <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br ${avatarGradient(name)} font-bold text-white shadow-inner ${px}`}
-      title={`${name}${member.position ? ` — ${member.position}` : ""}`}
-    >
-      {member.photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={member.photoUrl} alt={`${name} — profil şəkli`} className="h-full w-full object-cover" loading="lazy" />
-      ) : (
-        initialsOf(name)
-      )}
-    </span>
-  );
-}
-
-// ---------- İşçi profili kartı ----------
-
-export function StaffCard({ member, partnerName }: { member: StaffMember; partnerName?: string }) {
-  return (
-    <article className="group flex flex-col items-center rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
-      <div className="relative">
-        <StaffAvatar member={member} size="lg" />
-        <span
-          className={`absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-2 border-white ${member.active ? "bg-green-500" : "bg-slate-300"}`}
-          title={member.active ? "Aktiv işçi" : "Dəvət gözləyir"}
-        />
-      </div>
-      <h4 className="mt-4 font-display text-base font-bold leading-snug text-slate-900">{member.fullName}</h4>
-      {member.position && <p className="mt-0.5 text-sm font-semibold text-green-700">{member.position}</p>}
-      {partnerName && (
-        <p className="mt-1 flex items-center justify-center gap-1 text-xs text-slate-400">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
-          {partnerName}
-        </p>
-      )}
-      <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-        {member.role === "MANAGER" ? (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 4 5 1-3 4 1 5-5-2-5 2 1-5-3-4 5-1z"/></svg>
+    <article className="glass-hover glass group flex flex-col overflow-hidden rounded-[1.75rem]">
+      {/* Şəkil vitrini — qeydiyyatda yüklənən şəkillər */}
+      <div className="relative h-44 overflow-hidden rounded-t-[1.75rem] bg-gradient-to-br from-slate-100 to-slate-50">
+        {photos.length > 0 ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photos[photoIdx]}
+              alt={`${partner.name} — şəkil ${photoIdx + 1}`}
+              className="h-full w-full object-cover transition-opacity duration-500"
+              loading="lazy"
+            />
+            {photos.length > 1 && (
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+                {photos.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setPhotoIdx(i)}
+                    aria-label={`Şəkil ${i + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${i === photoIdx ? "w-6 bg-white shadow" : "w-1.5 bg-white/60 hover:bg-white"}`}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         ) : (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 6L9 17l-5-5"/></svg>
+          <div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(21,128,61,0.10),transparent_55%),radial-gradient(circle_at_75%_80%,rgba(249,115,22,0.10),transparent_55%)]">
+            <span className="font-display text-3xl font-extrabold text-slate-300">{initialsOf(partner.name)}</span>
+          </div>
         )}
-        {roleLabel(member.role)}
-      </span>
-      {member.bio && <p className="mt-3 text-xs leading-relaxed text-slate-500">{member.bio}</p>}
-    </article>
-  );
-}
-
-// ---------- İşçilər sətri (avatar yığını + say) ----------
-
-export function StaffStack({ staff }: { staff: StaffMember[] }) {
-  const shown = staff.slice(0, 4);
-  const more = staff.length - shown.length;
-  return (
-    <div className="flex items-center">
-      <div className="flex -space-x-3">
-        {shown.map((s) => (
-          <span key={s.id} className="rounded-full ring-2 ring-white transition-transform hover:z-10 hover:-translate-y-0.5">
-            <StaffAvatar member={s} size="sm" />
-          </span>
-        ))}
-      </div>
-      {more > 0 && (
-        <span className="ml-3 inline-flex h-9 items-center rounded-full bg-slate-100 px-3 text-xs font-bold text-slate-600 ring-2 ring-white">
-          +{more}
+        {/* Loqo çipi — şəkilin üstündə üzən */}
+        <span className="glass-strong absolute left-4 top-4 flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl">
+          {partner.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={partner.logoUrl} alt={`${partner.name} loqosu`} className="h-full w-full object-cover" loading="lazy" />
+          ) : (
+            <span className="font-display text-sm font-extrabold text-slate-500">{initialsOf(partner.name)}</span>
+          )}
         </span>
-      )}
-      <span className="ml-2 text-xs font-medium text-slate-400">{staff.length} nəfərlik komanda</span>
-    </div>
-  );
-}
-
-// ---------- Partnyor kartı ----------
-
-export function PartnerCard({ partner, showStaff }: { partner: PartnerShowcaseData; showStaff?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const meta = typeMeta[partner.type];
-  const team = partner.staff;
-  const shownTeam = showStaff === false ? [] : open ? team : team.slice(0, 4);
-
-  return (
-    <article className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
-      {/* Başlıq zolağı — tipə görə aksent */}
-      <div className={`h-1.5 w-full bg-gradient-to-r ${partner.type === "TOUR" ? "from-green-700 via-green-500 to-emerald-400" : "from-orange-600 via-orange-400 to-amber-300"}`} />
+      </div>
 
       <div className="flex flex-1 flex-col gap-4 p-6">
-        <div className="flex items-start gap-4">
-          {/* Loqo */}
-          <span className="relative inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-100 shadow-inner">
-            {partner.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={partner.logoUrl} alt={`${partner.name} loqosu`} className="h-full w-full object-cover" />
-            ) : (
-              <span className="font-display text-lg font-extrabold text-slate-500">{initialsOf(partner.name)}</span>
-            )}
-          </span>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-lg font-bold leading-tight text-slate-900">{partner.name}</h3>
-              {partner.verified && (
-                <span title="Qoşul tərəfindən təsdiqlənmiş partnyor" className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700 ring-1 ring-green-600/20">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.4 3.3-.5.7 3.3 3 1.5-1.5 3 1.5 3-3 1.5-.7 3.3-3.3-.5L12 22l-2.4-2.4-3.3.5-.7-3.3-3-1.5 1.5-3-1.5-3 3-1.5.7-3.3 3.3.5L12 2z"/><path d="M10.2 15.5l-2.3-2.3 1.1-1.1 1.2 1.2 3.6-3.6 1.1 1.1-4.7 4.7z" fill="#DCFCE7"/></svg>
-                  Təsdiqlənib
-                </span>
-              )}
-            </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${meta.chip}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-                {meta.label}
+        {/* Ad + təsdiq */}
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-display text-lg font-extrabold leading-tight text-slate-900">{partner.name}</h3>
+            {partner.verified && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-[11px] font-bold text-green-700 ring-1 ring-green-500/25">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                Təsdiqlənib
               </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">{partner.category}</span>
-              {partner.subcategory && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">{partner.subcategory}</span>}
-            </div>
+            )}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${
+              isVenue ? "bg-orange-500/10 text-orange-600 ring-orange-500/20" : "bg-green-500/10 text-green-700 ring-green-500/20"
+            }`}>
+              {typeLabel(partner.type)}
+            </span>
+            <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-white/80">{partner.category}</span>
+            {partner.subcategory && (
+              <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-white/80">{partner.subcategory}</span>
+            )}
+            {tier && (
+              <span className="rounded-full bg-slate-900/5 px-2.5 py-0.5 text-[11px] font-bold tracking-widest text-slate-600">{tier}</span>
+            )}
           </div>
         </div>
 
+        {/* Ünvan + telefon */}
         {partner.address && (
-          <p className="flex items-center gap-1.5 text-xs text-slate-500">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <p className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
+            <svg className="mt-0.5 shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
             {partner.address}
           </p>
         )}
+        {partner.phone && (
+          <a href={`tel:${partner.phone.replace(/[\s()-]/g, "")}`} className="flex w-fit items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-green-700">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z" /></svg>
+            {partner.phone}
+          </a>
+        )}
 
-        {/* Statistika */}
-        <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-2xl border border-slate-100 bg-slate-50/60">
-          {[
-            partner.type === "TOUR" ? { v: partner.stats.activeTours, l: "Aktiv tur" } : { v: partner.stats.venues, l: "Məkan" },
-            { v: partner.stats.staff, l: "İşçi" },
-            { v: new Date(partner.since).getFullYear(), l: "Qoşuldan" },
-          ].map((s) => (
-            <div key={s.l} className="px-3 py-2.5 text-center">
-              <div className="font-display text-lg font-extrabold text-slate-900">{s.v}</div>
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{s.l}</div>
-            </div>
-          ))}
+        {/* Qeydiyyat məlumatları */}
+        <div className="grid grid-cols-3 divide-x divide-white/80 rounded-2xl bg-white/50 py-2.5 ring-1 ring-white/80">
+          {isVenue ? (
+            <>
+              <div className="px-3 text-center">
+                <div className="font-display text-lg font-extrabold text-slate-900">{partner.capacity ?? "—"}</div>
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Tutum</div>
+              </div>
+              <div className="px-3 text-center">
+                <div className="font-display text-lg font-extrabold text-slate-900">
+                  {partner.openTime && partner.closeTime ? `${partner.openTime.slice(0, 5)}–${partner.closeTime.slice(0, 5)}` : "—"}
+                </div>
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">İş saatı</div>
+              </div>
+              <div className="px-3 text-center">
+                <div className="font-display text-lg font-extrabold text-slate-900">{partner.areaSqm ? `${Math.round(partner.areaSqm)} m²` : "—"}</div>
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Sahə</div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="px-3 text-center">
+                <div className="font-display text-lg font-extrabold text-slate-900">{partner.stats.activeTours}</div>
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Aktiv tur</div>
+              </div>
+              <div className="px-3 text-center">
+                <div className="font-display text-lg font-extrabold text-slate-900">
+                  {partner.stats.venues > 0 ? partner.stats.venues : partner.photos.length}
+                </div>
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  {partner.stats.venues > 0 ? "Məkan" : "Qalereya"}
+                </div>
+              </div>
+              <div className="px-3 text-center">
+                <div className="font-display text-lg font-extrabold text-slate-900">{new Date(partner.since).getFullYear()}</div>
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Qoşuldan</div>
+              </div>
+            </>
+          )}
         </div>
 
-        {/* Komanda */}
-        {team.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Komanda</p>
-              {team.length > 4 && (
-                <button onClick={() => setOpen(!open)} className="text-xs font-semibold text-green-700 hover:underline">
-                  {open ? "Gizlət" : `Hamısını gör (${team.length})`}
-                </button>
-              )}
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {shownTeam.map((s) => (
-                <StaffCard key={s.id} member={s} partnerName={partner.name} />
-              ))}
-            </div>
-            {!open && team.length > 4 && (
-              <button onClick={() => setOpen(true)} className="mt-3 flex items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 px-4 py-3 text-left transition hover:border-slate-400">
-                <span className="flex -space-x-3">
-                  {team.slice(4, 7).map((s) => (
-                    <span key={s.id} className="rounded-full ring-2 ring-slate-100">
-                      <StaffAvatar member={s} size="sm" />
-                    </span>
-                  ))}
-                </span>
-                <span className="text-sm font-semibold text-slate-600">+{team.length - 4} işçinin profilini gör</span>
-              </button>
+        {/* Park təsviri (tur şirkətləri) */}
+        {partner.fleetDescription && !isVenue && (
+          <p className="rounded-2xl bg-white/50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-500 ring-1 ring-white/80">
+            <span className="font-bold text-slate-600">Park:</span> {partner.fleetDescription}
+          </p>
+        )}
+
+        {/* Rahatlıqlar */}
+        {partner.amenities.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {partner.amenities.slice(0, 6).map((a) => (
+              <span key={a} className="rounded-full bg-white/70 px-2.5 py-1 text-[10.5px] font-medium text-slate-500 ring-1 ring-white/90">{a}</span>
+            ))}
+            {partner.amenities.length > 6 && (
+              <span className="rounded-full bg-white/70 px-2.5 py-1 text-[10.5px] font-bold text-slate-400 ring-1 ring-white/90">
+                +{partner.amenities.length - 6}
+              </span>
             )}
           </div>
         )}
 
-        {/* Əlaqə + keçid */}
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-          <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-slate-700">{partner.contactPerson}</p>
-            {partner.phone && <p className="truncate text-xs text-slate-400">{partner.phone}</p>}
-          </div>
-          <Link
-            href="/partnyorlar"
-            className="shrink-0 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-          >
-            Partnyorlar →
-          </Link>
+        {/* Aşağı zolaq */}
+        <div className="mt-auto flex items-center justify-between border-t border-white/80 pt-4">
+          <p className="text-[11px] font-medium text-slate-400">Qoşulda {new Date(partner.since).getFullYear()}-cü ildən</p>
+          <span className="text-[11px] font-bold text-green-700 opacity-0 transition-all duration-300 group-hover:opacity-100">
+            Profili tam bax →
+          </span>
         </div>
       </div>
     </article>
   );
 }
 
-// ---------- Komanda bölməsi (ana səhifə üçün) ----------
+// ---------- Boş vəziyyət ----------
 
-export function PartnerTeamStrip({ partner }: { partner: PartnerShowcaseData }) {
+export function PartnersEmpty() {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-xl">
-            {partner.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={partner.logoUrl} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-green-700 text-xs font-bold text-white">{initialsOf(partner.name)}</span>
-            )}
-          </span>
-          <p className="truncate font-display text-sm font-bold text-slate-900">{partner.name}</p>
-        </div>
-      </div>
-      <StaffStack staff={partner.staff} />
+    <div className="glass rounded-[1.75rem] px-8 py-16 text-center">
+      <p className="font-display text-lg font-bold text-slate-700">Partnyorlar təsdiqləndikcə burada görünəcək</p>
+      <p className="mt-2 text-sm text-slate-500">İlk məkan və tur şirkəti müraciəti gözləyir.</p>
     </div>
   );
 }

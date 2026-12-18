@@ -1,13 +1,13 @@
 "use client";
 
+// Floating glass navbar — Apple Liquid Glass estetikası: üzən şüşə pill,
+// backdrop-blur, nazik parlaq çərçivə. Orijinal loqo <img> ilə sol yuxarıda.
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QosulWordmark } from "@/components/ui/Logo";
 
-// Bölmə 3.1 — Üst Naviqasiya. QEYD: B2C elementləri (səbət, axtarış, profil) QADAĞANDIR.
 const NAV = [
   { href: "/partnyorlar", label: "Partnyorlar" },
-  { href: "/turlar", label: "Turlar" },
   { href: "/mekanlar", label: "Məkanlar" },
   { href: "/#nece-isleyir", label: "Necə işləyir?" },
   { href: "/qiymetler", label: "Qiymətlər" },
@@ -16,60 +16,92 @@ const NAV = [
 
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
-  return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
-          <Link href="/" aria-label="Qoşul ana səhifə">
-            <QosulWordmark />
-          </Link>
+  const [scrolled, setScrolled] = useState(false);
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Əsas menyu">
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+      <nav
+        aria-label="Əsas menyu"
+        className={`glass-nav mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full pl-5 pr-3 transition-all duration-500 ${
+          scrolled ? "shadow-[0_18px_50px_-12px_rgba(15,23,42,0.18)]" : ""
+        }`}
+      >
+        {/* Loqo — yalnız "Qoşul" */}
+        <Link href="/" aria-label="Qoşul ana səhifə" className="shrink-0 transition-transform duration-300 hover:scale-[1.03]">
+          <QosulWordmark size={34} />
+        </Link>
+
+        {/* Orta linklər */}
+        <div className="hidden items-center gap-0.5 lg:flex">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-600 transition-all duration-300 hover:bg-white/70 hover:text-slate-900"
+            >
+              {n.label}
+            </Link>
+          ))}
+        </div>
+
+        {/* Sağ düymələr */}
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <Link
+            href="/giris"
+            className="btn-glass rounded-full px-4.5 py-2.5 text-sm font-semibold text-slate-700"
+          >
+            Panelə giriş
+          </Link>
+          <Link
+            href="/qeydiyyat"
+            className="btn-liquid sheen relative rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Partnyor ol
+          </Link>
+        </div>
+
+        {/* Mobil hamburger */}
+        <button
+          className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-white/70 lg:hidden"
+          onClick={() => setOpen(!open)}
+          aria-label="Menyunu aç/bağla"
+          aria-expanded={open}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
+      </nav>
+
+      {/* Mobil açılan şüşə panel */}
+      {open && (
+        <div className="glass-strong animate-fade-up mx-auto mt-2 max-w-6xl rounded-3xl p-4 lg:hidden">
+          <div className="grid gap-0.5">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
+              <Link
+                key={n.href}
+                href={n.href}
+                onClick={() => setOpen(false)}
+                className="rounded-2xl px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-white/70"
+              >
                 {n.label}
               </Link>
             ))}
-          </nav>
-
-          <div className="hidden items-center gap-3 lg:flex">
-            <Link href="/giris" className="rounded-xl border-2 border-orange-500 px-4 py-2 text-sm font-semibold text-orange-600 transition hover:bg-orange-50">
-              Admin panelə giriş
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <Link href="/giris" onClick={() => setOpen(false)} className="btn-glass rounded-2xl px-4 py-3 text-center text-sm font-semibold text-slate-700">
+              Panelə giriş
             </Link>
-            <Link href="/qeydiyyat" className="rounded-xl bg-green-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800">
+            <Link href="/qeydiyyat" onClick={() => setOpen(false)} className="btn-liquid rounded-2xl px-4 py-3 text-center text-sm font-semibold text-white">
               Partnyor ol
             </Link>
-          </div>
-
-          <button
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
-            onClick={() => setOpen(!open)}
-            aria-label="Menyunu aç/bağla"
-            aria-expanded={open}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {open && (
-        <div className="border-t border-slate-200 bg-white lg:hidden">
-          <div className="mx-auto max-w-7xl space-y-1 px-4 py-4">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                {n.label}
-              </Link>
-            ))}
-            <div className="grid grid-cols-2 gap-3 pt-3">
-              <Link href="/giris" onClick={() => setOpen(false)} className="rounded-xl border-2 border-orange-500 px-4 py-2.5 text-center text-sm font-semibold text-orange-600">
-                Admin panelə giriş
-              </Link>
-              <Link href="/qeydiyyat" onClick={() => setOpen(false)} className="rounded-xl bg-green-700 px-4 py-2.5 text-center text-sm font-semibold text-white">
-                Partnyor ol
-              </Link>
-            </div>
           </div>
         </div>
       )}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { PublicHeader } from "@/components/public/PublicHeader";
-import { PublicFooter } from "@/components/public/PublicFooter";
+import { PublicShell } from "@/components/public/PublicShell";
 import { ShowcaseBrowser } from "@/components/public/ShowcaseBrowser";
 
 export const metadata: Metadata = {
@@ -10,19 +9,18 @@ export const metadata: Metadata = {
 
 export default function MekanlarPage() {
   return (
-    <div className="min-h-screen bg-slate-50">
-      <PublicHeader />
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <PublicShell>
+      <main className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-extrabold text-slate-900">Canlı məkanlar vitrini</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-700">Vitrin</p>
+          <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-900">Canlı məkanlar</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-500">
             Restoran, kafe və lounge-lar (yalnız baxış üçün) — canlı boş masa sayı birbaşa paneldən gəlir.
             Qoşulmaq üçün <strong>Qoşul tətbiqində aç</strong> düyməsini istifadə edin.
           </p>
         </div>
         <ShowcaseBrowser mode="venue" />
       </main>
-      <PublicFooter />
-    </div>
+    </PublicShell>
   );
 }

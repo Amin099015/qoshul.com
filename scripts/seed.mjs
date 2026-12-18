@@ -85,7 +85,7 @@ async function main() {
     data: { email: "info@xezertravel.az", passwordHash: hashPassword("XezerTravel2026!"), role: "PARTNER_ADMIN", fullName: "Elnur Xəlilov", phone: "+994 50 200 10 10" },
   });
   const tourApp = await prisma.partnerApplication.create({
-    data: { appNumber: "APP-2026-0401", type: "TOUR", businessName: "Xəzər Travel", phone: "+994 50 200 10 10", email: "info@xezertravel.az", category: "Daxili turlar", subcategory: "Region turu", lat: 40.4093, lng: 49.8671, addressText: "Bakı, İçərişəhər, Qız Qalası yanı", fleetDescription: "3 minibus və 1 avtobus", photosJson: JSON.stringify([cover("Xəzər Travel", "Xəzər Travel", "#15803D", "#22c55e", "🚌")]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 40 * 86400000) },
+    data: { appNumber: "APP-2026-0401", type: "TOUR", businessName: "Xəzər Travel", phone: "+994 50 200 10 10", email: "info@xezertravel.az", category: "Daxili turlar", subcategory: "Region turu", lat: 40.4093, lng: 49.8671, addressText: "Bakı, İçərişəhər, Qız Qalası yanı", fleetDescription: "3 minibus və 1 avtobus", photosJson: JSON.stringify(["/demo/xezer-bus.jpg", "/demo/xezer-mountain.jpg"]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 40 * 86400000) },
   });
   const tourPartner = await prisma.partner.create({
     data: { applicationId: tourApp.id, ownerUserId: tourUser.id, type: "TOUR", name: "Xəzər Travel", logoUrl: logo("XT", "#15803D", "#22c55e"), verifiedBadge: true, status: "ACTIVE" },
@@ -111,7 +111,7 @@ async function main() {
     data: { email: "info@nurgul.az", passwordHash: hashPassword("NurgulLounge2026!"), role: "PARTNER_ADMIN", fullName: "Nurgül Əliyeva", phone: "+994 55 300 20 20" },
   });
   const venueApp = await prisma.partnerApplication.create({
-    data: { appNumber: "APP-2026-0402", type: "VENUE", businessName: "Nurgül Lounge", phone: "+994 55 300 20 20", email: "info@nurgul.az", category: "Lounge", subcategory: "Music lounge", priceTier: 3, lat: 40.3863, lng: 49.8606, addressText: "Bakı, Nərimanov r-nu, Ə. Haqverdiyev pr. 12", capacity: 120, areaSqm: 240, openTime: "10:00", closeTime: "23:00", amenitiesJson: JSON.stringify(["Wi-Fi", "Parkinq", "Canlı musiqi", "VIP otaq", "Terassa / Bağ", "Kredit kartı ilə ödəniş"]), photosJson: JSON.stringify([cover("Lounge", "Nurgül Lounge", "#F97316", "#fbbf24", "🎵")]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 30 * 86400000) },
+    data: { appNumber: "APP-2026-0402", type: "VENUE", businessName: "Nurgül Lounge", phone: "+994 55 300 20 20", email: "info@nurgul.az", category: "Lounge", subcategory: "Music lounge", priceTier: 3, lat: 40.3863, lng: 49.8606, addressText: "Bakı, Nərimanov r-nu, Ə. Haqverdiyev pr. 12", capacity: 120, areaSqm: 240, openTime: "10:00", closeTime: "23:00", amenitiesJson: JSON.stringify(["Wi-Fi", "Parkinq", "Canlı musiqi", "VIP otaq", "Terassa / Bağ", "Kredit kartı ilə ödəniş"]), photosJson: JSON.stringify(["/demo/nurgul-lounge.jpg", "/demo/nurgul-terrace.jpg", "/demo/nurgul-vip.jpg"]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 30 * 86400000) },
   });
   const venuePartner = await prisma.partner.create({
     data: { applicationId: venueApp.id, ownerUserId: venueUser.id, type: "VENUE", name: "Nurgül Lounge", logoUrl: logo("NL", "#EA580C", "#fbbf24"), verifiedBadge: true, status: "ACTIVE" },
@@ -136,7 +136,7 @@ async function main() {
       partnerId: venuePartner.id, name: "Nurgül Lounge", city: "Bakı", address: "Nərimanov r-nu, Ə. Haqverdiyev pr. 12", lat: 40.3863, lng: 49.8606,
       category: "Lounge", subcategory: "Music lounge", priceTier: 3, capacity: 120, areaSqm: 240, openTime: "10:00", closeTime: "23:00",
       currentAvailableSeats: 14, amenitiesJson: JSON.stringify(["Wi-Fi", "Parkinq", "Canlı musiqi", "VIP otaq", "Terassa / Bağ", "Kredit kartı ilə ödəniş"]),
-      photosJson: JSON.stringify([cover("Lounge", "Nurgül Lounge", "#F97316", "#fbbf24", "🎵")]), isPublished: true,
+      photosJson: JSON.stringify(["/demo/nurgul-lounge.jpg", "/demo/nurgul-terrace.jpg", "/demo/nurgul-vip.jpg"]), isPublished: true,
       zones: {
         create: [
           { name: "Əsas zal", totalTables: 12, availableTables: 6 },
@@ -171,7 +171,7 @@ async function main() {
       startDatetime: daysFromNow(6), endDatetime: daysFromNow(6.4),
       startLat: 40.4135, startLng: 49.8706, startAddress: "Bakı, Gənclik Mall qarşısı",
       timelineJson: timeline, busLayoutId: layouts[0].id,
-      coverUrl: cover("Ekoturizm", "Qəbələ — Nohur Gölu", "#15803D", "#22c55e", "🏔️"), status: "PUBLISHED",
+      coverUrl: "/demo/xezer-mountain.jpg", status: "PUBLISHED",
     },
   });
   const tour2 = await prisma.tour.create({
@@ -189,7 +189,7 @@ async function main() {
         { title: "Dönüş — Bakı", time: "20:30" },
       ]),
       busLayoutId: layouts[1].id,
-      coverUrl: cover("Mədəni turlar", "Şəki — Xan Sarayı", "#2563EB", "#38bdf8", "🕌"), status: "PUBLISHED",
+      coverUrl: "/demo/xezer-bus.jpg", status: "PUBLISHED",
     },
   });
 

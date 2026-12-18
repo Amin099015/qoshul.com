@@ -17,16 +17,16 @@ const jakarta = Plus_Jakarta_Sans({
 // QƏTİ QAYDA: meta teqlərdə belə yalnız "Qoşul" yazılır
 export const metadata: Metadata = {
   title: {
-    default: "Qoşul — Biznes üçün B2B Partnyor Platforması",
+    default: "Qoşul — Məkanlar və Tur Şirkətləri üçün B2B Platforma",
     template: "%s | Qoşul",
   },
   description:
-    "Tur şirkətləri və məkanlar üçün vahid B2B idarəetmə mərkəzi. Turlarınızı və boş masalarınızı bir paneldən paylaşın — minlərlə istifadəçi Qoşul mobil tətbiqindən birbaşa sizə qoşulsun.",
+    "Məkanlar və tur şirkətləri üçün vahid B2B idarəetmə mərkəzi. Partnyor profiliniz ictimai vitrində görünür, minlərlə istifadəçi Qoşul mobil tətbiqindən birbaşa sizə qoşulur.",
   applicationName: "Qoşul",
   openGraph: {
     title: "Qoşul — Biznesini idarə et, boş yerlərini canlı doldur",
     description:
-      "Tur şirkətləri və məkanlar üçün vahid B2B idarəetmə mərkəzi — rezervasiyalar, avtobus oturacaq xəritəsi, masa idarəetməsi və QR check-in.",
+      "Məkanlar və tur şirkətləri üçün vahid B2B idarəetmə mərkəzi — rezervasiyalar, avtobus oturacaq xəritəsi, masa idarəetməsi və QR check-in.",
     siteName: "Qoşul",
     locale: "az_AZ",
   },
