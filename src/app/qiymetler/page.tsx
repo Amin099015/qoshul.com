@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Plus, Scale } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/public/Reveal";
 import { PricingSection } from "@/components/public/PricingSection";
@@ -68,7 +69,7 @@ export default function QiymetlerPage() {
                   <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-bold text-slate-900">
                     {f.q}
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-700 transition-transform duration-300 group-open:rotate-45">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                      <Plus size={13} aria-hidden />
                     </span>
                   </summary>
                   <p className="mt-3 text-sm leading-relaxed text-slate-500">{f.a}</p>
@@ -76,6 +77,20 @@ export default function QiymetlerPage() {
               </Reveal>
             ))}
           </div>
+          <Reveal>
+            <div className="glass mx-auto mt-10 flex max-w-3xl flex-col items-center gap-4 rounded-[1.75rem] p-6 text-center sm:flex-row sm:text-left">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-600 ring-1 ring-orange-500/25">
+                <Scale size={20} aria-hidden />
+              </span>
+              <p className="text-sm leading-relaxed text-slate-500">
+                Tariflərin tam hüquqi şərtləri — ödəniş, yenilənmə, ləğv və gecikmə halları{" "}
+                <Link href="/muqavile" className="font-semibold text-green-700 underline underline-offset-2">
+                  Partnyorluq və Abunəlik Şərtləri
+                </Link>{" "}
+                səhifəsində izah olunub.
+              </p>
+            </div>
+          </Reveal>
           <Reveal>
             <p className="mt-8 text-center text-sm text-slate-500">
               Hazırsınızsınız?{" "}

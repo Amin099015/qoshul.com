@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus, Sparkles } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/public/Reveal";
 import { Parallax } from "@/components/public/Parallax";
@@ -318,7 +319,7 @@ export default async function HomePage() {
               <Reveal key={a.title} delay={i * 90}>
                 <div className="glass-dark glass-dark-hover sheen relative h-full overflow-hidden rounded-[1.75rem] p-7">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-400/15 px-3 py-1 text-[11px] font-bold text-orange-300 ring-1 ring-orange-300/30">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FDBA74" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v1.6M12 19.4V21M4.2 4.2l1.1 1.1M18.7 18.7l1.1 1.1M3 12h1.6M19.4 12H21M4.2 19.8l1.1-1.1M18.7 5.3l1.1-1.1" /><circle cx="12" cy="12" r="3.2" /></svg>
+                    <Sparkles size={11} className="text-orange-300" aria-hidden />
                     {a.tag}
                   </span>
                   <h3 className="mt-4 font-display text-xl font-bold text-white">{a.title}</h3>
@@ -344,7 +345,7 @@ export default async function HomePage() {
                   <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-bold text-slate-900">
                     {f.q}
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-700 transition-transform duration-300 group-open:rotate-45">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                      <Plus size={13} aria-hidden />
                     </span>
                   </summary>
                   <p className="mt-3 text-sm leading-relaxed text-slate-500">{f.a}</p>
@@ -354,7 +355,9 @@ export default async function HomePage() {
           </div>
           <Reveal>
             <p className="mt-8 text-center text-sm text-slate-500">
-              Sualınız qalıbsa müraciət edərkən yazın — dəstək komandamız sizə qayıdacaq. Paket detalları{" "}
+              Daha çox sual var? Hamısı{" "}
+              <Link href="/faq" className="font-semibold text-green-700 underline underline-offset-2">FAQ səhifəsində</Link>{" "}
+              — kodla giriş, qəpik hesablaması, oturacaq xəritəsi, QR check-in və paket dəyişikliyi. Paket detalları{" "}
               <Link href="/qiymetler" className="font-semibold text-green-700 underline underline-offset-2">Qiymətlər</Link> səhifəsindədir.
             </p>
           </Reveal>

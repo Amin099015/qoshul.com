@@ -4,6 +4,7 @@
 // (5 saniyədə bir yenilənir — real vaxt hissi), sürətli aksiya düyməsi.
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Phone, Smartphone, TriangleAlert } from "lucide-react";
 import { STATUS_LABELS } from "@/lib/constants";
 import { fmtTimeAgo } from "@/lib/utils";
 
@@ -68,8 +69,9 @@ export function DashboardClient({ partnerType }: { partnerType: "VENUE" | "TOUR"
       {/* Abunəlik xəbərdarlıq zolağı — bitməsinə 7 gündən az qalıbsa narıncı */}
       {data.subscription?.warning && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-300 bg-orange-50 px-5 py-3.5">
-          <p className="text-sm font-bold text-orange-700">
-            ⚠ Paketinizin bitməsinə {data.subscription.daysLeft} gün qaldı — kəsintisiz yayım üçün yeniləyin.
+          <p className="flex items-center gap-2 text-sm font-bold text-orange-700">
+            <TriangleAlert size={16} aria-hidden />
+            Paketinizin bitməsinə {data.subscription.daysLeft} gün qaldı — kəsintisiz yayım üçün yeniləyin.
           </p>
           <Link href="/panel/abunelik" className="rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600">Yenilə →</Link>
         </div>
@@ -109,8 +111,8 @@ export function DashboardClient({ partnerType }: { partnerType: "VENUE" | "TOUR"
           )}
           {data.activity.map((a) => (
             <li key={a.id} className="flex items-center gap-3 px-5 py-3.5">
-              <span className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${a.status === "CHECKED_IN" ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-600"}`}>
-                {a.source === "APP" ? "📱" : "☎"}
+              <span className={`h-8 w-8 shrink-0 rounded-full flex items-center justify-center ${a.status === "CHECKED_IN" ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-600"}`}>
+                {a.source === "APP" ? <Smartphone size={14} aria-hidden /> : <Phone size={14} aria-hidden />}
               </span>
               <p className="flex-1 text-sm text-slate-700">
                 <strong>{a.customerName}</strong>

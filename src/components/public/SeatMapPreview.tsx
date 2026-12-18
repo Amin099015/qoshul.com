@@ -3,6 +3,7 @@
 // Hero-nun canlı şüşə interfeys önizləməsi: avtobus oturacaq xəritəsi +
 // Qoşul App-dən gələn rezervasiya bildirişlərinin canlı animasiyası.
 import { useEffect, useRef, useState } from "react";
+import { Check, QrCode } from "lucide-react";
 
 type SeatStatus = "AVAILABLE" | "HOLD" | "BOOKED";
 interface Seat { n: number; status: SeatStatus; just?: boolean }
@@ -133,7 +134,7 @@ export function SeatMapPreview() {
             className={`glass-strong flex items-center gap-3 rounded-2xl px-3.5 py-3 ${t.phase === "in" ? "toast-in" : "toast-out"}`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-green-500/15 ring-1 ring-green-500/25">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+              <Check size={14} strokeWidth={3} className="text-green-600" aria-hidden />
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-bold leading-tight text-slate-800">Yeni rezervasiya</p>
@@ -146,7 +147,7 @@ export function SeatMapPreview() {
       {/* Aşağı üzən mini kart — QR check-in */}
       <div className="float-soft-late pointer-events-none absolute -bottom-8 -left-6 z-10 hidden sm:flex sm:items-center sm:gap-2.5 glass-strong rounded-2xl px-4 py-3">
         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/10 ring-1 ring-orange-500/20">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2.2" strokeLinecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3h-3zM19 14h2M14 19h2M18 19h3" /></svg>
+          <QrCode size={13} strokeWidth={2.2} className="text-orange-500" aria-hidden />
         </span>
         <div>
           <p className="text-[11px] font-bold leading-tight text-slate-800">QR check-in təsdiqləndi</p>

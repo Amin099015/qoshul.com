@@ -17,16 +17,23 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 | Xəritə | **Leaflet + OpenStreetMap** | 'Mərkəzə pin qoy' — lat/lng dəqiq |
 | QR | **qrcode (server-side SVG)** | Tətbiq deep link QR-ları + rezervasiya biletləri |
 | İxrac | **SheetJS (xlsx)** | Sərnişin siyahısı Excel-də |
+| İkonlar | **lucide-react** | Vahid dairəviləşdirilmiş ikon paketi — emoji və süni SVG yoxdur |
 
 ## Səhifə xəritəsi
 
 | URL | Giriş | Məqsəd |
 | --- | --- | --- |
-| `/` | İctimai | Yeni dizayn: tünd yaşıl hero + «Komandalar — canlı profil» lövhəsi, KPI, **Partnyorlar və komandaları**, Necə işləyir, FAQ |
-| `/partnyorlar` | İctimai | Bütün partnyorlar və işçi profilləri (şəkil, ad, vəzifə, bio) — tab + filtr + axtarış |
+| `/` | İctimai | Foto-fonlu Liquid Glass hero + oturacaq önizləməsi, KPI, partnyor profilləri, Necə işləyir, Qiymətlər, AI xidmətləri, FAQ |
+| `/partnyorlar` | İctimai | Bütün partnyorların ÜMUMİ profilləri (kateqoriya, ünvan, tutum, şəkillər) — tab + filtr + axtarış |
 | `/turlar` | İctimai | Canlı turlar vitrini (filtr + «Qoşul tətbiqində aç» QR modal) |
 | `/mekanlar` | İctimai | Canlı məkanlar vitrini (read-only) |
-| `/qiymetler` | İctimai | 3 səviyyəli abunə paketləri (Super Admin-dən idarə olunur) |
+| `/qiymetler` | İctimai | Məkan və tur şirkətləri üçün dəqiq paketlər — segmented toggle (Məkanlar / Tur şirkətləri) |
+| `/haqqimizda` | İctimai | Biz kimik?, Missiyamız və Dəyərlərimiz (3 kart), Rəqəmsal Ekosistem (3 kart), **Komandamız** — rəsmi 3 üzv (Amin Nuriyev / CFO, Muhəmməd Abdullayev / Full-Stack Developer, Ədalət Nəzirli / CTO) |
+| `/faq` | İctimai | 12 detallı sual-cavab: kodla giriş, qəpik hesablaması, oturacaq xəritəsi, QR check-in, şəkil limiti, paket dəyişikliyi və s. |
+| `/elaqe` | İctimai | Rəsmi Əlaqə və Dəstək — işləyən əlaqə forması (bazaya yazılır) + rəsmi e-poçt + iş saatları |
+| `/qaydalar` | İctimai | İstifadə Şərtləri və Platforma Qaydaları — B2B təyinatı, QSL kod qaydası, partnyor öhdəlikləri, Suspend mexanizmi |
+| `/mexfilik` | İctimai | Məxfilik Siyasəti — toplanan məlumatlar, istifadə məqsədi, təhlükəsizlik tədbirləri, partnyor hüquqları |
+| `/muqavile` | İctimai | Partnyorluq və Abunəlik Şərtləri — məkan/tur tarif modelləri, qəpik hesablama, ödəniş/yenilənmə/ləğv/gecikmə |
 | `/qeydiyyat` | İctimai | Məkan (14 sahə + 16 teq) / Tur şirkəti qeydiyyat formaları |
 | `/giris` | İctimai | Kodla giriş (QSL-XXXX-XX) + Partnyor girişi |
 | `/panel` | Partnyor | Dashboard: KPI, abunə xəbərdarlığı, canlı fəaliyyət lenti |

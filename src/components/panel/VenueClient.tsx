@@ -3,6 +3,7 @@
 // Məkan & Masa İdarəetməsi — /panel/mekan (Bölmə 7.3)
 // Canlı doluluq sliderı (+/- düymələri), zonalar, kampaniya elanları.
 import { useCallback, useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { Button, Alert, inputCls, Badge, Modal } from "@/components/ui/kit";
 import { AMENITIES } from "@/lib/constants";
 import { fmtDateTime } from "@/lib/utils";
@@ -176,7 +177,7 @@ export function VenueClient() {
             {v.amenities.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {v.amenities.map((a) => (
-                  <span key={a} className="rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-800">✓ {AMENITIES.includes(a as never) ? a : a}</span>
+                  <span key={a} className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-800"><Check size={11} strokeWidth={3} aria-hidden /> {a}</span>
                 ))}
               </div>
             )}

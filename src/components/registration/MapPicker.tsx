@@ -1,19 +1,22 @@
 "use client";
 
-// İnteraktiv xəritə — Xəritədə məkanın yeri + '📍 Mərkəzə pin qoy' düyməsi (Bölmə 5)
+// İnteraktiv xəritə — Xəritədə məkanın yeri + 'Mərkəzə pin qoy' düyməsi (Bölmə 5)
 // OpenStreetMap / Leaflet. Pin dəqiq lat/lng qaytarır.
 import { useRef, useEffect, useState } from "react";
+import { MapPin } from "lucide-react";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const BAKU: [number, number] = [40.4093, 49.8671];
 
+// Leaflet divIcon React komponent qəbul etmir — ona görə lucide-react 'MapPin'
+// ikonunun rəsmi SVG-si (eyni viewBox və path) xəritə pin kimi seriallaşdırılır.
 const pinIcon = L.divIcon({
   className: "qosul-pin",
-  html: `<svg width="34" height="44" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 6.2 12.3 6.7 12.9a.9.9 0 0 0 1.3 0C13.5 21.3 19 14.2 19 9c0-3.9-3.1-7-7-7z" fill="#15803D" stroke="#DCFCE7" stroke-width="1.5"/><circle cx="12" cy="9" r="2.6" fill="#DCFCE7"/></svg>`,
-  iconSize: [34, 44],
-  iconAnchor: [17, 42],
+  html: `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="#15803D" stroke="#DCFCE7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="#DCFCE7"/></svg>`,
+  iconSize: [34, 34],
+  iconAnchor: [17, 32],
 });
 
 function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
@@ -86,9 +89,10 @@ export function MapPicker({
         <button
           type="button"
           onClick={placeAtCenter}
-          className="rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
+          className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
         >
-          📍 Mərkəzə pin qoy
+          <MapPin size={16} aria-hidden />
+          Mərkəzə pin qoy
         </button>
         <span className="text-xs text-slate-500">
           {placed && lat !== null && lng !== null ? (

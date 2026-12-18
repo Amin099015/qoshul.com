@@ -5,6 +5,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  Bus,
+  CreditCard,
+  LayoutDashboard,
+  Menu,
+  QrCode,
+  Settings,
+  UtensilsCrossed,
+  type LucideIcon,
+} from "lucide-react";
 import { QosulLogo } from "@/components/ui/Logo";
 
 interface Props {
@@ -14,20 +24,26 @@ interface Props {
   children: React.ReactNode;
 }
 
-const TOUR_ITEMS = [
-  { href: "/panel", label: "Dashboard", icon: "📊" },
-  { href: "/panel/turlar", label: "Tur & Avtobus", icon: "🚌" },
-  { href: "/panel/rezervasiyalar", label: "Rezervasiyalar & QR", icon: "🎫" },
-  { href: "/panel/abunelik", label: "Abunəlik & Ödənişlər", icon: "💳" },
-  { href: "/panel/tenzimlemeler", label: "Profil & İşçilər", icon: "⚙️" },
+interface PanelNavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+const TOUR_ITEMS: PanelNavItem[] = [
+  { href: "/panel", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/panel/turlar", label: "Tur & Avtobus", icon: Bus },
+  { href: "/panel/rezervasiyalar", label: "Rezervasiyalar & QR", icon: QrCode },
+  { href: "/panel/abunelik", label: "Abunəlik & Ödənişlər", icon: CreditCard },
+  { href: "/panel/tenzimlemeler", label: "Profil & İşçilər", icon: Settings },
 ];
 
-const VENUE_ITEMS = [
-  { href: "/panel", label: "Dashboard", icon: "📊" },
-  { href: "/panel/mekan", label: "Məkan & Masa", icon: "🍽️" },
-  { href: "/panel/rezervasiyalar", label: "Rezervasiyalar & QR", icon: "🎫" },
-  { href: "/panel/abunelik", label: "Abunəlik & Ödənişlər", icon: "💳" },
-  { href: "/panel/tenzimlemeler", label: "Profil & İşçilər", icon: "⚙️" },
+const VENUE_ITEMS: PanelNavItem[] = [
+  { href: "/panel", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/panel/mekan", label: "Məkan & Masa", icon: UtensilsCrossed },
+  { href: "/panel/rezervasiyalar", label: "Rezervasiyalar & QR", icon: QrCode },
+  { href: "/panel/abunelik", label: "Abunəlik & Ödənişlər", icon: CreditCard },
+  { href: "/panel/tenzimlemeler", label: "Profil & İşçilər", icon: Settings },
 ];
 
 export function PanelShell({ partner, user, suspended, children }: Props) {
@@ -70,6 +86,7 @@ export function PanelShell({ partner, user, suspended, children }: Props) {
         <nav className="space-y-1 p-3" aria-label="Panel menyusu">
           {visibleItems.map((item) => {
             const active = pathname === item.href || (item.href !== "/panel" && pathname.startsWith(item.href));
+            const ItemIcon = item.icon;
             return (
               <Link
                 key={item.href}
@@ -81,7 +98,9 @@ export function PanelShell({ partner, user, suspended, children }: Props) {
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
-                <span aria-hidden>{item.icon}</span>
+                <span aria-hidden className="text-slate-500">
+                  <ItemIcon size={16} strokeWidth={2} />
+                </span>
                 {item.label}
               </Link>
             );
@@ -105,7 +124,7 @@ export function PanelShell({ partner, user, suspended, children }: Props) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:px-8">
           <button className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menyu">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            <Menu size={22} aria-hidden />
           </button>
           <p className="hidden text-sm font-semibold text-slate-500 lg:block">
             Veb ↔ Mobil tətbiq — vahid baza, real vaxt sinxron

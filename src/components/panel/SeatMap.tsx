@@ -5,6 +5,7 @@
 // Klik: Boş/Oflayn oturacaqları admin oflayn bağlayır/açır; rezervli oturacağa
 // basanda iştirakçının məlumatı çıxır. 3 saniyədə bir avtomatik yenilənir (real vaxt).
 import { useCallback, useEffect, useState } from "react";
+import { BusFront } from "lucide-react";
 import { Modal, Badge } from "@/components/ui/kit";
 import { SEAT_STATUS, STATUS_LABELS } from "@/lib/constants";
 
@@ -124,7 +125,7 @@ export function SeatMap({ tourId, busName }: { tourId: string; busName: string |
       <div className="mt-5 rounded-3xl border-2 border-slate-300 bg-slate-50 p-4 sm:p-6">
         <div className="mb-3 flex justify-center">
           <div className="flex items-center gap-2 rounded-xl bg-slate-200 px-4 py-1.5 text-xs font-bold text-slate-500">
-            🚍 Sürücü
+            <BusFront size={14} aria-hidden /> Sürücü
           </div>
         </div>
         <div className="flex flex-col items-center gap-2.5">

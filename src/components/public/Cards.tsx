@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BadgeCheck, Bus, UtensilsCrossed } from "lucide-react";
 import { Badge } from "@/components/ui/kit";
 import { AppOpenModal } from "./AppOpenModal";
 import { fmtAzn, fmtDate, fmtTime, priceTierLabel } from "@/lib/utils";
@@ -47,7 +48,9 @@ export function TourCard({ tour }: { tour: TourCardData }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={tour.coverUrl} alt={tour.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-green-700 to-green-500 text-3xl">🚌</div>
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-green-700 to-green-500">
+            <Bus size={40} strokeWidth={1.6} className="text-white/90" aria-hidden />
+          </div>
         )}
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-700 backdrop-blur">
           {tour.category} • {tour.city}
@@ -70,7 +73,7 @@ export function TourCard({ tour }: { tour: TourCardData }) {
           <span className="font-medium text-slate-700">{tour.partnerName}</span>
           {tour.verified && (
             <span title="Qoşul tərəfindən təsdiqlənmiş partnyor" className="inline-flex items-center gap-0.5 text-green-700">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.4 3.3-.5.7 3.3 3 1.5-1.5 3 1.5 3-3 1.5-.7 3.3-3.3-.5L12 22l-2.4-2.4-3.3.5-.7-3.3-3-1.5 1.5-3-1.5-3 3-1.5.7-3.3 3.3.5L12 2z"/><path d="M10.2 15.5l-2.3-2.3 1.1-1.1 1.2 1.2 3.6-3.6 1.1 1.1-4.7 4.7z" fill="#DCFCE7"/></svg>
+              <BadgeCheck size={13} strokeWidth={2} className="text-green-700" aria-hidden />
               Təsdiqlənib
             </span>
           )}
@@ -108,7 +111,9 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={venue.coverUrl} alt={venue.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-400 text-3xl">🍽️</div>
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-500 to-amber-400">
+            <UtensilsCrossed size={40} strokeWidth={1.6} className="text-white/90" aria-hidden />
+          </div>
         )}
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-700 backdrop-blur">
           {venue.category} • {venue.city}
@@ -124,7 +129,7 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
           <span className="font-medium text-slate-700">{venue.partnerName}</span>
           {venue.verified && (
             <span className="inline-flex items-center gap-0.5 text-green-700">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.4 3.3-.5.7 3.3 3 1.5-1.5 3 1.5 3-3 1.5-.7 3.3-3.3-.5L12 22l-2.4-2.4-3.3.5-.7-3.3-3-1.5 1.5-3-1.5-3 3-1.5.7-3.3 3.3.5L12 2z"/><path d="M10.2 15.5l-2.3-2.3 1.1-1.1 1.2 1.2 3.6-3.6 1.1 1.1-4.7 4.7z" fill="#DCFCE7"/></svg>
+              <BadgeCheck size={13} strokeWidth={2} className="text-green-700" aria-hidden />
               Təsdiqlənib
             </span>
           )}

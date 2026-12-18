@@ -6,6 +6,7 @@
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { Bus, Check, MapPin, Send } from "lucide-react";
 import { Tabs, Alert, inputCls } from "@/components/ui/kit";
 import { QosulMascots } from "@/components/ui/Logo";
 import { PhotoUploader } from "./PhotoUploader";
@@ -181,8 +182,8 @@ export function RegistrationForms() {
         active={tab}
         onChange={(t) => { setTab(t as "venue" | "tour"); setErrors({}); setPin({ lat: null, lng: null }); }}
         tabs={[
-          { id: "venue", label: "Məkan qeydiyyatı", icon: "📍" },
-          { id: "tour", label: "Tur şirkəti qeydiyyatı", icon: "🚌" },
+          { id: "venue", label: "Məkan qeydiyyatı", icon: <MapPin size={16} aria-hidden /> },
+          { id: "tour", label: "Tur şirkəti qeydiyyatı", icon: <Bus size={16} aria-hidden /> },
         ]}
       />
 
@@ -314,7 +315,7 @@ export function RegistrationForms() {
                           on ? "border-green-700 bg-green-100 text-green-800 shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
                         }`}
                       >
-                        {on && <span className="mr-1">✓</span>}
+                        {on && <Check size={11} strokeWidth={3} className="mr-1 inline" aria-hidden />}
                         {a}
                       </button>
                     );
@@ -403,7 +404,7 @@ export function RegistrationForms() {
                 disabled={submitting}
                 className="w-full rounded-xl bg-green-700 px-4 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-green-800 disabled:opacity-50"
               >
-                {submitting ? "Göndərilir..." : "✉ Göndər — müraciəti tamamla"}
+                {submitting ? "Göndərilir..." : <span className="inline-flex items-center gap-2"><Send size={15} aria-hidden /> Göndər — müraciəti tamamla</span>}
               </button>
               <p className="mt-3 text-xs leading-relaxed text-slate-500">
                 «Göndər» basılanda məlumatlar Qoşul komandasının rəsmi e-poçtuna yönləndirilir və müraciət

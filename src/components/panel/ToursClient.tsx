@@ -3,6 +3,7 @@
 // Tur & Avtobus İdarəetməsi — /panel/turlar (Bölmə 7.2)
 // Tur yaratma formu + siyahı + oturacaq xəritəsi görünüşü.
 import { useCallback, useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { Button, Alert, inputCls, Modal, Badge, StatusBadge } from "@/components/ui/kit";
 import { SeatMap } from "./SeatMap";
 import { TOUR_CATEGORIES, CITIES, STATUS_LABELS } from "@/lib/constants";
@@ -226,7 +227,7 @@ export function ToursClient() {
                 <div key={i} className="flex gap-2">
                   <input className={inputCls} placeholder="məs. Toplanış / Fasilə / Düşərgə / Aktivlik / Dönüş" value={t.title} onChange={(e) => setTimeline((arr) => arr.map((x, xi) => xi === i ? { ...x, title: e.target.value } : x))} />
                   <input type="time" className={`${inputCls} max-w-[130px]`} value={t.time} onChange={(e) => setTimeline((arr) => arr.map((x, xi) => xi === i ? { ...x, time: e.target.value } : x))} />
-                  <button type="button" onClick={() => setTimeline((arr) => arr.filter((_, xi) => xi !== i))} className="rounded-xl border border-slate-200 px-3 text-slate-400 hover:bg-red-50 hover:text-red-500" aria-label="Mərhələni sil">✕</button>
+                  <button type="button" onClick={() => setTimeline((arr) => arr.filter((_, xi) => xi !== i))} className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-3 py-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500" aria-label="Mərhələni sil"><X size={14} aria-hidden /></button>
                 </div>
               ))}
               <button type="button" onClick={() => setTimeline((arr) => [...arr, { title: "", time: "" }])} className="text-sm font-semibold text-green-700 hover:text-green-800">+ Mərhələ əlavə et</button>

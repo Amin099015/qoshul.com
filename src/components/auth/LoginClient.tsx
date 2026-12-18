@@ -5,6 +5,7 @@
 // Tab 2: 'Partnyor girişi' — e-poçt + şifrə (Super Admin də buradan girir)
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { KeyRound, LockOpen } from "lucide-react";
 import { Tabs, Alert, inputCls, Button } from "@/components/ui/kit";
 import { QosulMascots } from "@/components/ui/Logo";
 type Step = "login" | "set-password";
@@ -142,8 +143,8 @@ export function LoginClient() {
               active={tab}
               onChange={(t) => { setTab(t as "code" | "login"); setError(""); setWarn(""); }}
               tabs={[
-                { id: "code", label: "Təsdiq kodum var (İlk giriş)", icon: "🔑" },
-                { id: "login", label: "Partnyor girişi", icon: "🔓" },
+                { id: "code", label: "Təsdiq kodum var (İlk giriş)", icon: <KeyRound size={16} aria-hidden /> },
+                { id: "login", label: "Partnyor girişi", icon: <LockOpen size={16} aria-hidden /> },
               ]}
             />
 

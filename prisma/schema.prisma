@@ -343,3 +343,18 @@ model LoginActivity {
   @@index([email, attempt, createdAt])
   @@index([ip, attempt, createdAt])
 }
+
+// /elaqe səhifəsinin əlaqə forması — B2B müraciətləri (dəstək komandasına çatır)
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  company   String?
+  subject   String
+  message   String
+  // NEW | READ | DONE
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+}

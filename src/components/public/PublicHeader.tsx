@@ -2,16 +2,17 @@
 
 // Floating glass navbar — Apple Liquid Glass estetikası: üzən şüşə pill,
 // backdrop-blur, nazik parlaq çərçivə. Orijinal loqo <img> ilə sol yuxarıda.
+// Menyu: Vitrin • Qiymətlər • FAQ • Haqqımızda (hamısı real route).
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { QosulWordmark } from "@/components/ui/Logo";
 
 const NAV = [
-  { href: "/partnyorlar", label: "Partnyorlar" },
-  { href: "/mekanlar", label: "Məkanlar" },
-  { href: "/#nece-isleyir", label: "Necə işləyir?" },
+  { href: "/partnyorlar", label: "Vitrin" },
   { href: "/qiymetler", label: "Qiymətlər" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/haqqimizda", label: "Haqqımızda" },
 ];
 
 export function PublicHeader() {
@@ -57,7 +58,7 @@ export function PublicHeader() {
             href="/giris"
             className="btn-glass rounded-full px-4.5 py-2.5 text-sm font-semibold text-slate-700"
           >
-            Panelə giriş
+            Admin panelə giriş
           </Link>
           <Link
             href="/qeydiyyat"
@@ -67,16 +68,14 @@ export function PublicHeader() {
           </Link>
         </div>
 
-        {/* Mobil hamburger */}
+        {/* Mobil hamburger — lucide-react */}
         <button
           className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-white/70 lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label="Menyunu aç/bağla"
           aria-expanded={open}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
+          {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
         </button>
       </nav>
 
@@ -97,7 +96,7 @@ export function PublicHeader() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Link href="/giris" onClick={() => setOpen(false)} className="btn-glass rounded-2xl px-4 py-3 text-center text-sm font-semibold text-slate-700">
-              Panelə giriş
+              Admin panelə giriş
             </Link>
             <Link href="/qeydiyyat" onClick={() => setOpen(false)} className="btn-liquid rounded-2xl px-4 py-3 text-center text-sm font-semibold text-white">
               Partnyor ol

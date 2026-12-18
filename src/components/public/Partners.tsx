@@ -9,6 +9,7 @@
 //   park həcmi, aktiv turlar və boş yer sayı.
 // İşçi/komanda profilləri burada YOXDUR.
 import { useState } from "react";
+import { Check, MapPin, Phone } from "lucide-react";
 
 // ---------- növlər ----------
 
@@ -124,7 +125,7 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
             <h3 className="font-display text-lg font-extrabold leading-tight text-slate-900">{partner.name}</h3>
             {partner.verified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-[11px] font-bold text-green-700 ring-1 ring-green-500/25">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                <Check size={11} strokeWidth={3} className="text-green-600" aria-hidden />
                 Təsdiqlənib
               </span>
             )}
@@ -155,12 +156,12 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
               className="group/map flex w-fit items-start gap-1.5 text-xs leading-relaxed text-slate-500 transition hover:text-green-700"
               title="OpenStreetMap-də xəritə pinini aç"
             >
-              <svg className="mt-0.5 shrink-0 transition-transform duration-300 group-hover/map:-translate-y-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+              <MapPin size={13} strokeWidth={2} className="mt-0.5 shrink-0 text-orange-500 transition-transform duration-300 group-hover/map:-translate-y-0.5" aria-hidden />
               {partner.address} · <span className="font-semibold text-green-700 underline underline-offset-2">xəritədə</span>
             </a>
           ) : (
             <p className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
-              <svg className="mt-0.5 shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+              <MapPin size={13} strokeWidth={2} className="mt-0.5 shrink-0 text-orange-500" aria-hidden />
               {partner.address}
             </p>
           ))
@@ -213,7 +214,7 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
         {/* Telefon */}
         {partner.phone && (
           <a href={`tel:${partner.phone.replace(/[\s()-]/g, "")}`} className="flex w-fit items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-green-700">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z" /></svg>
+            <Phone size={13} strokeWidth={2} className="text-green-600" aria-hidden />
             {partner.phone}
           </a>
         )}

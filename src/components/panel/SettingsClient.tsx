@@ -3,6 +3,7 @@
 // Şirkət Profili & İşçilər — /panel/tenzimlemeler (Bölmə 7: Tənzimləmələr)
 // İşçi (Staff) hesabları — yalnız daxili check-in/rezervasiya üçün (ictimai vitrində görünmür).
 import { useCallback, useEffect, useState } from "react";
+import { BadgeCheck } from "lucide-react";
 import { Button, Alert, inputCls, Badge } from "@/components/ui/kit";
 import { fmtDate } from "@/lib/utils";
 
@@ -86,7 +87,7 @@ export function SettingsClient({ partnerName, partnerType }: { partnerName: stri
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <Info label="Biznes adı" value={partnerName} />
           <Info label="Növ" value={partnerType === "TOUR" ? "Tur şirkəti" : "Məkan"} />
-          <Info label="Təsdiq nişanı" value="✓ Qoşul tərəfindən təsdiqlənib" />
+          <Info label="Təsdiq nişanı" value={<span className="inline-flex items-center gap-1"><BadgeCheck size={14} className="text-green-700" aria-hidden />Qoşul tərəfindən təsdiqlənib</span>} />
         </div>
       </div>
 
@@ -184,7 +185,7 @@ export function SettingsClient({ partnerName, partnerType }: { partnerName: stri
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
       <p className="text-xs font-semibold text-slate-400">{label}</p>

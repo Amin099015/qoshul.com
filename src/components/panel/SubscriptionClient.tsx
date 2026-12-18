@@ -3,6 +3,7 @@
 // Abunəlik və Ödənişlər — /panel/abunelik (Bölmə 7.5)
 // Cari paket kartı, bitmə tarixi, limit istifadəsi, ödəniş tarixçəsi (qəbz), paketi yüksəltmə.
 import { useCallback, useEffect, useState } from "react";
+import { Check, CheckCheck, TriangleAlert } from "lucide-react";
 import { Button, Alert, Badge, Modal, inputCls } from "@/components/ui/kit";
 import { fmtAzn, fmtDate } from "@/lib/utils";
 
@@ -83,8 +84,9 @@ export function SubscriptionClient() {
               <p className="mt-1 text-sm text-slate-500">Başlama: {fmtDate(sub.startAt)} • Bitmə: <strong className="text-slate-700">{fmtDate(sub.endAt)}</strong></p>
               <p className="mt-1 text-xs text-slate-400">Ödənilən məbləğ: {fmtAzn(sub.amountAzn)}</p>
               {daysLeft !== null && daysLeft <= 7 && (
-                <p className="mt-3 rounded-xl bg-orange-100 px-3 py-2 text-sm font-semibold text-orange-700">
-                  ⚠ Paketinizin bitməsinə {daysLeft} gün qaldı — kəsintisiz yayım üçün yeniləyin.
+                <p className="flex items-center gap-2 rounded-xl bg-orange-100 px-3 py-2 text-sm font-semibold text-orange-700">
+                  <TriangleAlert size={16} aria-hidden />
+                  Paketinizin bitməsinə {daysLeft} gün qaldı — kəsintisiz yayım üçün yeniləyin.
                 </p>
               )}
             </>
@@ -136,7 +138,7 @@ export function SubscriptionClient() {
                 <ul className="mt-4 space-y-2">
                   {p.features.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-xs text-slate-600">
-                      <svg className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M20 6L9 17l-5-5" /></svg>
+                      <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0 text-green-700" aria-hidden />
                       {f}
                     </li>
                   ))}
@@ -218,7 +220,9 @@ export function SubscriptionClient() {
         {receipt && (
           <div className="space-y-3 text-sm">
             <div className="flex justify-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-2xl text-green-700">✓</div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700">
+                <CheckCheck size={26} aria-hidden />
+              </div>
             </div>
             <Info label="Qəbz nömrəsi" value={receipt.receiptNo} />
             <Info label="Məbləğ" value={fmtAzn(receipt.amountAzn)} />

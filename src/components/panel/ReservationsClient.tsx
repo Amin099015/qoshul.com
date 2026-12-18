@@ -3,6 +3,7 @@
 // Rezervasiya Siyahısı və QR Check-in — /panel/rezervasiyalar (Bölmə 7.4)
 // Cədvəl + filtrlər + Excel ixracı + QR token ilə status 'İştirak etdi / Gəldi'.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, Check, CheckCheck, Ticket } from "lucide-react";
 import { Button, Alert, inputCls, StatusBadge, Badge, Modal } from "@/components/ui/kit";
 import { RESERVATION_SOURCES, STATUS_LABELS } from "@/lib/constants";
 import { fmtDateTime } from "@/lib/utils";
@@ -137,7 +138,7 @@ export function ReservationsClient() {
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {!scanning ? (
-              <Button variant="secondary" size="sm" onClick={() => { setScanning(true); startScan(); }}>📷 Kamera ilə skan et</Button>
+              <Button variant="secondary" size="sm" onClick={() => { setScanning(true); startScan(); }}><Camera size={14} aria-hidden /> Kamera ilə skan et</Button>
             ) : (
               <Button variant="danger" size="sm" onClick={stopScan}>Skanı dayandır</Button>
             )}
@@ -149,7 +150,7 @@ export function ReservationsClient() {
             <video ref={videoRef} className={`h-44 w-full object-cover ${scanning ? "" : "hidden"}`} playsInline muted />
             {!scanning && (
               <div className="flex h-44 flex-col items-center justify-center text-center text-slate-400">
-                <span className="text-3xl">🎫</span>
+                <Ticket size={30} strokeWidth={1.6} className="text-slate-300" aria-hidden />
                 <p className="mt-2 px-4 text-xs">İştirakçı tətbiqdəki QR biletini göstərin — kamera oxuyacaq</p>
               </div>
             )}
@@ -217,9 +218,9 @@ export function ReservationsClient() {
                     <td className="px-4 py-3"><StatusBadge status={r.status} label={STATUS_LABELS[r.status] ?? r.status} /></td>
                     <td className="px-4 py-3 text-right">
                       {r.status === "CONFIRMED" ? (
-                        <button onClick={() => checkin(r.qrToken)} className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-800">Gəldi ✓</button>
+                        <button onClick={() => checkin(r.qrToken)} className="inline-flex items-center gap-1.5 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-800"><Check size={12} strokeWidth={3} aria-hidden /> Gəldi</button>
                       ) : r.status === "CHECKED_IN" ? (
-                        <span className="text-xs font-semibold text-green-700">{r.checkedInAt ? `✓ ${new Date(r.checkedInAt).toLocaleTimeString("az")}` : "✓"}</span>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700"><Check size={12} strokeWidth={3} aria-hidden />{r.checkedInAt ? ` ${new Date(r.checkedInAt).toLocaleTimeString("az")}` : ""}</span>
                       ) : (
                         <span className="text-xs text-slate-400">—</span>
                       )}
@@ -237,7 +238,9 @@ export function ReservationsClient() {
         {checkedInfo && (
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl text-green-700">✓</div>
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-700">
+                <CheckCheck size={28} aria-hidden />
+              </div>
             </div>
             <p className="text-center text-lg font-bold text-slate-900">{checkedInfo.customerName}</p>
             {checkedInfo.seatNumber && <p className="text-center text-sm text-slate-500">Oturacaq / Masa №{checkedInfo.seatNumber}</p>}

@@ -4,6 +4,7 @@
 // [ Məkanlar ] | [ Tur şirkətləri ]. Dəqiq qiymətlər və qəpik şərtləri.
 import Link from "next/link";
 import { useState } from "react";
+import { Check, X } from "lucide-react";
 
 type Tab = "venue" | "tour";
 
@@ -180,9 +181,9 @@ export function PricingSection() {
                     }`}
                   >
                     {f.included ? (
-                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                      <Check size={10} strokeWidth={3} className="text-green-600" aria-hidden />
                     ) : (
-                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                      <X size={10} strokeWidth={3} className="text-slate-400" aria-hidden />
                     )}
                   </span>
                   <span className={f.included ? "text-slate-600" : "text-slate-400"}>{f.text}</span>

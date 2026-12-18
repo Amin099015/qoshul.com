@@ -4,6 +4,7 @@
 // Müraciət növbəsi → detallı yoxlama → Təsdiq/QSL kod göndər | Rədd
 // + Partnyor siyahısı (Suspend/Aktivləşdir) + Paket idarəetməsi + Audit jurnalı + Outbox
 import { useCallback, useEffect, useState } from "react";
+import { Building2, Check, Coins, Inbox, Mail, Receipt } from "lucide-react";
 import { Tabs, Button, Alert, inputCls, Badge, StatusBadge, Modal } from "@/components/ui/kit";
 import { QosulLogo } from "@/components/ui/Logo";
 import { STATUS_LABELS } from "@/lib/constants";
@@ -166,11 +167,11 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
           active={tab}
           onChange={setTab}
           tabs={[
-            { id: "queue", label: `Müraciətlər${pendingCount > 0 ? ` (${pendingCount})` : ""}`, icon: "📥" },
-            { id: "partners", label: "Partnyorlar", icon: "🏢" },
-            { id: "plans", label: "Paketlər", icon: "💰" },
-            { id: "audit", label: "Audit jurnalı", icon: "🧾" },
-            { id: "outbox", label: "E-poçt outbox", icon: "✉️" },
+            { id: "queue", label: `Müraciətlər${pendingCount > 0 ? ` (${pendingCount})` : ""}`, icon: <Inbox size={16} aria-hidden /> },
+            { id: "partners", label: "Partnyorlar", icon: <Building2 size={16} aria-hidden /> },
+            { id: "plans", label: "Paketlər", icon: <Coins size={16} aria-hidden /> },
+            { id: "audit", label: "Audit jurnalı", icon: <Receipt size={16} aria-hidden /> },
+            { id: "outbox", label: "E-poçt outbox", icon: <Mail size={16} aria-hidden /> },
           ]}
         />
 
@@ -282,7 +283,7 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
                   </label>
                 </div>
                 <ul className="mt-4 space-y-1.5 text-xs text-slate-500">
-                  {p.features.slice(0, 3).map((f) => <li key={f} className="flex gap-1.5"><span className="text-green-700">✓</span>{f}</li>)}
+                  {p.features.slice(0, 3).map((f) => <li key={f} className="flex gap-1.5"><Check size={12} strokeWidth={3} className="mt-0.5 shrink-0 text-green-700" aria-hidden />{f}</li>)}
                 </ul>
                 <Button className="mt-4" full variant="secondary" size="sm" loading={busy} onClick={() => savePlan(p.code)}>Yadda saxla</Button>
               </div>
@@ -384,7 +385,7 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
             {detail.amenities.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {detail.amenities.map((a) => (
-                  <span key={a} className="rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-800">✓ {a}</span>
+                  <span key={a} className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-semibold text-green-800"><Check size={11} strokeWidth={3} aria-hidden /> {a}</span>
                 ))}
               </div>
             )}

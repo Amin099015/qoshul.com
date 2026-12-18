@@ -4,6 +4,7 @@
 // axtarış və partnyorların ÜMUMİ profil kartları (işçi profilləri yoxdur).
 
 import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import { PartnerProfileCard, type PartnerProfileData } from "./Partners";
 
 type Filter = "all" | "TOUR" | "VENUE";
@@ -50,7 +51,7 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfileData[] }
           ))}
         </div>
         <div className="relative sm:w-64">
-          <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+          <Search size={15} strokeWidth={2} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}

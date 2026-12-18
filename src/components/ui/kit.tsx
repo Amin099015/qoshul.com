@@ -2,6 +2,7 @@
 "use client";
 
 import { ReactNode } from "react";
+import { X } from "lucide-react";
 
 // --- Button ---
 type BtnVariant = "primary" | "secondary" | "orange" | "outline" | "ghost" | "danger" | "orange-outline";
@@ -106,7 +107,9 @@ export function Modal({
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h3 className="text-lg font-bold leading-tight text-slate-900">{title}</h3>
-          <button onClick={onClose} aria-label="Bağla" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+          <button onClick={onClose} aria-label="Bağla" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+            <X size={16} aria-hidden />
+          </button>
         </div>
         {children}
       </div>
@@ -117,7 +120,7 @@ export function Modal({
 // --- Tabs ---
 export function Tabs({
   tabs, active, onChange,
-}: { tabs: { id: string; label: string; icon?: string }[]; active: string; onChange: (id: string) => void }) {
+}: { tabs: { id: string; label: string; icon?: ReactNode }[]; active: string; onChange: (id: string) => void }) {
   return (
     <div className="flex flex-wrap gap-2 rounded-2xl bg-slate-100 p-1.5" role="tablist">
       {tabs.map((t) => (
@@ -130,7 +133,7 @@ export function Tabs({
             active === t.id ? "bg-white text-green-700 shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:text-slate-700"
           }`}
         >
-          {t.icon && <span aria-hidden>{t.icon}</span>}
+          {t.icon && <span aria-hidden className="inline-flex">{t.icon}</span>}
           {t.label}
         </button>
       ))}
