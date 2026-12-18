@@ -8,9 +8,11 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   // Prisma sorğu mühərriki (.so) NFT izləməsinə dinamik yükləndiyi üçün düşür —
-  // əl ilə treisə daxil et (linux x86-64 üçün debian-openssl-3.0.x mühərriki)
+  // əl ilə treisə daxil et (linux x86-64 üçün debian-openssl-3.0.x mühərriki).
+  // .prisma/client/index.js @prisma/client/runtime/library.js-i tələb edir —
+  // o da izləməyə düşmür, ona görə runtime qovluğunu da daxil edirik.
   outputFileTracingIncludes: {
-    "/*": ["node_modules/.prisma/**/*"],
+    "/*": ["node_modules/.prisma/**/*", "node_modules/@prisma/client/runtime/**/*"],
   },
   // Dev-tools üzən göstəricisini söndür (hero dizaynını örtür)
   devIndicators: false,
