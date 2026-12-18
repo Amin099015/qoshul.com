@@ -87,6 +87,15 @@ npm run test:race              # 10 paralel eyni-oturacaq sorğu → 1 uğur / 9
 
 Seed həmçinin 2 ədəd **PENDING** müraciət yaradır (Şuşa Travel, Cafe Nəsimi) — Super Admin panelindən təsdiq/rədd axınunu canlı test etmək üçün.
 
+### Demo giriş düymələri (`/giris`)
+
+Giriş səhifəsində aşağıda **«Demo giriş — paneli sınaq üçün»** kartı var: iki düymə ilə bir kliklə partnyor panelinə daxil olunursunuz (şifrə yazmağa ehtiyac yoxdur):
+
+- **Nurgül Lounge** — Məkan partnyoru paneli (`/panel/mekan`)
+- **Xəzər Travel** — Tur partnyoru paneli (`/panel/turlar`)
+
+Düymələr yuxarıdakı seed hesabları ilə `/api/auth/login` endpointinə sorğu göndərir və sessiya cooki-e yazır.
+
 > Sandbox mühitində SMTP olmadığından bütün e-poçtlar `email_outbox` cədvəlinə yazılır və Super Admin panelində «E-poçt outbox» tabında görünür. Produksiyada SMTP adapteri `src/lib/email.ts`-dəki `send()` funksiyasına qoşulur.
 
 ## Produksiya yayımı (ZCode Sites)

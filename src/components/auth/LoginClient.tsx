@@ -5,7 +5,7 @@
 // Tab 2: 'Partnyor girişi' — e-poçt + şifrə (Super Admin də buradan girir)
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, LockOpen } from "lucide-react";
+import { KeyRound, LockOpen, Store, BusFront, FlaskConical } from "lucide-react";
 import { Tabs, Alert, inputCls, Button } from "@/components/ui/kit";
 import { QosulMascots } from "@/components/ui/Logo";
 type Step = "login" | "set-password";
@@ -31,6 +31,37 @@ export function LoginClient() {
   const [warn, setWarn] = useState("");
   const [busy, setBusy] = useState(false);
   const [okMsg, setOkMsg] = useState("");
+  // Demo giriş — hansı demo hesabın düyməsi aktivdir (dövrə düşmədə)
+  const [demoBusy, setDemoBusy] = useState<"venue" | "tour" | null>(null);
+
+  // Seed-dən gələn demo hesablar — hələlik real partnyor olana qədər test girişi
+  const DEMO_ACCOUNTS = [
+    { id: "venue" as const, label: "Məkan partnyoru", name: "Nurgül Lounge", email: "info@nurgul.az", password: "NurgulLounge2026!", icon: <Store size={18} aria-hidden /> },
+    { id: "tour" as const, label: "Tur partnyoru", name: "Xəzər Travel", email: "info@xezertravel.az", password: "XezerTravel2026!", icon: <BusFront size={18} aria-hidden /> },
+  ];
+
+  async function demoLogin(acc: (typeof DEMO_ACCOUNTS)[number]) {
+    setError(""); setWarn(""); setOkMsg("");
+    setDemoBusy(acc.id);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: acc.email, password: acc.password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Demo giriş alınmadı — seed yenidən işə salınmalı ola bilər.");
+        return;
+      }
+      router.push(data.redirect ?? "/panel");
+      router.refresh();
+    } catch {
+      setError("Şəbəkə xətası — yenidən cəhd edin.");
+    } finally {
+      setDemoBusy(null);
+    }
+  }
 
   async function verifyCode(e: React.FormEvent) {
     e.preventDefault();
@@ -213,7 +244,37 @@ export function LoginClient() {
         )}
       </div>
 
-      <div className="mt-5 glass-strong rounded-2xl px-4 py-3 text-center text-xs font-medium leading-relaxed text-slate-600">
+      {/* Demo giriş — partnyor panelini sınaq üçün vahid düymələr (məkan + tur) */}
+      <div className="mt-5 glass-strong rounded-2xl p-5">
+        <div className="mb-3 flex items-center justify-center gap-2">
+          <FlaskConical size={15} className="text-orange-500" aria-hidden />
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Demo giriş — paneli sınaq üçün</span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {DEMO_ACCOUNTS.map((acc) => (
+            <button
+              key={acc.id}
+              type="button"
+              onClick={() => demoLogin(acc)}
+              disabled={demoBusy !== null || busy}
+              className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-all hover:border-green-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${acc.id === "venue" ? "bg-orange-100 text-orange-600" : "bg-green-100 text-green-700"}`}>
+                {acc.icon}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-slate-900">{acc.name}</span>
+                <span className="block text-xs font-medium text-slate-500">{acc.label} • {demoBusy === acc.id ? "giriş edilir…" : "bir kliklə panelə gir"}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-center text-xs font-medium text-slate-500">
+          Demo hesablar seed məlumatlarıdır — real partnyor qeydiyyatı təsdiq kodu ilə aparılır.
+        </p>
+      </div>
+
+      <div className="mt-3 glass-strong rounded-2xl px-4 py-3 text-center text-xs font-medium leading-relaxed text-slate-600">
         Təhlükəsizlik: 5 ardıcıl səhv kod cəhdindən sonra giriş 15 dəqiqəlik bloklanır.
         Kodlar bazada SHA-256 hash şəklində saxlanılır.
       </div>
