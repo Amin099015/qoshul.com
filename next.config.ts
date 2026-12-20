@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   // DB-dən asılı SSR səhifələr üçün klassik dinamik renderinq modeli
   cacheComponents: false,
   partialPrefetching: false,
+  // Köhnə /elaqe ünvanı — Əlaqə bölməsi /faq səhifəsinin altına köçürülüb.
+  async redirects() {
+    return [
+      { source: "/elaqe", destination: "/faq", permanent: true },
+      { source: "/elaqe/:path*", destination: "/faq", permanent: true },
+    ];
+  },
   // /api/media/:path* → Rust qosul-media servisi (profil fotosu, qalereya, Reels)
   async rewrites() {
     return [

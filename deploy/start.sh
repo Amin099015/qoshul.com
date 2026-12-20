@@ -34,6 +34,8 @@ export APP_NAME="Qoşul"
 export MEDIA_PORT="${MEDIA_PORT:-4000}"
 export QOSUL_APP_PORT="$PORT"                       # plan yoxlaması üçün daxili Next.js API-si
 export QOSUL_MEDIA_DIR="${QOSUL_MEDIA_DIR:-$DATA_DIR/media}"
+# QR check-in linkləri telefonla oxunanda açılan ümumi ünvan (ZCode Sites public URL).
+export QOSUL_PUBLIC_URL="${QOSUL_PUBLIC_URL:-https://qosul-t71r.zai-ai.site}"
 mkdir -p "$QOSUL_MEDIA_DIR"
 # Fon rejimində işə salınır; Next.js /api/media/* sorğuları ona yönləndirir.
 bin/qosul-media >> "$DATA_DIR/media.log" 2>&1 &

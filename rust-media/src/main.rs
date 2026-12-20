@@ -12,7 +12,7 @@
 
 use axum::{
     body::Body,
-    extract::{DefaultBodyLimit, Multipart, Path, State},
+    extract::{DefaultBodyLimit, Multipart, Path, Query, State},
     http::{header, HeaderMap, StatusCode},
     response::{IntoResponse, Json, Response},
     routing::{get, patch, post, put},
@@ -24,6 +24,7 @@ use hmac::{Hmac, Mac};
 use http::Request;
 use hyper::body::Bytes;
 use hyper::client::conn::http1;
+use qrcode::QrCode;
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 use std::collections::HashMap;
@@ -43,12 +44,16 @@ struct AppState {
     secret: Vec<u8>,
     app_port: u16,
     plan_cache: Mutex<HashMap<String, (Tier, u64)>>, // partnerId -> (tier, unix_ts)
+    contact_rate: Mutex<HashMap<String, Vec<u64>>>,    // IP -> sorğu vaxtları (10 dəqiqə)
 }
 
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Store {
     partners: HashMap<String, PartnerMedia>,
     files: HashMap<String, FileMeta>,
+    // /faq altındaki əlaqə formu — 100% Rust store
+    #[serde(default)]
+    contacts: Vec<ContactMessage>,
 }
 
 #[derive(Serialize, Deserialize, Default, Clone)]
@@ -57,6 +62,35 @@ struct PartnerMedia {
     bio: String,
     gallery: Vec<GalleryItem>,
     reels: Vec<Reel>,
+    // Sabit, unikal check-in QR tokeni — hər partnyor üçün ayrıca
+    #[serde(default)]
+    checkin_qr_token: Option<String>,
+    #[serde(default)]
+    partner_name: Option<String>,
+    #[serde(default)]
+    partner_type: Option<String>,
+    // Müştəri QR-i oxuyub gəlişi təsdiqləyəndə yaranan qeydlər
+    #[serde(default)]
+    arrivals: Vec<Arrival>,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Arrival {
+    id: String,
+    name: String,
+    phone: Option<String>,
+    at: i64,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct ContactMessage {
+    id: String,
+    name: String,
+    email: String,
+    company: Option<String>,
+    subject: String,
+    message: String,
+    at: i64,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -279,6 +313,169 @@ fn limits_for(tier: Tier) -> Limits {
 }
 
 // ---------------------------------------------------------------------------
+// Daxili sorğu yardımcıları (Next.js API-si ilə konsensussuz yoxlamalar)
+// ---------------------------------------------------------------------------
+
+async fn internal_get(state: &Arc<AppState>, headers: &HeaderMap, path: &str) -> Option<Vec<u8>> {
+    let port = state.app_port;
+    let cookie = cookie_value(headers, "qosul_session").unwrap_or_default();
+    let stream = match TcpStream::connect(("127.0.0.1", port)).await {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("[internal] TCP bağlana bilmədi: {e}");
+            return None;
+        }
+    };
+    let io = hyper_util::rt::TokioIo::new(stream);
+    let (mut sender, conn) = match http1::Builder::new().handshake::<hyper_util::rt::TokioIo<TcpStream>, http_body_util::Empty<Bytes>>(io).await {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("[internal] handshake xətası: {e}");
+            return None;
+        }
+    };
+    tokio::spawn(async move {
+        let _ = conn.await;
+    });
+    let req = Request::builder()
+        .method("GET")
+        .uri(path)
+        .header("host", format!("127.0.0.1:{port}"))
+        .header("cookie", format!("qosul_session={cookie}"))
+        .body(http_body_util::Empty::<Bytes>::new())
+        .ok()?;
+    let resp = sender.send_request(req).await.ok()?;
+    let body = http_body_util::BodyExt::collect(resp.into_body()).await.ok()?.to_bytes();
+    Some(body.to_vec())
+}
+
+#[derive(Deserialize)]
+struct PartnerInfoResp {
+    partner: Option<PartnerInfoInner>,
+}
+
+#[derive(Deserialize)]
+struct PartnerInfoInner {
+    name: Option<String>,
+    #[serde(rename = "type")]
+    kind: Option<String>,
+}
+
+/// Partnyorun adını və tipini Next.js dashboard API-sindən alır (yalnız token yaradılarkən).
+async fn fetch_partner_info(state: &Arc<AppState>, headers: &HeaderMap) -> (Option<String>, Option<String>) {
+    let Some(body) = internal_get(state, headers, "/api/partner/dashboard").await else {
+        return (None, None);
+    };
+    match serde_json::from_slice::<PartnerInfoResp>(&body) {
+        Ok(parsed) => {
+            let inner = parsed.partner.unwrap_or(PartnerInfoInner { name: None, kind: None });
+            (inner.name, inner.kind)
+        }
+        Err(e) => {
+            eprintln!("[checkin] partner məlumatı oxuna bilmədi: {e}");
+            (None, None)
+        }
+    }
+}
+
+fn qr_payload(token: &str) -> String {
+    let base = std::env::var("QOSUL_PUBLIC_URL").unwrap_or_else(|_| "https://qosul.app".to_string());
+    format!("{}/checkin/{}", base.trim_end_matches('/'), token)
+}
+
+/// Sabit check-in tokenini qaytarır; yoxdursa yaradır (partnyor adı/type ilə birgə saxlayır).
+async fn ensure_checkin(
+    state: &Arc<AppState>,
+    headers: &HeaderMap,
+    partner_id: &str,
+) -> Result<(String, Vec<Arrival>, Option<String>, Option<String>), Response> {
+    let existing = {
+        let store = state.store.lock().unwrap();
+        store.partners.get(partner_id).map(|pm| {
+            (
+                pm.checkin_qr_token.clone(),
+                pm.arrivals.clone(),
+                pm.partner_name.clone(),
+                pm.partner_type.clone(),
+            )
+        })
+    };
+    if let Some((Some(token), arrivals, name, kind)) = existing {
+        return Ok((token, arrivals, name, kind));
+    }
+
+    let (name, kind) = fetch_partner_info(state, headers).await;
+    let token = Uuid::new_v4().simple().to_string();
+    let arrivals;
+    {
+        let mut store = state.store.lock().unwrap();
+        let pm = store.partners.entry(partner_id.to_string()).or_default();
+        if let Some(t) = pm.checkin_qr_token.clone() {
+            // Paralel sorğu ehtimalı — artıq yaradılıbsa onu istifadə et
+            return Ok((t, pm.arrivals.clone(), pm.partner_name.clone(), pm.partner_type.clone()));
+        }
+        pm.checkin_qr_token = Some(token.clone());
+        if pm.partner_name.is_none() {
+            pm.partner_name = name.clone();
+        }
+        if pm.partner_type.is_none() {
+            pm.partner_type = kind.clone();
+        }
+        arrivals = pm.arrivals.clone();
+        let snapshot = store.clone();
+        save_store(state, &snapshot);
+    }
+    Ok((token, arrivals, name, kind))
+}
+
+/// QR kodunun SVG təsviri — 100% Rust (qrcode crate), sakit sahəli.
+fn build_qr_svg(payload: &str) -> Result<String, String> {
+    let code = QrCode::new(payload.as_bytes()).map_err(|e| e.to_string())?;
+    let colors = code.to_colors();
+    let w = code.width();
+    let mut d = String::new();
+    for (i, color) in colors.iter().enumerate() {
+        if *color == qrcode::Color::Dark {
+            let x = i % w;
+            let y = i / w;
+            d.push_str(&format!("M{x} {y}h1v1h-1z"));
+        }
+    }
+    let quiet = 2;
+    let dim = w + quiet * 2;
+    Ok(format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"640\" viewBox=\"-{q} -{q} {dim} {dim}\" shape-rendering=\"crispEdges\">\
+<rect x=\"-{q}\" y=\"-{q}\" width=\"{dim}\" height=\"{dim}\" fill=\"#ffffff\"/>\
+<path d=\"{d}\" fill=\"#0f172a\"/></svg>",
+        q = quiet,
+        dim = dim,
+        d = d
+    ))
+}
+
+fn client_ip(headers: &HeaderMap) -> String {
+    headers
+        .get("x-forwarded-for")
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.split(',').next().unwrap_or("").trim().to_string())
+        .filter(|s| !s.is_empty())
+        .or_else(|| headers.get("x-real-ip").and_then(|v| v.to_str().ok()).map(|s| s.to_string()))
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
+fn rate_limit(state: &Arc<AppState>, key: &str, max: usize, window_secs: u64) -> bool {
+    let now = now_unix();
+    let mut map = state.contact_rate.lock().unwrap();
+    let list = map.entry(key.to_string()).or_default();
+    list.retain(|t| now.saturating_sub(*t) < window_secs);
+    if list.len() >= max {
+        return true;
+    }
+    list.push(now);
+    false
+}
+
+// ---------------------------------------------------------------------------
 // Fayl saxlanması
 // ---------------------------------------------------------------------------
 
@@ -387,7 +584,7 @@ async fn read_field_text(field: &mut axum::extract::multipart::Field<'_>, max: u
 // ---------------------------------------------------------------------------
 
 async fn api_health() -> Json<serde_json::Value> {
-    Json(serde_json::json!({ "ok": true, "service": "qosul-media", "version": "0.4" }))
+    Json(serde_json::json!({ "ok": true, "service": "qosul-media", "version": "0.5" }))
 }
 
 // GET /api/media/state — vahid profil+media vəziyyəti
@@ -858,6 +1055,200 @@ async fn view_reel(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(
     (StatusCode::OK, Json(serde_json::json!({ "ok": true, "views": views }))).into_response()
 }
 
+// GET /api/media/checkin — partnyorun sabit QR tokeni + canlı gəliş siyahısı
+async fn checkin_state(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let (token, arrivals, name, kind) = match ensure_checkin(&state, &headers, &partner_id).await {
+        Ok(v) => v,
+        Err(e) => return e,
+    };
+    let mut sorted = arrivals;
+    sorted.sort_by(|a, b| b.at.cmp(&a.at));
+    Json(serde_json::json!({
+        "token": token,
+        "qrPayload": qr_payload(&token),
+        "arrivals": sorted,
+        "partner": { "name": name, "type": kind },
+    }))
+    .into_response()
+}
+
+// GET /api/media/checkin/qr.svg — Rust tərəfində yaradılan QR SVG (partnyor girişi ilə)
+async fn checkin_qr_svg(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let (token, ..) = match ensure_checkin(&state, &headers, &partner_id).await {
+        Ok(v) => v,
+        Err(e) => return e,
+    };
+    let payload = qr_payload(&token);
+    match build_qr_svg(&payload) {
+        Ok(svg) => Response::builder()
+            .status(StatusCode::OK)
+            .header(header::CONTENT_TYPE, "image/svg+xml; charset=utf-8")
+            .header(header::CACHE_CONTROL, "no-store")
+            .body(Body::from(svg))
+            .unwrap(),
+        Err(e) => err(StatusCode::INTERNAL_SERVER_ERROR, &format!("QR yaradıla bilmədi: {e}")),
+    }
+}
+
+#[derive(Deserialize)]
+struct ResolveQuery {
+    token: Option<String>,
+}
+
+// GET /api/media/checkin/resolve?token=... — ictimai səhifə üçün partnyor adı
+async fn checkin_resolve(State(state): State<Arc<AppState>>, Query(q): Query<ResolveQuery>) -> Response {
+    let Some(token) = q.token.filter(|t| !t.is_empty()) else {
+        return err(StatusCode::BAD_REQUEST, "QR token lazımdır.");
+    };
+    let store = state.store.lock().unwrap();
+    for pm in store.partners.values() {
+        if pm.checkin_qr_token.as_deref() == Some(token.trim()) {
+            return Json(serde_json::json!({
+                "ok": true,
+                "partner": {
+                    "name": pm.partner_name.clone().unwrap_or_else(|| "Qoşul partnyoru".to_string()),
+                    "type": pm.partner_type.clone().unwrap_or_else(|| "VENUE".to_string()),
+                }
+            }))
+            .into_response();
+        }
+    }
+    err(StatusCode::NOT_FOUND, "Bu QR kodu tanınmadı.")
+}
+
+#[derive(Deserialize)]
+struct ConfirmBody {
+    token: String,
+    name: String,
+    #[serde(default)]
+    phone: Option<String>,
+}
+
+// POST /api/media/checkin/confirm — müştəri QR-i oxuyub gəlişi təsdiqləyir (ictimai)
+async fn checkin_confirm(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<ConfirmBody>,
+) -> Response {
+    let ip = client_ip(&headers);
+    if rate_limit(&state, &format!("checkin:{ip}"), 30, 600) {
+        return err(StatusCode::TOO_MANY_REQUESTS, "Çox sayda təsdiq cəhdi — bir azdan yenidən cəhd edin.");
+    }
+    let token = body.token.trim().to_string();
+    let name = body.name.trim().to_string();
+    if token.len() < 16 || token.len() > 64 || !token.chars().all(|c| c.is_ascii_hexdigit()) {
+        return err(StatusCode::BAD_REQUEST, "QR token yanlışdır.");
+    }
+    if name.chars().count() < 2 || name.chars().count() > 80 {
+        return err(StatusCode::BAD_REQUEST, "Ad və soyad 2–80 simvol olmalıdır.");
+    }
+    let phone = body
+        .phone
+        .as_deref()
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+        .map(|p| p.chars().take(24).collect::<String>());
+
+    let now = now_unix() as i64;
+    let mut store = state.store.lock().unwrap();
+    let mut found: Option<(String, usize, bool)> = None;
+    for (pid, pm) in store.partners.iter_mut() {
+        if pm.checkin_qr_token.as_deref() == Some(token.as_str()) {
+            // Eyni müştəri 60 saniyə ərzində iki dəfə yazılmasın
+            if let Some(last) = pm.arrivals.iter().rev().find(|a| a.name.eq_ignore_ascii_case(&name)) {
+                if now - last.at < 60 {
+                    found = Some((pid.clone(), pm.arrivals.len(), true));
+                    break;
+                }
+            }
+            pm.arrivals.push(Arrival {
+                id: Uuid::new_v4().simple().to_string(),
+                name: name.clone(),
+                phone: phone.clone(),
+                at: now,
+            });
+            if pm.arrivals.len() > 500 {
+                let drop = pm.arrivals.len() - 500;
+                pm.arrivals.drain(0..drop);
+            }
+            found = Some((pid.clone(), pm.arrivals.len(), false));
+            break;
+        }
+    }
+    let Some((pid, total, already)) = found else {
+        return err(StatusCode::NOT_FOUND, "Bu QR kodu tanınmadı.");
+    };
+    save_store(&state, &store);
+    Json(serde_json::json!({
+        "ok": true,
+        "already": already,
+        "total": total,
+        "partnerId": pid,
+    }))
+    .into_response()
+}
+
+#[derive(Deserialize)]
+struct ContactBody {
+    name: String,
+    email: String,
+    #[serde(default)]
+    company: Option<String>,
+    subject: String,
+    message: String,
+}
+
+// POST /api/media/contact — /faq səhifəsinin əlaqə forması (100% Rust store)
+async fn contact_create(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<ContactBody>,
+) -> Response {
+    let ip = client_ip(&headers);
+    if rate_limit(&state, &format!("contact:{ip}"), 5, 600) {
+        return err(StatusCode::TOO_MANY_REQUESTS, "Çox sayda müraciət göndərildi — 10 dəqiqədən sonra yenidən cəhd edin.");
+    }
+    let name = body.name.trim().to_string();
+    let email = body.email.trim().to_string();
+    let subject = body.subject.trim().to_string();
+    let message = body.message.trim().to_string();
+    let company = body.company.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(|s| s.chars().take(160).collect::<String>());
+    if name.chars().count() < 2 || name.chars().count() > 120 {
+        return err(StatusCode::BAD_REQUEST, "Ad, soyad 2–120 simvol olmalıdır.");
+    }
+    if !email.contains('@') || email.len() > 160 {
+        return err(StatusCode::BAD_REQUEST, "Düzgün e-poçt ünvanı daxil edin.");
+    }
+    if subject.chars().count() < 2 || subject.chars().count() > 160 {
+        return err(StatusCode::BAD_REQUEST, "Mövzu 2–160 simvol olmalıdır.");
+    }
+    if message.chars().count() < 10 || message.chars().count() > 2000 {
+        return err(StatusCode::BAD_REQUEST, "Mesaj 10–2000 simvol olmalıdır.");
+    }
+
+    let mut store = state.store.lock().unwrap();
+    store.contacts.push(ContactMessage {
+        id: Uuid::new_v4().simple().to_string(),
+        name,
+        email,
+        company,
+        subject,
+        message,
+        at: now_unix() as i64,
+    });
+    let total = store.contacts.len();
+    save_store(&state, &store);
+    (StatusCode::CREATED, Json(serde_json::json!({ "ok": true, "total": total }))).into_response()
+}
+
 // GET /api/media/file/{fileId} — faylı təqdim et (ictimai, uuid-lər tapılmaz; Range dəstəyi)
 async fn serve_file(State(state): State<Arc<AppState>>, Path(file_id): Path<String>, headers: HeaderMap) -> Response {
     let meta = {
@@ -931,6 +1322,7 @@ async fn main() {
         secret,
         app_port,
         plan_cache: Mutex::new(HashMap::new()),
+        contact_rate: Mutex::new(HashMap::new()),
     });
 
     let app = Router::new()
@@ -946,6 +1338,13 @@ async fn main() {
         .route("/api/media/reels/{id}", patch(update_reel).delete(delete_reel))
         .route("/api/media/reels/{id}/thumbnail", post(update_reel_thumbnail))
         .route("/api/media/reels/{id}/view", post(view_reel))
+        // Check-in QR lövhəsi (sabit, unikal token; müştəri tərəfindən təsdiq)
+        .route("/api/media/checkin", get(checkin_state))
+        .route("/api/media/checkin/qr.svg", get(checkin_qr_svg))
+        .route("/api/media/checkin/resolve", get(checkin_resolve))
+        .route("/api/media/checkin/confirm", post(checkin_confirm))
+        // /faq altındakı əlaqə forması — 100% Rust store
+        .route("/api/media/contact", post(contact_create))
         .route("/api/media/file/{fileId}", get(serve_file))
         .layer(DefaultBodyLimit::max(36 * 1024 * 1024))
         .with_state(state);

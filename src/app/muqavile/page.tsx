@@ -199,7 +199,7 @@ export default function MuqavilePage() {
                 "Suspend edilmiş hesabda yalnız Abunəlik və Profil bölmələri açıq qalır; borc ödənildikdə hesab tam aktivləşir.",
                 <>
                   Ödəniş xətası və ya anlaşmazlığı olduqda{" "}
-                  <Link href="/elaqe" className="font-semibold text-green-700 underline underline-offset-2">
+                  <Link href="/faq#contact" className="font-semibold text-green-700 underline underline-offset-2">
                     əlaqə kanallarından
                   </Link>{" "}
                   müraciət edin — dəstək komandası 1 iş günü ərzində cavab verir.

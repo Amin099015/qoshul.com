@@ -11,11 +11,11 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 | --- | --- | --- |
 | Frontend | **Next.js 16 (App Router) + React 19 + TypeScript** | SSR/SEO, server-side RBAC route guard-lar, vahid Veb+API lay |
 | Stil | **Tailwind CSS 4** | Default palitra dəqiq brend rənglərinə uyğundur (green-700 = #15803D və s.) |
-| Backend | **Next.js Route Handlers (REST API)** | Veb ↔ App üçün vahid API müqaviləsi |
+| Backend | **Rust (axum) — media, QR check-in və əlaqə** + Next.js Route Handlers (auth/panel idarəetmə) | Yeni media/check-in/contact endpoint-ləri 100% Rust; Node.js yalnız frontend + köhnə panel API-ləri |
 | Baza | **Prisma ORM + SQLite** (produksiyada PostgreSQL/Supabase-ə bir sətirlə keçid) | Bölmə 10-dakı 11 əsas cədvəl, UNIQUE constraint-lər |
 | Auth | **jose JWT (httpOnly cookie) + scrypt şifrə hash** | Rol əsaslı icazə (RBAC), kodla giriş axını |
 | Xəritə | **Leaflet + OpenStreetMap** | 'Mərkəzə pin qoy' — lat/lng dəqiq |
-| QR | **qrcode (server-side SVG)** | Tətbiq deep link QR-ları + rezervasiya biletləri |
+| QR | **Rust `qrcode` (check-in QR SVG) + `qrcode` npm (app deep link)** | Sabit partnyor QR-u Rust-da yaradılır; tətbiq QR-ları üçün SVG generator |
 | İxrac | **SheetJS (xlsx)** | Sərnişin siyahısı Excel-də |
 | İkonlar | **lucide-react** | Vahid dairəviləşdirilmiş ikon paketi — emoji və süni SVG yoxdur |
 
@@ -28,18 +28,20 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 | `/turlar` | İctimai | Canlı turlar vitrini (filtr + «Qoşul tətbiqində aç» QR modal) |
 | `/mekanlar` | İctimai | Canlı məkanlar vitrini (read-only) |
 | `/qiymetler` | İctimai | Məkan və tur şirkətləri üçün dəqiq paketlər — segmented toggle (Məkanlar / Tur şirkətləri) |
-| `/haqqimizda` | İctimai | Biz kimik?, Missiyamız və Dəyərlərimiz (3 kart), Rəqəmsal Ekosistem (3 kart), **Komandamız** — rəsmi 3 üzv (Amin Nuriyev / CFO, Muhəmməd Abdullayev / Full-Stack Developer, Ədalət Nəzirli / CTO) |
-| `/faq` | İctimai | 12 detallı sual-cavab: kodla giriş, qəpik hesablaması, oturacaq xəritəsi, QR check-in, şəkil limiti, paket dəyişikliyi və s. |
-| `/elaqe` | İctimai | Rəsmi Əlaqə və Dəstək — işləyən əlaqə forması (bazaya yazılır) + rəsmi e-poçt + iş saatları |
+| `/haqqimizda` | İctimai | B2B + B2C «WAU» səhifəsi: fəlsəfə, istifadəçilər və bizneslər üçün 2 geniş Liquid Glass blok, üç addalı ekosistem, dəyərlər, **Komandamız** — rəsmi 3 üzv (Amin Nuriyev / CFO, Muhəmməd Abdullayev / Full-Stack Developer, Ədalət Nəzirli / CTO) |
+| `/faq` | İctimai | **FAQ & Əlaqə** — 12 detallı sual-cavab + «Sualınıza cavab tapmadınız?» bölməsində əlaqə forması (100% Rust backend) və rəsmi dəstək məlumatları |
+| `/elaqe` | Köhnə link | Avtomatik `/faq`-a yönləndirir (308 permanent redirect) |
 | `/qaydalar` | İctimai | İstifadə Şərtləri və Platforma Qaydaları — B2B təyinatı, QSL kod qaydası, partnyor öhdəlikləri, Suspend mexanizmi |
 | `/mexfilik` | İctimai | Məxfilik Siyasəti — toplanan məlumatlar, istifadə məqsədi, təhlükəsizlik tədbirləri, partnyor hüquqları |
 | `/muqavile` | İctimai | Partnyorluq və Abunəlik Şərtləri — məkan/tur tarif modelləri, qəpik hesablama, ödəniş/yenilənmə/ləğv/gecikmə |
 | `/qeydiyyat` | İctimai | Məkan (14 sahə + 16 teq) / Tur şirkəti qeydiyyat formaları |
 | `/giris` | İctimai | Kodla giriş (QSL-XXXX-XX) + Partnyor girişi |
 | `/panel` | Partnyor | Dashboard: KPI, abunə xəbərdarlığı, canlı fəaliyyət lenti |
-| `/panel/turlar` | Partnyor | Tur yaratma + **Avtobus oturacaq xəritəsi** |
+| `/panel/turlar` | Partnyor | Tur yaratma + **Avtobus oturacaq xəritəsi** + marşrut xətti + boş/dolu yer xülasəsi + bütün aktiv avtobusların vahid siyahısı |
 | `/panel/mekan` | Partnyor | Canlı boş masa sayı, zonalar, kampaniyalar |
-| `/panel/rezervasiyalar` | Partnyor | Cədvəl + filtrlər + **QR Check-in** + Excel ixracı |
+| `/panel/rezervasiyalar` | Partnyor | Cədvəl + filtrlər + Excel ixracı (köhnə kamera/QR oxuyucu ləğv edilib) |
+| `/panel/qr` | Partnyor | **Sabit, unikal QR Check-in lövhəsi**: böyük QR, çap/PDF, PNG kart, canlı «QR ilə gəldi» siyahısı |
+| `/panel/profil` | Partnyor | **Profil və Media** (Instagram tipli): avatar, qalereya, Reels, tədbirlər — həm məkan, həm tur demo hesabında |
 | `/panel/abunelik` | Partnyor | Paket, limitlər, ödəniş tarixçəsi, yüksəltmə |
 | `/panel/tenzimlemeler` | Partnyor | Profil, işçi (staff) idarəetməsi — ad+vəzifə ilə ictimai profil, şifrə dəyişmə |
 | `/super-admin` | Qoşul komandası | Müraciət növbəsi, QSL kod, partnyorlar, paketlər, audit, outbox |
@@ -129,6 +131,24 @@ Panelə «Profil və Media» bölməsi əlavə edilib (həm məkan, həm tur par
 - **C) Paket məntiqi** — limitlər Rust servisindən gəlir: PRO/ENTERPRISE = tam;
   STARTER = məhdud (6 şəkil, Reels bağlı). Demo hesablar PRO-dur → hamısı açıqdır.
 
+### QR Check-in — partnyorun öz sabit QR kodu (`/panel/qr`)
+
+Köhnü **kamera/QR oxuyucu** Admin Paneldən tamamilə ləğv edilib. Yeni model **free-rider qoruması**dır:
+
+- Hər partnyor üçün Rust servisində unikal, sabit `checkin_qr_token` yaradılır (32 heks simvol, saxlanılır).
+- `/panel/qr` bölməsində böyük QR kod + **«Çap et / PDF»**, **«Kartı yüklə (PNG)»**, linki kopyalama
+  və «Telefonda sına» düymələri var.
+- Müştəri telefonla QR-i oxuyur, `/checkin/{token}` səhifəsində adını yazıb gəlişi təsdiqləyir.
+- Panel **«QR ilə gəldi»** siyahısını və sayını hər 3 saniyədə yeniləyir (real vaxt).
+- QR kodu yalnız həmin partnyora aiddir; token təsadüfi, public confirm endpoint-i rate-limit-lidir.
+
+### Tur marşrutu və avtobus xülasəsi (`/panel/turlar`)
+
+- Hər tur üçün **istiqamət və marşrut xətti**: çıxış nöqtəsi → ara dayanacaqlar → təyinat yeri → dönüş.
+- **Avtobus üzrə boş/dolu yer xülasəsi**: «20 yerlik Mercedes Sprinter — 2 dolu, 17 boş, 1 bağlı».
+- **Bütün aktiv avtobusların vahid siyahısı**: hər avtobusun marşrutu, tarixi, doluluq xətti və statusu bir yerdə.
+- İnteraktiv avtobus oturacaq xəritəsi (dolu/boş) qorunub saxlanılıb.
+
 ### Media backend — 100% Rust (qosul-media)
 
 Bütün yeni media endpoint-ləri `rust-media/` layihəsində **Rust** (axum + tokio + serde)
@@ -142,6 +162,8 @@ Bütün yeni media endpoint-ləri `rust-media/` layihəsində **Rust** (axum + t
 | `PUT /api/media/profile` | bio redaktəsi (≤500 simvol) |
 | `POST /api/media/gallery` (+`/import`, `/{id}`, `/reorder`) | qalereya idarəsi (≤8 MB/şəkil) |
 | `POST /api/media/reels` (+`/{id}`, `/{id}/thumbnail`, `/{id}/view`) | Reels idarəsi (≤32 MB video) |
+| `GET /api/media/checkin` (+`/qr.svg`, `/resolve`, `/confirm`) | Sabit QR token, Rust SVG, canlı gəlişlər |
+| `POST /api/media/contact` | `/faq` əlaqə forması (100% Rust store, IP rate-limit) |
 | `GET /api/media/file/{fileId}` | fayl təqdimatı (uuid, Range/206 dəstəyi) |
 
 Sessiya yoxlaması: `qosul_session` JWT (HS256) Rust-da əl ilə yoxlanılır (jose ilə eyni sirr).
@@ -161,7 +183,8 @@ Arxitektura: `output: "standalone"` (`next.config.ts`) + Prisma mühərriki üç
 `deploy/start.sh` — bulud instansiyasında: SQLite bazası demo seed-dən `$DATA_DIR`-ə kopyalanır,
 `AUTH_SECRET` instansiya üçün yaradılır (paketə sirr daxil edilmir), server `0.0.0.0:$PORT`-da işləyir;
 **Rust `bin/qosul-media` servisi** fon rejimində `127.0.0.1:4000`-da işə salınır və media faylları
-`$DATA_DIR/media`-da saxlanılır (Next.js `/api/media/*` rewrites ilə yönləndirir).
+`$DATA_DIR/media`-da saxlanılır (Next.js `/api/media/*` rewrites ilə yönləndirir). QR check-in linkləri
+üçün `QOSUL_PUBLIC_URL` istifadə olunur (default: canlı sayt ünvanı).
 
 **Live URL:** `https://qosul-t71r.zai-ai.site`
 

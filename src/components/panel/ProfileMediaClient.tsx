@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BadgeCheck,
+  BusFront,
   Camera,
   CalendarDays,
   Clapperboard,
@@ -63,6 +64,9 @@ interface PartnerInfo {
   status: string;
   logoUrl: string | null;
   verifiedBadge: boolean;
+  officeAddress: string | null;
+  fleetCount: number | null;
+  fleetDescription: string | null;
 }
 
 interface TourEvent {
@@ -503,6 +507,12 @@ export function ProfileMediaClient() {
                 </span>
               )}
               <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-800">{categoryLabel}</span>
+              {partner.type === "TOUR" && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-700">
+                  <BusFront size={12} aria-hidden />
+                  Nəqliyyat parkı: {partner.fleetCount ?? 0}
+                </span>
+              )}
               {planCode && (
                 <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-700">{planCode} paket</span>
               )}
@@ -541,10 +551,25 @@ export function ProfileMediaClient() {
               )}
             </div>
 
-            {/* Ünvan / xəritə pini */}
-            <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-              <MapPin size={13} className="text-orange-500" aria-hidden />
-              {venueAddress || (partner.type === "TOUR" ? "Tur başlanğıc ünvanları turlara bağlıdır" : "Ünvan məkan ayarlarında saxlanılır")}
+            {/* Ünvan / xəritə pini + tur şirkəti üçün ofis və park */}
+            <div className="mt-3 space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                <MapPin size={13} className="shrink-0 text-orange-500" aria-hidden />
+                <span className="truncate">
+                  {partner.officeAddress ||
+                    venueAddress ||
+                    (partner.type === "TOUR" ? "Ofis ünvanı müraciət məlumatlarında saxlanılır" : "Ünvan məkan ayarlarında saxlanılır")}
+                </span>
+                {partner.type === "TOUR" && (
+                  <span className="ml-1 shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">OFİS / BAŞLANGIÇ</span>
+                )}
+              </div>
+              {partner.type === "TOUR" && partner.fleetDescription && (
+                <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                  <BusFront size={12} aria-hidden />
+                  {partner.fleetDescription}
+                </p>
+              )}
             </div>
           </div>
         </div>

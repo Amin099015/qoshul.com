@@ -20,6 +20,8 @@ sha2 = "0.10"
 base64 = "0.22"
 # Fayl adları / identifikatorlar
 uuid = { version = "1", features = ["v4"] }
+# QR kodunun Rust tərəfdə yaradılması (check-in QR lövhəsi)
+qrcode = { version = "0.14", default-features = false }
 # Next.js daxili API-sinə plan yoxlaması üçün minimal HTTP klienti
 hyper = { version = "1", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }

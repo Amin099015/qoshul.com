@@ -3,7 +3,7 @@
 // Tur & Avtobus İdarəetməsi — /panel/turlar (Bölmə 7.2)
 // Tur yaratma formu + siyahı + oturacaq xəritəsi görünüşü.
 import { useCallback, useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { ArrowRight, BusFront, CalendarDays, Flag, MapPin, Route, Undo2, Users, X } from "lucide-react";
 import { Button, Alert, inputCls, Modal, Badge, StatusBadge } from "@/components/ui/kit";
 import { SeatMap } from "./SeatMap";
 import { TOUR_CATEGORIES, CITIES, STATUS_LABELS } from "@/lib/constants";
@@ -12,23 +12,66 @@ import { fmtAzn, fmtDateTime } from "@/lib/utils";
 interface TourRow {
   id: string; title: string; category: string; city: string; priceAzn: number;
   startDatetime: string; endDatetime: string; status: string;
-  busName: string | null; totalSeats: number; availableSeats: number; bookedSeats: number;
+  busName: string | null; totalSeats: number; availableSeats: number; bookedSeats: number; blockedSeats: number;
+  startAddress: string | null; destination: string | null;
+  timeline: { title: string; time?: string }[];
 }
 interface BusLayoutRow { id: string; name: string; totalSeats: number }
 
 const emptyForm = {
   title: "", category: "", city: "", description: "", priceAzn: "",
   startDate: "", startTime: "", endDate: "", endTime: "",
-  startAddress: "", included: "", excluded: "",
+  startAddress: "", destination: "", included: "", excluded: "",
   busLayoutId: "", publish: true,
 };
+
+function RouteLine({
+  start,
+  stops,
+  destination,
+  returnTo,
+}: {
+  start: string;
+  stops: { title: string; time?: string }[];
+  destination: string;
+  returnTo: string;
+}) {
+  const middle = stops
+    .filter((s) => !/toplanış|dönüş/i.test(s.title))
+    .slice(0, 3);
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5">
+      <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+        <Route size={12} aria-hidden /> İstiqamət və marşrut xətti
+      </p>
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[11px] font-semibold">
+        <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-1 text-green-800">
+          <MapPin size={11} aria-hidden /> {start}
+        </span>
+        <ArrowRight size={12} className="text-slate-300" aria-hidden />
+        {middle.map((s, i) => (
+          <span key={`${s.title}-${i}`} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 text-slate-500">
+            {s.title}
+            <ArrowRight size={11} className="text-slate-300" aria-hidden />
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-1 text-orange-700">
+          <Flag size={11} aria-hidden /> {destination}
+        </span>
+        <ArrowRight size={12} className="text-slate-300" aria-hidden />
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 text-slate-500">
+          <Undo2 size={11} aria-hidden /> {returnTo}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export function ToursClient() {
   const [tours, setTours] = useState<TourRow[]>([]);
   const [layouts, setLayouts] = useState<BusLayoutRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [openTourId, setOpenTourId] = useState<string | null>(null);
-  const [openTourBus, setOpenTourBus] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [timeline, setTimeline] = useState<{ title: string; time: string }[]>([{ title: "Toplanış", time: "" }]);
@@ -70,6 +113,7 @@ export function ToursClient() {
           startDatetime: new Date(`${form.startDate}T${form.startTime}`).toISOString(),
           endDatetime: new Date(`${form.endDate}T${form.endTime}`).toISOString(),
           startAddress: form.startAddress.trim(),
+          destination: form.destination.trim() || undefined,
           timeline: timeline.filter((t) => t.title.trim()).map((t) => ({ title: t.title.trim(), time: t.time || undefined })),
           busLayoutId: form.busLayoutId || undefined,
           included: form.included.trim() || undefined,
@@ -83,7 +127,7 @@ export function ToursClient() {
       setForm(emptyForm);
       setTimeline([{ title: "Toplanış", time: "" }]);
       load();
-      if (d.tourId) { setOpenTourId(d.tourId); setOpenTourBus(null); }
+      if (d.tourId) { setOpenTourId(d.tourId); }
     } finally {
       setBusy(false);
     }
@@ -98,15 +142,76 @@ export function ToursClient() {
     if (res.ok) load();
   }
 
+  const activeBuses = tours.filter((t) => t.totalSeats > 0 && t.status !== "CANCELLED");
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">Tur & Avtobus idarəetməsi</h1>
-          <p className="mt-1 text-sm text-slate-500">Turlarını yaradın, dərc edin, oturacaqları oflayn bağlayın — hamısı tətbiqlə sinxron.</p>
+          <p className="mt-1 text-sm text-slate-500">Turlarını yaradın, marşrut xəttini və boş yerləri idarə edin — hamısı tətbiqlə sinxron.</p>
         </div>
         <Button onClick={() => setModal(true)} size="lg">+ Yeni tur yarat</Button>
       </div>
+
+      {/* Bütün aktiv avtobuslar — vahid siyahı */}
+      {activeBuses.length > 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <BusFront size={18} className="text-green-700" aria-hidden /> Aktiv avtobuslar və istiqamətlər
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Hər avtobusun marşrutu, boş/dolu yer xülasəsi və statusu bir yerdə.
+              </p>
+            </div>
+            <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
+              {activeBuses.length} aktiv nəqliyyat
+            </span>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {activeBuses.map((t) => {
+              const pct = t.totalSeats > 0 ? Math.round((t.bookedSeats / t.totalSeats) * 100) : 0;
+              return (
+                <div key={`bus-${t.id}`} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-slate-900">{t.title}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">{t.busName ?? "Avtobus"} • {fmtDateTime(t.startDatetime)}</p>
+                    </div>
+                    <StatusBadge status={t.status} label={STATUS_LABELS[t.status] ?? t.status} />
+                  </div>
+                  <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                    <MapPin size={11} className="text-green-700" aria-hidden />
+                    <span className="truncate">{t.startAddress ?? "Toplanış nöqtəsi"}</span>
+                    <ArrowRight size={10} className="shrink-0 text-slate-300" aria-hidden />
+                    <Flag size={11} className="shrink-0 text-orange-500" aria-hidden />
+                    <span className="truncate text-orange-700">{t.destination ?? t.title.split("—")[0].trim()}</span>
+                  </div>
+                  <div className="mt-3">
+                    <div className="flex items-center justify-between text-[10px] font-bold text-slate-500">
+                      <span className="inline-flex items-center gap-1"><Users size={10} aria-hidden /> {t.totalSeats} yer</span>
+                      <span>{t.bookedSeats} dolu / {t.availableSeats} boş{t.blockedSeats > 0 ? ` / ${t.blockedSeats} bağlı` : ""}</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                      <div className="h-full rounded-full bg-gradient-to-r from-green-600 to-orange-500" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenTourId(openTourId === t.id ? null : t.id)}
+                    className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-green-700 hover:text-green-800"
+                  >
+                    Oturacaq xəritəsi <ArrowRight size={11} aria-hidden />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
 
       {/* Tur siyahısı */}
       {loading ? (
@@ -138,10 +243,24 @@ export function ToursClient() {
                     <span className="rounded-full bg-orange-100 px-2.5 py-1 text-orange-700">{t.bookedSeats} rezerv</span>
                     {t.totalSeats > 0 && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-500">{t.totalSeats} yer ümumi</span>}
                   </div>
+                  {t.totalSeats > 0 && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                      <BusFront size={13} className="text-green-700" aria-hidden />
+                      {t.busName ?? `${t.totalSeats} yerlik avtobus`} — {t.bookedSeats} dolu, {t.availableSeats} boş{t.blockedSeats > 0 ? `, ${t.blockedSeats} bağlı` : ""}
+                    </p>
+                  )}
+                  <div className="mt-3">
+                    <RouteLine
+                      start={t.startAddress ?? "Toplanış nöqtəsi"}
+                      stops={t.timeline}
+                      destination={t.destination ?? t.title.split("—")[0].trim()}
+                      returnTo={t.startAddress ?? "Toplanış nöqtəsi"}
+                    />
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {t.totalSeats > 0 && (
-                    <Button variant="secondary" size="sm" onClick={() => { setOpenTourId(openTourId === t.id ? null : t.id); setOpenTourBus(t.busName); }}>
+                    <Button variant="secondary" size="sm" onClick={() => { setOpenTourId(openTourId === t.id ? null : t.id); }}>
                       {openTourId === t.id ? "Xəritəni bağla" : "Oturacaq xəritəsi"}
                     </Button>
                   )}
@@ -217,6 +336,11 @@ export function ToursClient() {
             <span className="mb-1.5 block text-sm font-semibold text-slate-700">Toplanış nöqtəsi (ünvan) *</span>
             <input className={inputCls} placeholder="məs. Bakı, Gənclik Mall qarşısı" value={form.startAddress} onChange={(e) => setF("startAddress", e.target.value)} />
             <span className="mt-1 block text-xs text-slate-400">Tətbiqdə xəritə pini kimi görünür.</span>
+          </label>
+          <label className="sm:col-span-2">
+            <span className="mb-1.5 block text-sm font-semibold text-slate-700">Təyinat yeri</span>
+            <input className={inputCls} placeholder="məs. Qəbələ" value={form.destination} onChange={(e) => setF("destination", e.target.value)} />
+            <span className="mt-1 block text-xs text-slate-400">Marşrut xəttində «təyinat» kimi görünür.</span>
           </label>
 
           {/* Marşrut mərhələləri */}

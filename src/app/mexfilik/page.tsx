@@ -114,7 +114,7 @@ export default function MexfilikPage() {
                 <>
                   <strong className="font-semibold text-slate-700">Silinmə tələbi hüququ</strong> — partnyor
                   hesabını bağlamaq və məlumatlarının silinməsini tələb etmək hüququna malikdir; tələb{" "}
-                  <Link href="/elaqe" className="font-semibold text-green-700 underline underline-offset-2">
+                  <Link href="/faq#contact" className="font-semibold text-green-700 underline underline-offset-2">
                     əlaqə səhifəsi
                   </Link>{" "}
                   vasitəsilə rəsmi şəkildə qəbul olunur.

@@ -41,10 +41,10 @@ export function PublicFooter() {
           <div>
             <h4 className="text-sm font-bold text-slate-900">Dəstək</h4>
             <ul className="mt-3 space-y-2.5 text-sm text-slate-500">
-              <li><Link className="transition hover:text-green-700" href="/faq">FAQ — Suallar</Link></li>
+              <li><Link className="transition hover:text-green-700" href="/faq">FAQ & Əlaqə</Link></li>
               <li><Link className="transition hover:text-green-700" href="/qeydiyyat">Partnyor ol</Link></li>
               <li><Link className="transition hover:text-green-700" href="/giris">Panelə giriş</Link></li>
-              <li><Link className="transition hover:text-green-700" href="/elaqe">Əlaqə və Dəstək</Link></li>
+              <li><Link className="transition hover:text-green-700" href="/faq#contact">Əlaqə və Dəstək</Link></li>
             </ul>
           </div>
 

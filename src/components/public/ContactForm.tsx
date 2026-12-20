@@ -1,6 +1,6 @@
 "use client";
 
-// /elaqe — işləyən əlaqə forması. POST /api/public/contact (Prisma ContactMessage).
+// /faq səhifəsinin altındakı əlaqə forması. POST /api/media/contact — 100% Rust backend (qosul-media).
 import { useState } from "react";
 import { CircleCheck, Loader2, Send } from "lucide-react";
 
@@ -39,7 +39,7 @@ export function ContactForm() {
     setError(null);
     setState("sending");
     try {
-      const res = await fetch("/api/public/contact", {
+      const res = await fetch("/api/media/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),

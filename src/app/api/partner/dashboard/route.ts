@@ -4,6 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { requirePartner } from "@/lib/auth";
 import { daysUntil } from "@/lib/utils";
 
+// "3 minibus və 1 avtobus" → 4 (nəqliyyat parkı sayı)
+function countFleet(desc: string | null | undefined): number | null {
+  if (!desc) return null;
+  const nums = desc.match(/\d+/g);
+  if (!nums?.length) return null;
+  return nums.reduce((a, n) => a + parseInt(n, 10), 0);
+}
+
 export async function GET() {
   const session = await requirePartner();
   if (!session) return NextResponse.json({ error: "Partnyor girişi tələb olunur." }, { status: 401 });
@@ -11,6 +19,7 @@ export async function GET() {
   const partner = await prisma.partner.findUnique({
     where: { id: session.partnerId! },
     include: {
+      application: { select: { addressText: true, fleetDescription: true } },
       subscriptions: { where: { status: "ACTIVE" }, include: { plan: true }, orderBy: { endAt: "desc" }, take: 1 },
       tours: { include: { seats: { select: { status: true } } } },
       venues: true,
@@ -63,6 +72,13 @@ export async function GET() {
   const sub = partner.subscriptions[0];
   const daysLeft = sub ? daysUntil(sub.endAt) : null;
 
+  // Profil başlığı üçün ünvan + nəqliyyat parkı
+  const officeAddress =
+    partner.type === "TOUR"
+      ? partner.application?.addressText || partner.tours.find((t) => t.startAddress)?.startAddress || null
+      : partner.venues[0]?.address || partner.application?.addressText || null;
+  const fleetCount = partner.fleetCount ?? countFleet(partner.application?.fleetDescription);
+
   return NextResponse.json({
     partner: {
       id: partner.id,
@@ -71,6 +87,9 @@ export async function GET() {
       status: partner.status,
       logoUrl: partner.logoUrl,
       verifiedBadge: partner.verifiedBadge,
+      officeAddress,
+      fleetCount,
+      fleetDescription: partner.application?.fleetDescription ?? null,
     },
     kpis: {
       todayReservations,

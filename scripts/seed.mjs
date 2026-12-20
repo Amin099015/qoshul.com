@@ -88,7 +88,7 @@ async function main() {
     data: { appNumber: "APP-2026-0401", type: "TOUR", businessName: "Xəzər Travel", phone: "+994 50 200 10 10", email: "info@xezertravel.az", category: "Daxili turlar", subcategory: "Region turu", lat: 40.4093, lng: 49.8671, addressText: "Bakı, İçərişəhər, Qız Qalası yanı", fleetDescription: "3 minibus və 1 avtobus", photosJson: JSON.stringify(["/demo/xezer-bus.jpg", "/demo/xezer-mountain.jpg"]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 40 * 86400000) },
   });
   const tourPartner = await prisma.partner.create({
-    data: { applicationId: tourApp.id, ownerUserId: tourUser.id, type: "TOUR", name: "Xəzər Travel", logoUrl: logo("XT", "#15803D", "#22c55e"), verifiedBadge: true, status: "ACTIVE" },
+    data: { applicationId: tourApp.id, ownerUserId: tourUser.id, type: "TOUR", name: "Xəzər Travel", logoUrl: logo("XT", "#15803D", "#22c55e"), verifiedBadge: true, status: "ACTIVE", fleetCount: 4 },
   });
 
   const tourSub = await prisma.subscription.create({
@@ -151,6 +151,7 @@ async function main() {
       category: "Ekoturizm", city: "Bakı", priceAzn: 45,
       startDatetime: daysFromNow(6), endDatetime: daysFromNow(6.4),
       startLat: 40.4135, startLng: 49.8706, startAddress: "Bakı, Gənclik Mall qarşısı",
+      destination: "Qəbələ",
       timelineJson: timeline, busLayoutId: layouts[0].id,
       coverUrl: "/demo/xezer-mountain.jpg", status: "PUBLISHED",
     },
@@ -161,6 +162,7 @@ async function main() {
       category: "Mədəni turlar", city: "Bakı", priceAzn: 55,
       startDatetime: daysFromNext(13), endDatetime: daysFromNext(13.5),
       startLat: 40.4135, startLng: 49.8706, startAddress: "Bakı, 28 May metrosu",
+      destination: "Şəki",
       timelineJson: JSON.stringify([
         { title: "Toplanış — Bakı, 28 May", time: "07:00" },
         { title: "Fasilə — Qəbələ", time: "10:00" },

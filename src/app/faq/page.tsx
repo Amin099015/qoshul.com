@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ArrowRight, Clock, Headset, Mail, MessageCircleQuestion, Plus, Sparkles } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/public/Reveal";
+import { ContactForm } from "@/components/public/ContactForm";
 
 export const metadata: Metadata = {
-  title: "FAQ — Tez-tez verilən suallar",
+  title: "FAQ & Əlaqə — Tez-tez verilən suallar",
   description:
-    "Qoşul B2B platforması haqqında suallar: kodla giriş, qəpik hesablaması, avtobus oturacaqları, QR check-in, şəkil limitləri, paket dəyişikliyi və digər suallar.",
+    "Qoşul haqqında suallar: kodla giriş, qəpik hesablaması, avtobus oturacaqları, QR check-in, şəkil limitləri, paket dəyişikliyi — və cavab tapmadınızsa birbaşa əlaqə.",
 };
 
 const FAQS: { q: string; a: string }[] = [
@@ -33,7 +34,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "QR check-in necə işləyir?",
-    a: "Rezervasiya təsdiqləndikdə müştəriyə QR bilet göndərilir. Tədbir günü partnyor «Rezervasiyalar» bölməsində QR kodu skan edir (və ya siyahıdan müştərini seçir) — rezervasiya «İştirak etdi / Gəldi» statusuna keçir və oturacaq müvəqqəti bloklanır. İştirakçı siyahısını Excel formatında bir kliklə ixrac edə bilərsiniz.",
+    a: "Partnyorun özünəməxsus, sabit QR kodu var. Müştəri girişdə bu QR-i telefonla oxuyur, adını yazır və gəlişi təsdiqləyir — partnyor panelində «QR ilə gəldi» siyahısı real vaxtda yenilənir. Kamera ilə bilet oxutma və əl ilə token daxil etmə ləğv edilib; QR kodu hər partnyor üçün ayrıca yaradılır və təhlükəsiz saxlanılır.",
   },
   {
     q: "Müraciət zamanı neçə şəkil yükləyə bilərəm?",
@@ -64,26 +65,35 @@ const FAQS: { q: string; a: string }[] = [
 export default function FaqPage() {
   return (
     <PublicShell>
-      <main className="mx-auto max-w-3xl px-4 pt-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+        {/* Üst: FAQ */}
         <Reveal>
-          <div className="text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-700">Suallar</p>
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-700">Dəstək</p>
             <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-              Tez-tez verilən suallar
+              FAQ & Əlaqə
             </h1>
             <p className="mt-4 text-base leading-relaxed text-slate-500">
-              Kodla giriş, qəpik hesablaması, avtobus oturacaqları, QR check-in, şəkil limitləri və paket
-              dəyişikliyi — partnyorların ən çox soruşduğu mövzular.
+              Partnyorların ən çox soruşduğu suallar — kodla giriş, qəpik hesablaması, avtobus oturacaqları,
+              QR check-in, şəkil limitləri və paket dəyişikliyi. Cavab tapmadınızsa aşağıdakı formadan bizə yazın.
             </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <a href="#contact" className="btn-glass rounded-full px-5 py-2.5 text-sm font-semibold text-slate-700">
+                Birbaşa əlaqə
+              </a>
+              <Link href="/qeydiyyat" className="btn-liquid sheen relative rounded-full px-5 py-2.5 text-sm font-semibold text-white">
+                Partnyor ol
+              </Link>
+            </div>
           </div>
         </Reveal>
 
-        <div className="mt-10 space-y-3">
+        <div className="mt-10 grid gap-3 md:grid-cols-2">
           {FAQS.map((f, i) => (
-            <Reveal key={i} delay={Math.min(i * 50, 300)}>
-              <details className="glass group rounded-[1.5rem] p-5 transition-all duration-500 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-bold text-slate-900">
-                  {f.q}
+            <Reveal key={f.q} delay={Math.min(i * 45, 280)}>
+              <details className="glass group h-full rounded-[1.5rem] p-5 transition-all duration-500 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer items-start justify-between gap-4 text-sm font-bold text-slate-900">
+                  <span className="leading-snug">{f.q}</span>
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-700 transition-transform duration-300 group-open:rotate-45">
                     <Plus size={13} aria-hidden />
                   </span>
@@ -94,25 +104,108 @@ export default function FaqPage() {
           ))}
         </div>
 
-        <Reveal>
-          <div className="glass mt-10 rounded-[2rem] p-6 text-center">
-            <p className="text-sm leading-relaxed text-slate-500">
-              Sualınız burada yoxdur? Bizimlə{" "}
-              <Link href="/elaqe" className="font-semibold text-green-700 underline underline-offset-2">
-                əlaqə səhifəsindən
-              </Link>{" "}
-              əlaqə saxlayın — dəstək komandamız 1 iş günü ərzində cavab verir. Qiymət və paket detalları{" "}
-              <Link href="/qiymetler" className="font-semibold text-green-700 underline underline-offset-2">
-                Qiymətlər
-              </Link>{" "}
-              səhifəsində, tam hüquqi şərtlər isə{" "}
-              <Link href="/muqavile" className="font-semibold text-green-700 underline underline-offset-2">
-                Müqavilə şərtləri
-              </Link>{" "}
-              səhifəsindədir.
-            </p>
+        {/* Alt: Əlaqə */}
+        <section id="contact" className="mt-16 scroll-mt-24">
+          <Reveal>
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-600">Əlaqə</p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                Sualınıza cavab tapmadınız?
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-slate-500">
+                Formu doldurun — müraciətiniz Qoşul dəstək komandasına birbaşa çatır və 1 iş günü ərzində cavablanır.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+            <Reveal delay={40}>
+              <ContactForm />
+            </Reveal>
+            <div className="space-y-4">
+              <Reveal delay={90}>
+                <div className="glass rounded-[1.75rem] p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-500/10 text-green-700 ring-1 ring-green-500/25">
+                      <Mail size={20} aria-hidden />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-base font-bold text-slate-900">Rəsmi e-poçt</h3>
+                      <a href="mailto:info@qosul.app" className="text-sm font-semibold text-green-700 underline underline-offset-2">
+                        info@qosul.app
+                      </a>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-500">
+                    B2B müraciətlər, texniki dəstək və partnyorluq üçün rəsmi ünvan.
+                  </p>
+                </div>
+              </Reveal>
+              <Reveal delay={140}>
+                <div className="glass rounded-[1.75rem] p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-600 ring-1 ring-orange-500/25">
+                      <Clock size={20} aria-hidden />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-base font-bold text-slate-900">İş saatları</h3>
+                      <p className="text-sm font-semibold text-slate-700">B.e – C.b • 09:00 – 18:00</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-500">
+                    Şənbə, bazar və bayram günləri müraciətlər növbəli iş günündə cavablanır (Bakı vaxtı).
+                  </p>
+                </div>
+              </Reveal>
+              <Reveal delay={190}>
+                <div className="glass rounded-[1.75rem] p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-500/10 text-green-700 ring-1 ring-green-500/25">
+                      <Headset size={20} aria-hidden />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-base font-bold text-slate-900">Cavab vaxtı</h3>
+                      <p className="text-sm font-semibold text-slate-700">1 iş günü</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-500">
+                    Hər müraciətə 1 iş günü ərzində cavab verilir. Texniki təcili hallarda mövzuda «Texniki dəstək» seçin.
+                  </p>
+                </div>
+              </Reveal>
+              <Reveal delay={240}>
+                <div className="glass rounded-[1.75rem] p-6">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-600 ring-1 ring-orange-500/25">
+                      <MessageCircleQuestion size={20} aria-hidden />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-base font-bold text-slate-900">Partnyor olmaq istəyirsiniz?</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                        Müraciət forması 5 dəqiqə çəkir — yoxlamadan keçdikdən sonra təsdiq kodu e-poçtla gəlir.
+                      </p>
+                      <Link href="/qeydiyyat" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-green-700 hover:underline">
+                        Qeydiyyatdan keç <ArrowRight size={14} aria-hidden />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
           </div>
-        </Reveal>
+
+          <Reveal className="mt-8">
+            <div className="glass mx-auto flex max-w-3xl flex-col items-center justify-between gap-4 rounded-[2rem] p-6 text-center sm:flex-row sm:text-left">
+              <div className="flex items-center gap-3">
+                <Sparkles size={20} className="shrink-0 text-orange-500" aria-hidden />
+                <p className="text-sm leading-relaxed text-slate-500">
+                  Qiymət və paket detalları <Link href="/qiymetler" className="font-semibold text-green-700 underline underline-offset-2">Qiymətlər</Link>,
+                  tam hüquqi şərtlər isə <Link href="/muqavile" className="font-semibold text-green-700 underline underline-offset-2">Müqavilə şərtləri</Link> səhifəsindədir.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </section>
       </main>
     </PublicShell>
   );

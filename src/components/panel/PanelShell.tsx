@@ -13,6 +13,7 @@ import {
   Menu,
   QrCode,
   Settings,
+  Ticket,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
@@ -34,8 +35,8 @@ interface PanelNavItem {
 const TOUR_ITEMS: PanelNavItem[] = [
   { href: "/panel", label: "Dashboard", icon: LayoutDashboard },
   { href: "/panel/turlar", label: "Tur & Avtobus", icon: Bus },
-  { href: "/panel/rezervasiyalar", label: "Rezervasiyalar & QR", icon: QrCode },
-  { href: "/panel/profil", label: "Profil və Media", icon: Images },
+  { href: "/panel/rezervasiyalar", label: "Rezervasiyalar", icon: Ticket },
+  { href: "/panel/qr", label: "QR Check-in", icon: QrCode },
   { href: "/panel/profil", label: "Profil və Media", icon: Images },
   { href: "/panel/abunelik", label: "Abunəlik & Ödənişlər", icon: CreditCard },
   { href: "/panel/tenzimlemeler", label: "Profil & İşçilər", icon: Settings },
@@ -44,7 +45,8 @@ const TOUR_ITEMS: PanelNavItem[] = [
 const VENUE_ITEMS: PanelNavItem[] = [
   { href: "/panel", label: "Dashboard", icon: LayoutDashboard },
   { href: "/panel/mekan", label: "Məkan & Masa", icon: UtensilsCrossed },
-  { href: "/panel/rezervasiyalar", label: "Rezervasiyalar & QR", icon: QrCode },
+  { href: "/panel/rezervasiyalar", label: "Rezervasiyalar", icon: Ticket },
+  { href: "/panel/qr", label: "QR Check-in", icon: QrCode },
   { href: "/panel/profil", label: "Profil və Media", icon: Images },
   { href: "/panel/abunelik", label: "Abunəlik & Ödənişlər", icon: CreditCard },
   { href: "/panel/tenzimlemeler", label: "Profil & İşçilər", icon: Settings },

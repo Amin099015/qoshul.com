@@ -91,6 +91,8 @@ model Partner {
   name          String
   logoUrl       String?
   verifiedBadge Boolean  @default(true)
+  // Tur şirkətləri üçün nəqliyyat parkı (avtobus/minibus) sayı
+  fleetCount    Int?
   // ACTIVE | SUSPENDED
   status        String   @default("ACTIVE")
   createdAt     DateTime @default(now())
@@ -194,6 +196,8 @@ model Tour {
   startLat      Float?
   startLng      Float?
   startAddress  String?
+  // Təyinat yeri (məs. Qəbələ) — marşrut xətti üçün
+  destination   String?
   // Marşrut mərhələləri (timeline: toplanış, fasilə, düşərgə, aktivliklər, dönüş)
   timelineJson  String?
   busLayoutId   String?

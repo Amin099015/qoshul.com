@@ -11,7 +11,7 @@ import { QosulWordmark } from "@/components/ui/Logo";
 const NAV = [
   { href: "/partnyorlar", label: "Vitrin" },
   { href: "/qiymetler", label: "Qiymətlər" },
-  { href: "/faq", label: "FAQ" },
+  { href: "/faq", label: "FAQ & Əlaqə" },
   { href: "/haqqimizda", label: "Haqqımızda" },
 ];
 
