@@ -124,6 +124,7 @@ struct FileMeta {
 #[serde(rename_all = "lowercase")]
 enum Tier {
     Full,
+    Plus,
     Limited,
 }
 
@@ -298,7 +299,8 @@ async fn fetch_plan_tier(state: &Arc<AppState>, headers: &HeaderMap) -> Tier {
         let code = parsed.subscription.and_then(|s| s.plan_code).unwrap_or_default();
         eprintln!("[plan] planCode = {code}");
         Some(match code.as_str() {
-            "PRO" | "ENTERPRISE" => Tier::Full,
+            "VENUE_PRO" | "TOUR_PRO" | "TOUR_VIP" => Tier::Full,
+            "VENUE_PLUS" => Tier::Plus,
             _ => Tier::Limited,
         })
     };
@@ -308,7 +310,8 @@ async fn fetch_plan_tier(state: &Arc<AppState>, headers: &HeaderMap) -> Tier {
 fn limits_for(tier: Tier) -> Limits {
     match tier {
         Tier::Full => Limits { plan_code: "PRO".into(), tier: "full".into(), max_photos: 60, can_reels: true },
-        Tier::Limited => Limits { plan_code: "STARTER".into(), tier: "limited".into(), max_photos: 6, can_reels: false },
+        Tier::Plus => Limits { plan_code: "PLUS".into(), tier: "plus".into(), max_photos: 30, can_reels: false },
+        Tier::Limited => Limits { plan_code: "STANDART".into(), tier: "limited".into(), max_photos: 6, can_reels: false },
     }
 }
 
@@ -595,7 +598,107 @@ async fn read_field_text(field: &mut axum::extract::multipart::Field<'_>, max: u
 // ---------------------------------------------------------------------------
 
 async fn api_health() -> Json<serde_json::Value> {
-    Json(serde_json::json!({ "ok": true, "service": "qosul-media", "version": "0.5" }))
+    Json(serde_json::json!({ "ok": true, "service": "qosul-media", "version": "0.6" }))
+}
+
+// GET /api/media/pricing — vahid qiymət konfiqurasiyası (bütün UI buradan oxuyur)
+// QAYDA: qiymətlər yalnız burada dəyişir; /qiymetler, /panel/abunelik,
+// /muqavile, FAQ və Super Admin eyni JSON-dan istifadə edir.
+async fn api_pricing() -> Response {
+    let payload = serde_json::json!({
+        "currency": "AZN",
+        "periodDays": 30,
+        "venue": [
+            {
+                "code": "VENUE_STANDART",
+                "name": "Standart",
+                "monthlyPrice": 0,
+                "perLeadQapik": 20,
+                "popular": false,
+                "tag": null,
+                "features": [
+                    "Platformada baza görünüş",
+                    "Şəkil qalereyası və əlavə paylaşım yoxdur",
+                    "20 qəpik / yönləndirilən müştəri"
+                ]
+            },
+            {
+                "code": "VENUE_PLUS",
+                "name": "Plus",
+                "monthlyPrice": 25,
+                "perLeadQapik": 30,
+                "popular": true,
+                "tag": "Ən populyar",
+                "features": [
+                    "Məkan şəkilləri və qalereya",
+                    "Geniş məkan məlumatları",
+                    "30 qəpik / yönləndirilən müştəri"
+                ]
+            },
+            {
+                "code": "VENUE_PRO",
+                "name": "Pro / VIP Premium",
+                "monthlyPrice": 50,
+                "perLeadQapik": 50,
+                "popular": true,
+                "tag": "VIP Premium",
+                "features": [
+                    "VIP önə çıxarma",
+                    "Öz tədbir/elanlarını yaratma",
+                    "Reels və geniş profil",
+                    "50 qəpik / yönləndirilən müştəri"
+                ]
+            }
+        ],
+        "tour": [
+            {
+                "code": "TOUR_STANDART",
+                "name": "Standart (Pulsuz)",
+                "monthlyPrice": 0,
+                "perLeadQapik": 20,
+                "popular": false,
+                "tag": "Pulsuz",
+                "features": [
+                    "Başlanğıc üçün pulsuz paket",
+                    "Baza tur/elan görünüşü",
+                    "20 qəpik / yönləndirilən müştəri"
+                ]
+            },
+            {
+                "code": "TOUR_PRO",
+                "name": "Pro",
+                "monthlyPrice": 25,
+                "perLeadQapik": 40,
+                "popular": true,
+                "tag": "Önə çıxan",
+                "features": [
+                    "Turlar və avtobus oturacaq xəritəsi",
+                    "İstiqamətlər və geniş paylaşım",
+                    "40 qəpik / yönləndirilən müştəri"
+                ]
+            },
+            {
+                "code": "TOUR_VIP",
+                "name": "VIP / Premium",
+                "monthlyPrice": 50,
+                "perLeadQapik": 60,
+                "popular": false,
+                "tag": "VIP",
+                "features": [
+                    "Bütün Pro imkanları",
+                    "Platformada prioritet VIP görünüş",
+                    "Maksimum görünürlük",
+                    "60 qəpik / yönləndirilən müştəri"
+                ]
+            }
+        ]
+    });
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "application/json")
+        .header(header::CACHE_CONTROL, "public, max-age=60")
+        .body(Body::from(payload.to_string()))
+        .unwrap()
 }
 
 // GET /api/media/state — vahid profil+media vəziyyəti
@@ -1338,6 +1441,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/api/media/health", get(api_health))
+        .route("/api/media/pricing", get(api_pricing))
         .route("/api/media/state", get(media_state))
         .route("/api/media/profile", put(update_profile))
         .route("/api/media/profile-photo", post(upload_profile_photo).delete(delete_profile_photo))

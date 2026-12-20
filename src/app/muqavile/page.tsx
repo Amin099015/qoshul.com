@@ -12,6 +12,7 @@ import {
 import { PublicShell } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/public/Reveal";
 import { BulletList, InfoCard, LegalCard, LegalHero, LegalSectionHeader } from "@/components/public/Legal";
+import { getPricing, type PricingPlan } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Partnyorluq və Abunəlik Şərtləri (B2B)",
@@ -19,48 +20,25 @@ export const metadata: Metadata = {
     "Qoşul B2B partnyorluq şərtləri: məkanlar və tur şirkətləri üçün tarif modelləri, yönləndirilən müştəri üzrə qəpik hesablaması, ödəniş, yenilənmə, ləğv və gecikmə halları.",
 };
 
-const VENUE_TIERS = [
-  {
-    name: "Standart",
-    monthly: "0 AZN",
-    perLead: "20 qəpik",
-    detail: "Bilməcli başlanğıc: platformada sadə görünüş, şəkil qalereyası daxil deyil.",
-    accent: false,
-  },
-  {
-    name: "Plus",
-    monthly: "50 AZN",
-    perLead: "30 qəpik",
-    detail: "Şəkil qalereyası və məkan haqqında geniş təsvir açılır.",
-    accent: false,
-  },
-  {
-    name: "Pro",
-    monthly: "100 AZN",
-    perLead: "50 qəpik",
-    detail: "VIP prioritet görünüş, öz tədbir elanları, genişləndirilmiş qalereya və AI xidmətləri.",
-    accent: true,
-  },
-];
+interface Tier {
+  name: string;
+  monthly: string;
+  perLead: string;
+  detail: string;
+  accent: boolean;
+}
 
-const TOUR_TIERS = [
-  {
-    name: "Standart",
-    monthly: "50 AZN",
-    perLead: "50 qəpik",
-    detail: "Turlar, avtobuslar və elan yerləşdirmə — önə çıxarma (boost) daxil deyil.",
-    accent: false,
-  },
-  {
-    name: "Pro",
-    monthly: "100 AZN",
-    perLead: "50 qəpik",
-    detail: "Platformada prioritet önə çıxarma (boost) və AI xidmətləri açılır.",
-    accent: true,
-  },
-];
+function tiersFromPlans(plans: PricingPlan[]): Tier[] {
+  return plans.map((p) => ({
+    name: p.name,
+    monthly: `${p.monthlyPrice} AZN`,
+    perLead: `${p.perLeadQapik} qəpik`,
+    detail: p.features.join(" • "),
+    accent: p.popular || p.code.includes("PRO") || p.code.includes("VIP"),
+  }));
+}
 
-function TierCards({ tiers, title, icon: Icon }: { tiers: typeof VENUE_TIERS; title: string; icon: typeof Coins }) {
+function TierCards({ tiers, title, icon: Icon }: { tiers: Tier[]; title: string; icon: typeof Coins }) {
   return (
     <div className="mt-6 grid gap-4 sm:grid-cols-3">
       {tiers.map((t) => (
@@ -99,7 +77,10 @@ function TierCards({ tiers, title, icon: Icon }: { tiers: typeof VENUE_TIERS; ti
   );
 }
 
-export default function MuqavilePage() {
+export default async function MuqavilePage() {
+  const pricing = await getPricing();
+  const venueTiers = tiersFromPlans(pricing.venue);
+  const tourTiers = tiersFromPlans(pricing.tour);
   return (
     <PublicShell>
       <main className="mx-auto max-w-4xl px-4 pt-6 sm:px-6 lg:px-8">
@@ -116,7 +97,7 @@ export default function MuqavilePage() {
             <LegalSectionHeader n="1" title="Ümumi müddəalar" icon={Handshake} />
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
               Partnyorluq münasibəti Qoşul veb panelinə (B2B) daxil olmaqla başlayır. Abunəlik modeli iki
-              komponentdən ibarətdir: <strong className="font-semibold text-slate-700">aylıq abunə</strong>{" "}
+              komponentdən ibarətdir: <strong className="font-semibold text-slate-700">30 günlük abunə</strong>{" "}
               və{" "}
               <strong className="font-semibold text-slate-700">yönləndirilən müştəri başına qəpik</strong>{" "}
               ödənişi. Bu sənəddəki tariflər partnyorun cari paketinə uyğun tətbiq olunur və{" "}
@@ -132,7 +113,7 @@ export default function MuqavilePage() {
         <Reveal className="mt-8">
           <LegalCard>
             <LegalSectionHeader n="2" title="Məkanlar üçün tarif modeli" icon={Coins} />
-            <TierCards tiers={VENUE_TIERS} title="Məkanlar üçün tarif modeli" icon={Coins} />
+            <TierCards tiers={venueTiers} title="Məkanlar üçün tarif modeli" icon={Coins} />
           </LegalCard>
         </Reveal>
 
@@ -140,7 +121,7 @@ export default function MuqavilePage() {
         <Reveal className="mt-8">
           <LegalCard>
             <LegalSectionHeader n="3" title="Tur şirkətləri üçün tarif modeli" icon={Coins} />
-            <TierCards tiers={TOUR_TIERS} title="Tur şirkətləri üçün tarif modeli" icon={Coins} />
+            <TierCards tiers={tourTiers} title="Tur şirkətləri üçün tarif modeli" icon={Coins} />
           </LegalCard>
         </Reveal>
 
@@ -173,30 +154,32 @@ export default function MuqavilePage() {
           <LegalCard>
             <LegalSectionHeader n="5" title="Ödəniş, paketin yenilənməsi, ləğvi və gecikmə halları" icon={Receipt} />
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
-              <InfoCard icon={CalendarCheck} tone="green" title="Ödəniş və yenilənmə">
+              <InfoCard icon={CalendarCheck} tone="green" title="30 günlük aktivlik">
                 <p>
-                  Abunəlik aylıqdir, hər ayın eyni günü avtomatik yenilənir və partnyor panelindən ödənilir.
-                  Yeniləmədən 7 gün əvvəl xatırlatma göstərilir.
+                  Ödəniş çeki Super Admin tərəfindən təsdiqlənən andan etibarən abunəlik <strong>düz 30 gün</strong> aktiv olur:
+                  <strong> active_until = təsdiq tarixi + 30 gün</strong>.
                 </p>
               </InfoCard>
-              <InfoCard icon={RefreshCw} tone="orange" title="Paket dəyişikliyi">
+              <InfoCard icon={RefreshCw} tone="orange" title="Manual ödəniş axını">
                 <p>
-                  Paket yüksəltmə (məs. Standart → Plus) dərhal aktivləşir; cari ayın qalıq dəyəri yeni
-                  paketə hesablanır. Aşağı düşmə növbəti yeniləmə dövründə qüvvəyə minir.
+                  Partnyor paketi seçib «Ödəniş məlumatı al» düyməsini basır. Qoşul komandası bank kartı
+                  məlumatlarını rəsmi e-poçtla göndərir; partnyor köçürmə edib çekini cavab olaraq
+                  (və ya paneldə «Çek göndərdim» formu ilə) göndərir.
                 </p>
               </InfoCard>
-              <InfoCard icon={ShieldAlert} tone="orange" title="Ləğv və gecikmə">
+              <InfoCard icon={ShieldAlert} tone="orange" title="Ləğv və dayandırılma">
                 <p>
-                  Abunəliyi istənilən vaxt panelinizdən ləğv edə bilərsiniz — xidmət cari ayın sonuna qədər
-                  açıq qalır. Ödəniş 5 iş günü gecikərsə hesab «Ödəniş gözləyir» statusuna düşür, daha sonra
-                  dayandırılır.
+                  Ödəniş təsdiqlənənə qədər status «Çek yoxlanılır (Təsdiq gözləyir)» görünür. Super Admin
+                  hesabı «Paneli dayandır (Blokla)» ilə bağlaya bilər — bloklanan partnyor yalnız
+                  «Abunəlik» ekranını görür.
                 </p>
               </InfoCard>
             </div>
             <BulletList
               items={[
-                "Vebsayt üzərindən ödəniş qəbul olunur — App Store / Google Play komissiyaları (15–30%) tətbiq olunmur.",
-                "Suspend edilmiş hesabda yalnız Abunəlik və Profil bölmələri açıq qalır; borc ödənildikdə hesab tam aktivləşir.",
+                "Ödənişlər onlayn kart ödənişi ilə deyil — yalnız rəsmi e-poçt üzərindən bank kartı köçürməsi və çek təsdiqi ilə həyata keçirilir.",
+                "Qoşul-da ödənişlər rəsmi e-poçt üzərindən bank kartı köçürməsi və çek təsdiqi ilə həyata keçirilir. Təsdiqdən sonra admin paneliniz 30 gün ərzində tam aktiv olur.",
+                "Blok edilmiş hesabda yalnız Abunəlik bölməsi açıq qalır; yeni çek təsdiqlənəndə hesab yenidən açılır.",
                 <>
                   Ödəniş xətası və ya anlaşmazlığı olduqda{" "}
                   <Link href="/faq#contact" className="font-semibold text-green-700 underline underline-offset-2">

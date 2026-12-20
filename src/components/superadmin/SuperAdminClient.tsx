@@ -4,11 +4,21 @@
 // Müraciət növbəsi → detallı yoxlama → Təsdiq/QSL kod göndər | Rədd
 // + Partnyor siyahısı (Suspend/Aktivləşdir) + Paket idarəetməsi + Audit jurnalı + Outbox
 import { useCallback, useEffect, useState } from "react";
-import { Building2, Check, Coins, Inbox, Mail, Receipt } from "lucide-react";
+import {
+  Ban,
+  Building2,
+  CalendarPlus,
+  Check,
+  Coins,
+  Inbox,
+  Mail,
+  Receipt,
+  ShieldCheck,
+} from "lucide-react";
 import { Tabs, Button, Alert, inputCls, Badge, StatusBadge, Modal } from "@/components/ui/kit";
 import { QosulLogo } from "@/components/ui/Logo";
 import { STATUS_LABELS } from "@/lib/constants";
-import { fmtDateTime, fmtTimeAgo, priceTierLabel } from "@/lib/utils";
+import { fmtAzn, fmtDateTime, fmtTimeAgo, priceTierLabel } from "@/lib/utils";
 
 interface AppRow {
   id: string; appNumber: string; type: string; businessName: string; phone: string; email: string;
@@ -20,10 +30,17 @@ interface AppRow {
   codeExpiresAt: string | null; codeUsed: boolean;
   codePending?: boolean; // yükləmə vaxtında hesablanır (render təmizliyi)
 }
-interface PartnerRow { id: string; name: string; type: string; status: string; verified: boolean; createdAt: string; activeListings: number; plan: string; planEndsAt: string | null }
+interface PartnerRow {
+  id: string; name: string; type: string; status: string; verified: boolean; createdAt: string; activeListings: number;
+  plan: string; planCode: string | null; planPerLead: number | null; planEndsAt: string | null; daysLeft: number | null;
+  ownerEmail: string | null; pendingPlan: string | null; pendingAmount: number | null; pendingReceipt: string | null; pendingPaymentId: string | null;
+}
 interface AuditRow { id: string; actorEmail: string; action: string; entityType: string; entityId: string | null; metadata: Record<string, unknown> | null; createdAt: string }
 interface OutboxRow { id: string; to: string; subject: string; kind: string; preview: string; body: string; sentAt: string }
-interface PlanRow { id: string; code: string; name: string; monthlyPrice: number; yearlyPrice: number; popular: boolean; features: string[] }
+interface PlanRow {
+  code: string; name: string; monthlyPrice: number; perLeadQapik: number;
+  popular: boolean; tag: string | null; features: string[]; audience?: string;
+}
 
 export function SuperAdminClient({ adminName }: { adminName: string }) {
   const [tab, setTab] = useState("queue");
@@ -41,7 +58,6 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
   const [outboxDetail, setOutboxDetail] = useState<OutboxRow | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [planEdits, setPlanEdits] = useState<Record<string, { monthlyPrice?: number; yearlyPrice?: number }>>({});
 
   const load = useCallback(async () => {
     const p = new URLSearchParams();
@@ -66,8 +82,9 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
       const res = await fetch("/api/super/outbox", { cache: "no-store" });
       setOutbox(await res.json());
     } else if (tab === "plans") {
-      const res = await fetch("/api/super/plans", { cache: "no-store" });
-      setPlans(await res.json());
+      const res = await fetch("/api/public/pricing", { cache: "no-store" });
+      const d = await res.json();
+      setPlans([...(d.venue ?? []), ...(d.tour ?? [])]);
     }
   }, [tab, statusFilter, typeFilter]);
 
@@ -107,30 +124,27 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
     load();
   }
 
-  async function toggleSuspend(p: PartnerRow) {
-    const action = p.status === "ACTIVE" ? "suspend" : "activate";
-    const res = await fetch(`/api/super/partners/${p.id}/suspend`, {
+  async function partnerAction(p: PartnerRow, action: "confirm" | "reminder" | "block" | "unblock") {
+    setBusy(true);
+    const res = await fetch(`/api/super/partners/${p.id}/action`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action }),
     });
-    if (res.ok) { setMsg({ ok: true, text: action === "suspend" ? `${p.name} dayandırıldı.` : `${p.name} aktivləşdirildi.` }); load(); }
-  }
-
-  async function savePlan(code: string) {
-    const edits = planEdits[code];
-    if (!edits) return;
-    setBusy(true);
-    const res = await fetch("/api/super/plans", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, ...edits }),
-    });
-    const d = await res.json();
+    const d = await res.json().catch(() => ({}));
     setBusy(false);
-    if (!res.ok) { setMsg({ ok: false, text: d.error ?? "Paket yenilənə bilmədi." }); return; }
-    setMsg({ ok: true, text: "Paket qiymətləri kod dəyişmədən yeniləndi." });
-    setPlanEdits({});
+    if (!res.ok) { setMsg({ ok: false, text: d.error ?? "Əməliyyat alınmadı." }); return; }
+    const text =
+      action === "confirm"
+        ? d.mode === "pending"
+          ? `Çek təsdiqləndi — ${p.name} 30 gün aktivləşdi.`
+          : `${p.name} üçün +30 gün əlavə edildi.`
+        : action === "reminder"
+          ? d.message ?? "Yeniləmə e-poçtu göndərildi."
+          : action === "block"
+            ? `${p.name} paneli bloklandı.`
+            : `${p.name} paneli yenidən açıldı.`;
+    setMsg({ ok: true, text });
     load();
   }
 
@@ -227,15 +241,15 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
           </div>
         )}
 
-        {/* 2. PARTNYORLAR */}
+        {/* 2. PARTNYORLAR — manual +30 gün, xatırlatma, blok */}
         {tab === "partners" && (
           <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-sm">
+              <table className="w-full min-w-[1120px] text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-bold text-slate-500">
                     <th className="px-4 py-3">Biznes</th><th className="px-4 py-3">Növ</th><th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Aktiv elan</th><th className="px-4 py-3">Paket</th><th className="px-4 py-3">Bitmə</th>
+                    <th className="px-4 py-3">Paket</th><th className="px-4 py-3">Bitmə</th><th className="px-4 py-3">Gözləyən çek</th>
                     <th className="px-4 py-3 text-right">Əməliyyat</th>
                   </tr>
                 </thead>
@@ -243,17 +257,50 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
                   {partners.length === 0 ? (
                     <tr><td colSpan={7} className="px-4 py-10 text-center text-slate-400">Partnyor yoxdur.</td></tr>
                   ) : partners.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-semibold text-slate-800">{p.name}</td>
+                    <tr key={p.id} className="align-top hover:bg-slate-50">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-800">{p.name}</p>
+                        <p className="mt-0.5 max-w-[180px] truncate text-[11px] text-slate-400">{p.ownerEmail ?? "—"}</p>
+                      </td>
                       <td className="px-4 py-3"><Badge tone={p.type === "VENUE" ? "blue" : "orange"}>{p.type === "VENUE" ? "Məkan" : "Tur"}</Badge></td>
                       <td className="px-4 py-3"><StatusBadge status={p.status} label={STATUS_LABELS[p.status] ?? p.status} /></td>
-                      <td className="px-4 py-3 text-slate-600">{p.activeListings}</td>
-                      <td className="px-4 py-3 text-slate-600">{p.plan}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{p.planEndsAt ? new Date(p.planEndsAt).toLocaleDateString("az") : "—"}</td>
-                      <td className="px-4 py-3 text-right">
-                        <Button variant={p.status === "ACTIVE" ? "danger" : "primary"} size="sm" onClick={() => toggleSuspend(p)}>
-                          {p.status === "ACTIVE" ? "Dayandır" : "Aktivləşdir"}
-                        </Button>
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-800">{p.plan}</p>
+                        {p.planPerLead !== null && <p className="text-[11px] text-slate-400">+{p.planPerLead} qəpik</p>}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-500">
+                        {p.planEndsAt ? (
+                          <>
+                            {new Date(p.planEndsAt).toLocaleDateString("az")}
+                            {p.daysLeft !== null && <span className="ml-1 rounded-full bg-green-50 px-1.5 py-0.5 text-[10px] font-bold text-green-700">{p.daysLeft} gün</span>}
+                          </>
+                        ) : "—"}
+                      </td>
+                      <td className="px-4 py-3 text-xs">
+                        {p.pendingPlan ? (
+                          <Badge tone="orange">{p.pendingPlan} • {fmtAzn(p.pendingAmount ?? 0)}</Badge>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          <Button variant="primary" size="sm" loading={busy} onClick={() => partnerAction(p, "confirm")}>
+                            <CalendarPlus size={13} aria-hidden /> +30 gün / Çeki təsdiqlə
+                          </Button>
+                          <Button variant="secondary" size="sm" onClick={() => partnerAction(p, "reminder")}>
+                            <Mail size={13} aria-hidden /> Yeniləmə e-poçtu
+                          </Button>
+                          {p.status === "SUSPENDED" ? (
+                            <Button variant="primary" size="sm" onClick={() => partnerAction(p, "unblock")}>
+                              <ShieldCheck size={13} aria-hidden /> Yenidən aç
+                            </Button>
+                          ) : (
+                            <Button variant="danger" size="sm" onClick={() => partnerAction(p, "block")}>
+                              <Ban size={13} aria-hidden /> Paneli dayandır (Blokla)
+                            </Button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -263,31 +310,33 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
           </div>
         )}
 
-        {/* 3. PAKETLƏR */}
+        {/* 3. PAKETLƏR — yalnız oxunuş, Rust pricing_plans */}
         {tab === "plans" && (
-          <div className="mt-5 grid gap-4 lg:grid-cols-3">
-            {plans.map((p) => (
-              <div key={p.id} className={`rounded-2xl border p-6 shadow-sm ${p.popular ? "border-orange-500 ring-2 ring-orange-500/30" : "border-slate-200"} bg-white`}>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-bold text-slate-900">{p.name}</h3>
-                  {p.popular && <Badge tone="orange">Ən populyar</Badge>}
+          <div className="mt-5 space-y-4">
+            <Alert tone="info">Qiymətlər Rust <code className="rounded bg-white/70 px-1 py-0.5">pricing_plans</code> konfiqurasiyasından oxunur — /qiymetler, /panel/abunelik, /muqavile və FAQ-da eyni rəqəmlər göstərilir.</Alert>
+            <div className="grid gap-4 lg:grid-cols-3">
+              {plans.map((p) => (
+                <div key={p.code} className={`rounded-2xl border p-6 shadow-sm ${p.popular ? "border-orange-500 ring-2 ring-orange-500/30" : "border-slate-200"} bg-white`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">{p.name}</h3>
+                      {p.audience && <p className="mt-0.5 text-[11px] text-slate-400">{p.audience}</p>}
+                    </div>
+                    {p.tag && <Badge tone="orange">{p.tag}</Badge>}
+                  </div>
+                  <div className="mt-4 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-extrabold text-slate-900">{p.monthlyPrice} AZN</span>
+                    <span className="text-xs font-medium text-slate-400">/ 30 gün</span>
+                  </div>
+                  <span className="mt-2 inline-flex w-fit rounded-full bg-green-500/10 px-3 py-1 text-[11px] font-bold text-green-700 ring-1 ring-green-500/20">
+                    + {p.perLeadQapik} qəpik / yönləndirilən müştəri
+                  </span>
+                  <ul className="mt-4 space-y-1.5 text-xs text-slate-500">
+                    {p.features.slice(0, 4).map((f) => <li key={f} className="flex gap-1.5"><Check size={12} strokeWidth={3} className="mt-0.5 shrink-0 text-green-700" aria-hidden />{f}</li>)}
+                  </ul>
                 </div>
-                <div className="mt-4 space-y-3">
-                  <label className="block">
-                    <span className="text-xs font-semibold text-slate-500">Aylıq qiymət (₼)</span>
-                    <input type="number" min={0} className={inputCls} defaultValue={p.monthlyPrice} onChange={(e) => setPlanEdits((pe) => ({ ...pe, [p.code]: { ...pe[p.code], monthlyPrice: +e.target.value } }))} />
-                  </label>
-                  <label className="block">
-                    <span className="text-xs font-semibold text-slate-500">İllik qiymət (₼)</span>
-                    <input type="number" min={0} className={inputCls} defaultValue={p.yearlyPrice} onChange={(e) => setPlanEdits((pe) => ({ ...pe, [p.code]: { ...pe[p.code], yearlyPrice: +e.target.value } }))} />
-                  </label>
-                </div>
-                <ul className="mt-4 space-y-1.5 text-xs text-slate-500">
-                  {p.features.slice(0, 3).map((f) => <li key={f} className="flex gap-1.5"><Check size={12} strokeWidth={3} className="mt-0.5 shrink-0 text-green-700" aria-hidden />{f}</li>)}
-                </ul>
-                <Button className="mt-4" full variant="secondary" size="sm" loading={busy} onClick={() => savePlan(p.code)}>Yadda saxla</Button>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
 

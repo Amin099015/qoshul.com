@@ -91,56 +91,8 @@ export const PRICE_TIERS = [
   { value: 3, label: "₼₼₼", hint: "70+ AZN" },
 ] as const;
 
-// Bölmə 4.4 — Abunə paketləri (default dəyərlər; Super Admin paneldən dəyişilir)
-export const DEFAULT_PLANS = [
-  {
-    code: "STARTER",
-    name: "Başlanğıc",
-    audience: "Kiçik kafe və yeni tur qrupları",
-    monthlyPrice: 49,
-    yearlyPrice: 490,
-    popular: false,
-    sortOrder: 1,
-    features: [
-      "Ayda 5 aktiv elan/tur",
-      "Əsas vitrin görünüşü",
-      "E-poçt dəstəyi",
-      "QR Check-in",
-    ],
-  },
-  {
-    code: "PRO",
-    name: "Biznes Pro",
-    audience: "Restoran, lounge və aktiv tur şirkətləri",
-    monthlyPrice: 99,
-    yearlyPrice: 990,
-    popular: true,
-    sortOrder: 2,
-    features: [
-      "Limitsiz elan/tur",
-      "Avtobus oturacaq & masa xəritəsi",
-      "Prioritet vitrin",
-      "Geniş analitika",
-      "3 işçi (staff) hesabı",
-    ],
-  },
-  {
-    code: "ENTERPRISE",
-    name: "Korporativ",
-    audience: "Şəbəkə restoranlar və böyük turizm agentlikləri",
-    monthlyPrice: 199,
-    yearlyPrice: 1990,
-    popular: false,
-    sortOrder: 3,
-    features: [
-      "Çoxlu filial idarəetməsi",
-      "Limitsiz işçi hesabı",
-      "Fərdi kampaniya/banner",
-      "Şəxsi menecer",
-      "API inteqrasiyası",
-    ],
-  },
-] as const;
+// Abunə paketləri artıq Rust `pricing_plans` konfiqurasiyasında saxlanılır
+// (src/lib/pricing.ts və GET /api/media/pricing). Köhnə DEFAULT_PLANS silinib.
 
 // Nəqliyyat növləri (avtobus oturacaq xəritəsi avtomatik yaranır)
 export const BUS_TYPES = [

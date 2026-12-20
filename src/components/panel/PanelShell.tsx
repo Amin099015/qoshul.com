@@ -4,7 +4,7 @@
 // bildirişlər narıncı, üst panel. SUSPENDED partnyor yalnız Abunəlik bölməsini görür.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bus,
   CreditCard,
@@ -59,7 +59,14 @@ export function PanelShell({ partner, user, suspended, children }: Props) {
 
   const items = partner.type === "TOUR" ? TOUR_ITEMS : VENUE_ITEMS;
   // SUSPENDED: yalnız Abunəlik + Profil görünür (Bölmə 6.1 #4)
-  const visibleItems = suspended ? items.filter((i) => ["/panel/abunelik", "/panel/tenzimlemeler", "/panel"].includes(i.href)) : items;
+  const visibleItems = suspended ? items.filter((i) => i.href === "/panel/abunelik") : items;
+
+  // Bloklanan partnyor yalnız /panel/abunelik ekranını görür.
+  useEffect(() => {
+    if (suspended && pathname !== "/panel/abunelik") {
+      router.replace("/panel/abunelik");
+    }
+  }, [suspended, pathname, router]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });

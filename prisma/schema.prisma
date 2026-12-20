@@ -268,11 +268,14 @@ model Subscription {
   id        String   @id @default(uuid())
   partnerId String
   planId    String
-  // ACTIVE | EXPIRED | PAST_DUE
+  // PENDING (çek yoxlanılır) | ACTIVE | EXPIRED
   status    String   @default("ACTIVE")
   startAt   DateTime
   endAt     DateTime
   amountAzn Float
+  // Avtomatik xatırlatma tarixçəsi (5 gün qalan və bitmə günü)
+  reminder5SentAt       DateTime?
+  reminderExpiredSentAt  DateTime?
   createdAt DateTime @default(now())
 
   partner  Partner    @relation(fields: [partnerId], references: [id], onDelete: Cascade)
@@ -284,23 +287,31 @@ model Payment {
   id             String   @id @default(uuid())
   subscriptionId String
   amountAzn      Float
-  // CARD | TRANSFER
-  method         String   @default("CARD")
+  // TRANSFER — bank köçürməsi (onlayn kart ödənişi yoxdur)
+  method         String   @default("TRANSFER")
   receiptNo      String   @unique
+  // PENDING (çek gözləyir) | CONFIRMED | REJECTED
+  status         String   @default("PENDING")
   paidAt         DateTime @default(now())
+  confirmedAt    DateTime?
+  // Partnerin çek qeydi / admin qeydi
+  note           String?
+  createdAt      DateTime @default(now())
 
   subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 }
 
-// Abunə paketləri — Super Admin paneldən qiymətləri/limitləri kod dəyişmədən idarə edir
+// Abunə paketləri — qiymətlər Rust `pricing_plans` konfiqurasiyası ilə sinxron saxlanılır
 model Plan {
   id           String  @id @default(uuid())
-  // STARTER | PRO | ENTERPRISE
+  // VENUE_STANDART | VENUE_PLUS | VENUE_PRO | TOUR_STANDART | TOUR_PRO | TOUR_VIP
   code         String  @unique
   name         String
   audience     String
   monthlyPrice Float
   yearlyPrice  Float
+  // Yönləndirilən müştəri başına komissiya (qəpik)
+  perLeadQapik Int     @default(0)
   // JSON: { maxActiveListings, maxStaff, features: string[] }
   featuresJson String
   popular      Boolean @default(false)

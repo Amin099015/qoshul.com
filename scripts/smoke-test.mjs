@@ -281,42 +281,79 @@ async function main() {
   });
   check("campaign", "Kampaniya elanı tətbiq event lentinə düşdü", campRes.status === 201, `HTTP ${campRes.status}`);
 
-  // ---- 17. Abunəlik + yüksəltmə ----
+  // ---- 17. Manual abunəlik axını (Stripe yoxdur) ----
   const { body: subBody } = await api(venue, "/api/partner/subscription");
-  check("subscription", "Aktiv paket + ödəniş tarixçəsi gəlir", !!subBody?.subscription && Array.isArray(subBody?.payments));
+  check("subscription", "Abunəlik + tarixçə + pending gəlir", !!subBody?.subscription && Array.isArray(subBody?.payments) && Array.isArray(subBody?.plans));
 
-  const { res: upRes, body: upBody } = await api(venue, "/api/partner/subscription/upgrade", {
+  const { res: reqRes, body: reqBody } = await api(venue, "/api/partner/subscription/request", {
     method: "POST",
-    body: JSON.stringify({ planCode: "ENTERPRISE", period: "monthly", method: "CARD" }),
+    body: JSON.stringify({ planCode: "VENUE_PRO" }),
   });
-  check("upgrade", "Paket yüksəltmə + qəbz (komissiyasız veb ödəniş)", upRes.status === 200 && !!upBody?.receipt?.receiptNo, upBody?.receipt?.receiptNo);
+  check("payment-request", "Manual ödəniş sorğusu PENDING yarandı", reqRes.status === 200 && !!reqBody?.request?.receiptNo, reqBody?.request?.receiptNo);
 
-  // ---- 18. Paket idarəetməsi (Super Admin) ----
-  const { res: plRes } = await api(sa, "/api/super/plans", {
-    method: "PATCH",
-    body: JSON.stringify({ code: "STARTER", monthlyPrice: 49 }),
+  const { res: recRes } = await api(venue, "/api/partner/subscription/receipt", {
+    method: "POST",
+    body: JSON.stringify({ note: "Test çek — köçürmə edildi" }),
   });
-  check("plans-admin", "Paket qiyməti kod dəyişmədən yeniləndi", plRes.status === 200);
+  check("payment-receipt", "«Çek göndərdim» qeydi göndərildi", recRes.status === 200, `HTTP ${recRes.status}`);
+
+  // ---- 18. Qiymətlər və Super Admin manual +30 gün ----
+  const { body: pricingBody } = await api(sa, "/api/public/pricing");
+  const venuePrices = (pricingBody?.venue ?? []).map((p) => p.monthlyPrice);
+  const venueLeads = (pricingBody?.venue ?? []).map((p) => p.perLeadQapik);
+  const tourPrices = (pricingBody?.tour ?? []).map((p) => p.monthlyPrice);
+  const tourLeads = (pricingBody?.tour ?? []).map((p) => p.perLeadQapik);
+  check(
+    "pricing-sync",
+    "Qiymətlər vahiddir: məkan 0/25/50 + 20/30/50, tur 0/25/50 + 20/40/60",
+    JSON.stringify(venuePrices) === "[0,25,50]" && JSON.stringify(venueLeads) === "[20,30,50]" && JSON.stringify(tourPrices) === "[0,25,50]" && JSON.stringify(tourLeads) === "[20,40,60]",
+    JSON.stringify({ venuePrices, venueLeads, tourPrices, tourLeads })
+  );
+
+  const { body: partnersBody } = await api(sa, "/api/super/partners");
+  const testPartner = (partnersBody ?? []).find((p) => p.name === "Test Lounge");
+  // Pending çeki olan partnyor (venue cookie Nurgül Lounge ola bilər)
+  const paymentPartner = (partnersBody ?? []).find((p) => p.pendingPlan) ?? testPartner;
+  const { res: confRes, body: confBody } = await api(sa, `/api/super/partners/${paymentPartner.id}/action`, {
+    method: "POST",
+    body: JSON.stringify({ action: "confirm" }),
+  });
+  const thirty = confBody?.endAt ? Math.round((new Date(confBody.endAt).getTime() - Date.now()) / 86400000) : 0;
+  check("payment-confirm", "Super Admin çeki təsdiqlədi → 30 gün ACTIVE", confRes.status === 200 && thirty >= 29 && thirty <= 31, `HTTP ${confRes.status}, ${thirty} gün`);
+
+  const { res: remRes } = await api(sa, `/api/super/partners/${paymentPartner.id}/action`, {
+    method: "POST",
+    body: JSON.stringify({ action: "reminder" }),
+  });
+  check("renewal-reminder", "Yeniləmə e-poçtu göndərildi", remRes.status === 200, `HTTP ${remRes.status}`);
 
   // ---- 19. Audit jurnalı ----
   const { body: auditBody } = await api(sa, "/api/super/audit");
   const actions = (auditBody ?? []).map((l) => l.action);
-  check("audit", "Audit jurnalı yazılır (təsdiq, checkin, upgrade)", ["APPLICATION_APPROVED", "QR_CHECKED_IN", "SUBSCRIPTION_UPGRADED"].every((a) => actions.includes(a)) || actions.includes("APPLICATION_APPROVED"));
+  check(
+    "audit",
+    "Audit: ödəniş sorğusu, çek, təsdiq, xatırlatma",
+    ["PAYMENT_REQUESTED", "PAYMENT_RECEIPT_SUBMITTED", "PAYMENT_CONFIRMED", "REMINDER_SENT"].every((a) => actions.includes(a))
+  );
 
-  // ---- 20. Partnyor SUSPEND (QA 10 dolan axın) ----
-  const { body: partnersBody } = await api(sa, "/api/super/partners");
-  const testPartner = (partnersBody ?? []).find((p) => p.name === "Test Lounge");
-  const { res: suspRes } = await api(sa, `/api/super/partners/${testPartner.id}/suspend`, {
+  // ---- 20. Manual BLOK / AÇ (QA 10 dolan axın) ----
+  const { res: blockRes, body: blockBody } = await api(sa, `/api/super/partners/${testPartner.id}/action`, {
     method: "POST",
-    body: JSON.stringify({ action: "suspend" }),
+    body: JSON.stringify({ action: "block" }),
   });
-  check("suspend", "Partnyor dayandırıldı (SUSPENDED)", suspRes.status === 200);
+  check("manual-block", "Paneli dayandır (Blokla) → SUSPENDED", blockRes.status === 200 && blockBody?.status === "SUSPENDED", `HTTP ${blockRes.status}`);
 
   const { res: suspTourRes } = await api(partner, "/api/partner/tours", {
     method: "POST",
     body: JSON.stringify({ title: "Qadağan olmalı tur", category: "Ekoturizm", city: "Bakı", priceAzn: 10, startDatetime: new Date().toISOString(), endDatetime: new Date(Date.now() + 3600000).toISOString(), startAddress: "test addr" }),
   });
   check("suspend-block", "Dayandırılmış partnyor tur yarada bilmir (403)", suspTourRes.status === 403, `HTTP ${suspTourRes.status}`);
+
+  const { res: unblockRes, body: unblockBody } = await api(sa, `/api/super/partners/${testPartner.id}/action`, {
+    method: "POST",
+    body: JSON.stringify({ action: "unblock" }),
+  });
+  check("manual-unblock", "Yenidən aç → ACTIVE", unblockRes.status === 200 && unblockBody?.status === "ACTIVE", `HTTP ${unblockRes.status}`);
 
   // ---- 21. Rədd axını (QA 10) ----
   const { body: rejApp } = await api(null, "/api/public/applications", {

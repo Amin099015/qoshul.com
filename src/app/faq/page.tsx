@@ -26,7 +26,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Yönləndirilən müştəri üzrə qəpik ödənişi necə hesablanır?",
-    a: "Abunə paketinizə əlavə olaraq, Qoşul tətbiqi vasitəsilə sizə yönləndirilən hər real müştəri üçün paketinizə uyğun qəpik ödənişi tətbiq olunur. Məkanlarda: Standart 20, Plus 30, Pro 50 qəpik; tur şirkətlərində: Standart və Pro 50 qəpik. Tətbiqdən gəlməyən, öz qonaqlarınız üçün ödəniş yoxdur — hesablamaya yalnız tətbiq üzərindən təsdiqlənmiş real yönləndirmələr daxildir.",
+    a: "Abunə paketinizə əlavə olaraq, Qoşul tətbiqi vasitəsilə sizə yönləndirilən hər real müştəri üçün paketinizə uyğun qəpik ödənişi tətbiq olunur. Məkanlarda: Standart 20, Plus 30, Pro / VIP Premium 50 qəpik; tur şirkətlərində: Standart (Pulsuz) 20, Pro 40, VIP / Premium 60 qəpik. Tətbiqdən gəlməyən, öz qonaqlarınız üçün ödəniş yoxdur — hesablamaya yalnız tətbiq üzərindən təsdiqlənmiş real yönləndirmələr daxildir.",
   },
   {
     q: "Avtobus oturacaq xəritəsi necə idarə olunur?",
@@ -35,6 +35,10 @@ const FAQS: { q: string; a: string }[] = [
   {
     q: "QR check-in necə işləyir?",
     a: "Partnyorun özünəməxsus, sabit QR kodu var. Müştəri girişdə bu QR-i telefonla oxuyur, adını yazır və gəlişi təsdiqləyir — partnyor panelində «QR ilə gəldi» siyahısı real vaxtda yenilənir. Kamera ilə bilet oxutma və əl ilə token daxil etmə ləğv edilib; QR kodu hər partnyor üçün ayrıca yaradılır və təhlükəsiz saxlanılır.",
+  },
+  {
+    q: "Abunəliyi necə ödəyirəm?",
+    a: "Qoşul-da onlayn kart ödənişi yoxdur. Paneldə paketi seçib «Ödəniş məlumatı al» düyməsini basırsınız; Qoşul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərir. Köçürməni etdikdən sonra çekinizi həmin e-poçta cavab olaraq və ya paneldəki «Çek göndərdim» forması ilə göndərirsiniz. Super Admin çeki təsdiqləyən kimi abunəliyiniz düz 30 gün ACTIVE olur. Ödəniş təsdiqlənənə qədər status «Çek yoxlanılır (Təsdiq gözləyir)» görünür.",
   },
   {
     q: "Müraciət zamanı neçə şəkil yükləyə bilərəm?",

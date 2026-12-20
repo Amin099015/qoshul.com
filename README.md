@@ -27,13 +27,13 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 | `/partnyorlar` | İctimai | Bütün partnyorların ÜMUMİ profilləri (kateqoriya, ünvan, tutum, şəkillər) — tab + filtr + axtarış |
 | `/turlar` | İctimai | Canlı turlar vitrini (filtr + «Qoşul tətbiqində aç» QR modal) |
 | `/mekanlar` | İctimai | Canlı məkanlar vitrini (read-only) |
-| `/qiymetler` | İctimai | Məkan və tur şirkətləri üçün dəqiq paketlər — segmented toggle (Məkanlar / Tur şirkətləri) |
+| `/qiymetler` | İctimai | Vahid Rust `pricing_plans`: məkan 0/25/50 AZN + 20/30/50 qəpik; tur 0/25/50 AZN + 20/40/60 qəpik |
 | `/haqqimizda` | İctimai | B2B + B2C «WAU» səhifəsi: fəlsəfə, istifadəçilər və bizneslər üçün 2 geniş Liquid Glass blok, üç addalı ekosistem, dəyərlər, **Komandamız** — rəsmi 3 üzv (Amin Nuriyev / CFO, Muhəmməd Abdullayev / Full-Stack Developer, Ədalət Nəzirli / CTO) |
-| `/faq` | İctimai | **FAQ & Əlaqə** — 12 detallı sual-cavab + «Sualınıza cavab tapmadınız?» bölməsində əlaqə forması (100% Rust backend) və rəsmi dəstək məlumatları |
+| `/faq` | İctimai | **FAQ & Əlaqə** — 13 sual-cavab (qiymət/komissiya + manual ödəniş) + əlaqə forması (100% Rust backend) |
 | `/elaqe` | Köhnə link | Avtomatik `/faq`-a yönləndirir (308 permanent redirect) |
 | `/qaydalar` | İctimai | İstifadə Şərtləri və Platforma Qaydaları — B2B təyinatı, QSL kod qaydası, partnyor öhdəlikləri, Suspend mexanizmi |
 | `/mexfilik` | İctimai | Məxfilik Siyasəti — toplanan məlumatlar, istifadə məqsədi, təhlükəsizlik tədbirləri, partnyor hüquqları |
-| `/muqavile` | İctimai | Partnyorluq və Abunəlik Şərtləri — məkan/tur tarif modelləri, qəpik hesablama, ödəniş/yenilənmə/ləğv/gecikmə |
+| `/muqavile` | İctimai | Partnyorluq və Abunəlik Şərtləri — 30 günlük abunə, manual ödəniş (kart → çek → təsdiq), qəpik hesablama |
 | `/qeydiyyat` | İctimai | Məkan (14 sahə + 16 teq) / Tur şirkəti qeydiyyat formaları |
 | `/giris` | İctimai | Kodla giriş (QSL-XXXX-XX) + Partnyor girişi |
 | `/panel` | Partnyor | Dashboard: KPI, abunə xəbərdarlığı, canlı fəaliyyət lenti |
@@ -42,7 +42,7 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 | `/panel/rezervasiyalar` | Partnyor | Cədvəl + filtrlər + Excel ixracı (köhnə kamera/QR oxuyucu ləğv edilib) |
 | `/panel/qr` | Partnyor | **Sabit, unikal QR Check-in lövhəsi**: böyük QR, çap/PDF, PNG kart, canlı «QR ilə gəldi» siyahısı |
 | `/panel/profil` | Partnyor | **Profil və Media** (Instagram tipli): avatar, qalereya, Reels, tədbirlər — həm məkan, həm tur demo hesabında |
-| `/panel/abunelik` | Partnyor | Paket, limitlər, ödəniş tarixçəsi, yüksəltmə |
+| `/panel/abunelik` | Partnyor | 30 günlük abunə, manual ödəniş (Ödəniş məlumatı al → çek → Super Admin təsdiqi), tarixçə, limitlər |
 | `/panel/tenzimlemeler` | Partnyor | Profil, işçi (staff) idarəetməsi — ad+vəzifə ilə ictimai profil, şifrə dəyişmə |
 | `/super-admin` | Qoşul komandası | Müraciət növbəsi, QSL kod, partnyorlar, paketlər, audit, outbox |
 
@@ -75,7 +75,7 @@ npm run dev                   # http://localhost:3000
 ### Testlər
 
 ```bash
-npm run test:smoke             # 66 yoxlama: səhifələr, axınlar, RBAC, rate limit, QR, export
+npm run test:smoke             # 74 yoxlama: qiymət sinxronu, manual ödəniş, +30 gün, blok/aç, RBAC, QR, export
 npm run test:race              # 10 paralel eyni-oturacaq sorğu → 1 uğur / 9 rədd
 ```
 
@@ -117,6 +117,39 @@ Head teqləri `src/app/layout.tsx`-də metadata API vasitəsilə qurulub: `title
 `og:title/og:description/og:image`, `twitter:card = summary_large_image`, ikon linkləri
 və **JSON-LD `Organization`** şeması (`name: "Qoşul"`, `logo: favicon-192x192.png`).
 
+## Qiymətlər — vahid Rust `pricing_plans`
+
+Bütün qiymətlər yalnız **Rust backend** `GET /api/media/pricing` (qosul-media) konfiqurasiyasından oxunur.
+Next.js `/api/public/pricing` yalnız proxy-dir; `/qiymetler`, `/panel/abunelik`, `/muqavile`, FAQ və
+Super Admin eyni JSON-dan istifadə edir. Köhnə 49/99/199 AZN qiymətlər tamamilə silinib.
+
+| Növ | Paket | Ay | Komissiya |
+| --- | --- | --- | --- |
+| Məkan | Standart | 0 AZN | 20 qəpik / müştəri |
+| Məkan | Plus | 25 AZN | 30 qəpik / müştəri |
+| Məkan | Pro / VIP Premium | 50 AZN | 50 qəpik / müştəri |
+| Tur | Standart (Pulsuz) | 0 AZN | 20 qəpik / müştəri |
+| Tur | Pro | 25 AZN | 40 qəpik / müştəri |
+| Tur | VIP / Premium | 50 AZN | 60 qəpik / müştəri |
+
+## Manual ödəniş (Stripe/kart ödənişi YOXDUR)
+
+`/panel/abunelik` tam manual axınla işləyir:
+
+1. Partnyor paketi seçir → **«Ödəniş məlumatı al»** → `PENDING` sorğu yaranır.
+2. Qoşul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərir.
+3. Partnyor köçürmə edir, çeki e-poçtla cavab və ya **«Çek göndərdim»** formu ilə göndərir.
+4. Status **«Çek yoxlanılır (Təsdiq gözləyir)»** qalır.
+5. Super Admin **«+30 gün / Çeki təsdiqlə»** basır → `active_until = təsdiq tarixi + 30 gün`, status `ACTIVE`.
+
+`/super-admin` → Partnyorlar tabında hər partnyor üçün:
+**«+30 gün / Çeki təsdiqlə»**, **«Yeniləmə e-poçtu»**, **«Paneli dayandır (Blokla)» / «Yenidən aç»**.
+Blok edilmiş partnyor yalnız `/panel/abunelik` ekranını görür. Bütün əməliyyatlar `audit_logs`-a yazılır.
+
+Xatırlatma: bitməyə **5 gün** qalan və **30 gün** tamam olanda avtomatik e-poçt
+(`runDueReminders`; panellər açılarkən və `POST /api/cron/reminders` ilə). Manual düymə:
+**«Yeniləmə e-poçtu»**.
+
 ## Profil və Media (`/panel/profil`) — Instagram tipli idarəetmə
 
 Panelə «Profil və Media» bölməsi əlavə edilib (həm məkan, həm tur partnyorları üçün):
@@ -128,8 +161,8 @@ Panelə «Profil və Media» bölməsi əlavə edilib (həm məkan, həm tur par
   drag&drop yükləmə, təsvir, sıralama, silmə), Reels (9:16 MP4/WEBM ≤32 MB, qapaq
   şəkli, caption, əlaqəli keçid, baxış sayı, şaquli pleyer modal, paylaş/redaktə/sil),
   Tədbirlər (aktiv turlar / elanlar / kampaniyaların önizləməsi).
-- **C) Paket məntiqi** — limitlər Rust servisindən gəlir: PRO/ENTERPRISE = tam;
-  STARTER = məhdud (6 şəkil, Reels bağlı). Demo hesablar PRO-dur → hamısı açıqdır.
+- **C) Paket məntiqi** — limitlər Rust servisindən gəlir: VENUE_PRO / TOUR_PRO / TOUR_VIP = tam (60 şəkil + Reels);
+  VENUE_PLUS = 30 şəkil, Reels bağlı; STANDART = 6 şəkil, Reels bağlı. Demo hesablar PRO-dur → hamısı açıqdır.
 
 ### QR Check-in — partnyorun öz sabit QR kodu (`/panel/qr`)
 
@@ -159,6 +192,7 @@ Bütün yeni media endpoint-ləri `rust-media/` layihəsində **Rust** (axum + t
 
 | Endpoint | İstiqamət |
 | --- | --- |
+| `GET /api/media/pricing` | vahid qiymət konfiqurasiyası (məkan/tur, 0/25/50 AZN + komissiya) |
 | `GET /api/media/state` | profil fotosu, bio, qalereya, reels, limitlər (vahid cavab) |
 | `POST/DELETE /api/media/profile-photo` | profil fotosu yüklə/sil (≤4 MB) |
 | `PUT /api/media/profile` | bio redaktəsi (≤500 simvol) |

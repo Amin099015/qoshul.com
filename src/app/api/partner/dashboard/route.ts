@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requirePartner } from "@/lib/auth";
 import { daysUntil } from "@/lib/utils";
+import { runDueReminders } from "@/lib/reminders";
 
 // "3 minibus və 1 avtobus" → 4 (nəqliyyat parkı sayı)
 function countFleet(desc: string | null | undefined): number | null {
@@ -15,6 +16,8 @@ function countFleet(desc: string | null | undefined): number | null {
 export async function GET() {
   const session = await requirePartner();
   if (!session) return NextResponse.json({ error: "Partnyor girişi tələb olunur." }, { status: 401 });
+
+  await runDueReminders();
 
   const partner = await prisma.partner.findUnique({
     where: { id: session.partnerId! },

@@ -60,13 +60,20 @@ async function main() {
     prisma.busLayout.deleteMany(),
   ]);
 
-  // ---- 1. Paketlər (Bölmə 4.4) ----
+  // ---- 1. Paketlər (Bölmə 4.4) — Rust `pricing_plans` ilə eyni dəyərlər ----
   const plans = await Promise.all([
-    prisma.plan.create({ data: { code: "STARTER", name: "Başlanğıc", audience: "Kiçik kafe və yeni tur qrupları", monthlyPrice: 49, yearlyPrice: 490, popular: false, sortOrder: 1, featuresJson: JSON.stringify({ maxActiveListings: 5, maxStaff: 1, features: ["Ayda 5 aktiv elan/tur", "Əsas vitrin görünüşü", "E-poçt dəstəyi", "QR Check-in"] }) } }),
-    prisma.plan.create({ data: { code: "PRO", name: "Biznes Pro", audience: "Restoran, lounge və aktiv tur şirkətləri", monthlyPrice: 99, yearlyPrice: 990, popular: true, sortOrder: 2, featuresJson: JSON.stringify({ maxActiveListings: 999999, maxStaff: 3, features: ["Limitsiz elan/tur", "Avtobus oturacaq & masa xəritəsi", "Prioritet vitrin", "Geniş analitika", "3 işçi (staff) hesabı"] }) } }),
-    prisma.plan.create({ data: { code: "ENTERPRISE", name: "Korporativ", audience: "Şəbəkə restoranlar və böyük turizm agentlikləri", monthlyPrice: 199, yearlyPrice: 1990, popular: false, sortOrder: 3, featuresJson: JSON.stringify({ maxActiveListings: 999999, maxStaff: 999999, features: ["Çoxlu filial idarəetməsi", "Limitsiz işçi hesabı", "Fərdi kampaniya/banner", "Şəxsi menecer", "API inteqrasiyası"] }) } }),
+    // Məkanlar: 0 / 25 / 50 AZN + 20 / 30 / 50 qəpik
+    prisma.plan.create({ data: { code: "VENUE_STANDART", name: "Standart", audience: "Məkanlar — baza görünüş", monthlyPrice: 0, yearlyPrice: 0, perLeadQapik: 20, popular: false, sortOrder: 1, featuresJson: JSON.stringify({ maxActiveListings: 5, maxStaff: 1, features: ["Platformada baza görünüş", "Şəkil qalereyası və əlavə paylaşım yoxdur", "20 qəpik / yönləndirilən müştəri"] }) } }),
+    prisma.plan.create({ data: { code: "VENUE_PLUS", name: "Plus", audience: "Məkanlar — qalereya və geniş məlumat", monthlyPrice: 25, yearlyPrice: 300, perLeadQapik: 30, popular: true, sortOrder: 2, featuresJson: JSON.stringify({ maxActiveListings: 50, maxStaff: 2, features: ["Məkan şəkilləri və qalereya", "Geniş məkan məlumatları", "30 qəpik / yönləndirilən müştəri"] }) } }),
+    prisma.plan.create({ data: { code: "VENUE_PRO", name: "Pro / VIP Premium", audience: "Məkanlar — VIP və Reels", monthlyPrice: 50, yearlyPrice: 600, perLeadQapik: 50, popular: true, sortOrder: 3, featuresJson: JSON.stringify({ maxActiveListings: 999999, maxStaff: 3, features: ["VIP önə çıxarma", "Öz tədbir/elanlarını yaratma", "Reels və geniş profil", "50 qəpik / yönləndirilən müştəri"] }) } }),
+    // Tur şirkətləri: 0 / 25 / 50 AZN + 20 / 40 / 60 qəpik
+    prisma.plan.create({ data: { code: "TOUR_STANDART", name: "Standart (Pulsuz)", audience: "Tur şirkətləri — başlanğıc", monthlyPrice: 0, yearlyPrice: 0, perLeadQapik: 20, popular: false, sortOrder: 4, featuresJson: JSON.stringify({ maxActiveListings: 5, maxStaff: 1, features: ["Başlanğıc üçün pulsuz paket", "Baza tur/elan görünüşü", "20 qəpik / yönləndirilən müştəri"] }) } }),
+    prisma.plan.create({ data: { code: "TOUR_PRO", name: "Pro", audience: "Tur şirkətləri — oturacaq xəritəsi", monthlyPrice: 25, yearlyPrice: 300, perLeadQapik: 40, popular: true, sortOrder: 5, featuresJson: JSON.stringify({ maxActiveListings: 50, maxStaff: 3, features: ["Turlar və avtobus oturacaq xəritəsi", "İstiqamətlər və geniş paylaşım", "40 qəpik / yönləndirilən müştəri"] }) } }),
+    prisma.plan.create({ data: { code: "TOUR_VIP", name: "VIP / Premium", audience: "Tur şirkətləri — prioritet", monthlyPrice: 50, yearlyPrice: 600, perLeadQapik: 60, popular: false, sortOrder: 6, featuresJson: JSON.stringify({ maxActiveListings: 999999, maxStaff: 5, features: ["Bütün Pro imkanları", "Platformada prioritet VIP görünüş", "Maksimum görünürlük", "60 qəpik / yönləndirilən müştəri"] }) } }),
   ]);
-  const proPlan = plans[1];
+  const venueProPlan = plans[2];
+  const tourProPlan = plans[4];
+  const tourVipPlan = plans[5];
 
   // ---- 2. Avtobus düzülüşləri (Bölmə 7.2) ----
   const layouts = await Promise.all([
@@ -92,9 +99,21 @@ async function main() {
   });
 
   const tourSub = await prisma.subscription.create({
-    data: { partnerId: tourPartner.id, planId: proPlan.id, status: "ACTIVE", startAt: new Date(Date.now() - 5 * 86400000), endAt: daysFromNow(25), amountAzn: 99 },
+    data: { partnerId: tourPartner.id, planId: tourProPlan.id, status: "ACTIVE", startAt: new Date(Date.now() - 5 * 86400000), endAt: daysFromNow(25), amountAzn: 25 },
   });
-  await prisma.payment.create({ data: { subscriptionId: tourSub.id, amountAzn: 99, method: "CARD", receiptNo: "QSL-RC-A1B2C3" } });
+  // 30 günlük təsdiqlərin tarixçəsi (demo)
+  for (const [i, receipt] of ["QSL-RC-T1A2B3", "QSL-RC-T4C5D6", "QSL-RC-T7E8F9"].entries()) {
+    await prisma.payment.create({
+      data: { subscriptionId: tourSub.id, amountAzn: 25, method: "TRANSFER", receiptNo: receipt, status: "CONFIRMED", paidAt: new Date(Date.now() - (60 - i * 25) * 86400000), confirmedAt: new Date(Date.now() - (60 - i * 25) * 86400000), note: "30 günlük ödəniş təsdiqləndi" },
+    });
+  }
+  // Gözləyən çek (demo) — VIP / Premium paketinə keçid
+  const tourPendingSub = await prisma.subscription.create({
+    data: { partnerId: tourPartner.id, planId: tourVipPlan.id, status: "PENDING", startAt: new Date(), endAt: new Date(), amountAzn: 50 },
+  });
+  await prisma.payment.create({
+    data: { subscriptionId: tourPendingSub.id, amountAzn: 50, method: "TRANSFER", receiptNo: "QSL-PR-T9V0P1", status: "PENDING", paidAt: new Date(), note: "Çek göndərildi — təsdiq gözləyir" },
+  });
 
   // ---- 5. Məkan partnyoru: Nurgül Lounge ----
   const venueUser = await prisma.user.create({
@@ -108,9 +127,13 @@ async function main() {
   });
 
   const venueSub = await prisma.subscription.create({
-    data: { partnerId: venuePartner.id, planId: proPlan.id, status: "ACTIVE", startAt: new Date(Date.now() - 2 * 86400000), endAt: daysFromNext(28), amountAzn: 99 },
+    data: { partnerId: venuePartner.id, planId: venueProPlan.id, status: "ACTIVE", startAt: new Date(Date.now() - 2 * 86400000), endAt: daysFromNow(28), amountAzn: 50 },
   });
-  await prisma.payment.create({ data: { subscriptionId: venueSub.id, amountAzn: 99, method: "CARD", receiptNo: "QSL-RC-D4E5F6" } });
+  for (const [i, receipt] of ["QSL-RC-V1A2B3", "QSL-RC-V4C5D6", "QSL-RC-V7E8F9"].entries()) {
+    await prisma.payment.create({
+      data: { subscriptionId: venueSub.id, amountAzn: 50, method: "TRANSFER", receiptNo: receipt, status: "CONFIRMED", paidAt: new Date(Date.now() - (60 - i * 25) * 86400000), confirmedAt: new Date(Date.now() - (60 - i * 25) * 86400000), note: "30 günlük ödəniş təsdiqləndi" },
+    });
+  }
 
   const nurgulVenue = await prisma.venue.create({
     data: {
