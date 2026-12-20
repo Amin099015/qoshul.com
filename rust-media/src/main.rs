@@ -1,0 +1,957 @@
+// Qoşul B2B — Partnyor Media Servisi (100% Rust)
+// Bölmə: Profil fotosu, Qalereya, Reels/Video idarəetməsi — Node.js frontend
+// bu servisi Next.js rewrites (proxy) vasitəsilə /api/media/* altından çağırır.
+//
+// İş prinsipi:
+//   * Sessiya: qosul_session cookie — Next.js (jose, HS256) tərəfindən imzalanmış JWT.
+//     Rust tərəfdə eyni sirr (AUTH_SECRET) ilə əl ilə HS256 yoxlaması aparılır.
+//   * Plan qapısı: /api/partner/subscription (Next.js daxili API) plan kodunu qaytarır —
+//     PRO/ENTERPRISE = tam; STARTER = məhdud (Reels bağlı, şəkil limiti 6).
+//   * Yüklənən fayllar diskdə ($QOSUL_MEDIA_DIR/files) saxlanılır, metadata store.json-da.
+//   * Fayllar GET /api/media/file/{fileId} ilə (uuid — tapılmaz) təqdim olunur, Range dəstəklidir.
+
+use axum::{
+    body::Body,
+    extract::{DefaultBodyLimit, Multipart, Path, State},
+    http::{header, HeaderMap, StatusCode},
+    response::{IntoResponse, Json, Response},
+    routing::{get, patch, post, put},
+    Router,
+};
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use base64::Engine as _;
+use hmac::{Hmac, Mac};
+use http::Request;
+use hyper::body::Bytes;
+use hyper::client::conn::http1;
+use serde::{Deserialize, Serialize};
+use sha2::Sha256;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
+use tokio::net::TcpStream;
+use uuid::Uuid;
+
+// ---------------------------------------------------------------------------
+// Konfiqurasiya və tiplər
+// ---------------------------------------------------------------------------
+
+struct AppState {
+    media_dir: PathBuf,
+    store: Mutex<Store>,
+    secret: Vec<u8>,
+    app_port: u16,
+    plan_cache: Mutex<HashMap<String, (Tier, u64)>>, // partnerId -> (tier, unix_ts)
+}
+
+#[derive(Serialize, Deserialize, Default, Clone)]
+struct Store {
+    partners: HashMap<String, PartnerMedia>,
+    files: HashMap<String, FileMeta>,
+}
+
+#[derive(Serialize, Deserialize, Default, Clone)]
+struct PartnerMedia {
+    profile_photo: Option<String>, // src URL (data:, /api/media/file/.., /demo/..)
+    bio: String,
+    gallery: Vec<GalleryItem>,
+    reels: Vec<Reel>,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct GalleryItem {
+    id: String,
+    src: String,
+    caption: String,
+    created_at: i64,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Reel {
+    id: String,
+    video: String, // /api/media/file/{id}
+    mime: String,
+    thumbnail: Option<String>,
+    caption: String,
+    link: String,
+    views: i64,
+    created_at: i64,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct FileMeta {
+    mime: String,
+    ext: String,
+    size: u64,
+}
+
+#[derive(Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum Tier {
+    Full,
+    Limited,
+}
+
+#[derive(Serialize)]
+struct Limits {
+    plan_code: String,
+    tier: String,
+    max_photos: usize,
+    can_reels: bool,
+}
+
+// JWT claims — Next.js `src/lib/auth.ts` Session obyekti ilə eyni açarlar
+#[derive(Deserialize)]
+struct Claims {
+    uid: String,
+    role: String,
+    #[serde(default, rename = "partnerId")]
+    partner_id: Option<String>,
+    kind: String,
+    exp: u64,
+}
+
+fn now_unix() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+// ---------------------------------------------------------------------------
+// Sessiya yoxlaması (jose HS256 uyğun)
+// ---------------------------------------------------------------------------
+
+fn cookie_value(headers: &HeaderMap, name: &str) -> Option<String> {
+    for v in headers.get_all(header::COOKIE) {
+        let s = v.to_str().ok()?;
+        for pair in s.split(';') {
+            let pair = pair.trim();
+            if let Some(rest) = pair.strip_prefix(&format!("{name}=")) {
+                return Some(rest.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn b64url_decode(s: &str) -> Option<Vec<u8>> {
+    URL_SAFE_NO_PAD.decode(s.as_bytes()).ok()
+}
+
+fn verify_session(token: &str, secret: &[u8]) -> Option<Claims> {
+    let parts: Vec<&str> = token.split('.').collect();
+    if parts.len() != 3 {
+        return None;
+    }
+    let sig = b64url_decode(parts[2])?;
+    let mut mac = Hmac::<Sha256>::new_from_slice(secret).ok()?;
+    mac.update(format!("{}.{}", parts[0], parts[1]).as_bytes());
+    mac.verify_slice(&sig).ok()?;
+    let payload = b64url_decode(parts[1])?;
+    let claims: Claims = serde_json::from_slice(&payload).ok()?;
+    if claims.kind != "session" || claims.exp < now_unix() {
+        return None;
+    }
+    Some(claims)
+}
+
+fn auth_partner(headers: &HeaderMap, secret: &[u8]) -> Result<String, Response> {
+    let token = cookie_value(headers, "qosul_session").ok_or_else(|| err(StatusCode::UNAUTHORIZED, "Partnyor girişi tələb olunur."))?;
+    let claims = verify_session(&token, secret).ok_or_else(|| err(StatusCode::UNAUTHORIZED, "Sessiya etibarsızdir — yenidən daxil olun."))?;
+    if claims.role != "PARTNER_ADMIN" && claims.role != "PARTNER_STAFF" {
+        return Err(err(StatusCode::FORBIDDEN, "Bu bölmə yalnız partnyorlar üçündür."));
+    }
+    claims.partner_id.ok_or_else(|| err(StatusCode::FORBIDDEN, "Partnyor profili tapilmadi."))
+}
+
+fn err(status: StatusCode, msg: &str) -> Response {
+    (status, Json(serde_json::json!({ "error": msg }))).into_response()
+}
+
+// ---------------------------------------------------------------------------
+// Plan yoxlaması — Next.js daxili API (/api/partner/subscription)
+// ---------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+struct SubscriptionResp {
+    subscription: Option<SubInner>,
+}
+
+#[derive(Deserialize)]
+struct SubInner {
+    #[serde(default, rename = "planCode")]
+    plan_code: Option<String>,
+}
+
+async fn plan_tier(state: &Arc<AppState>, headers: &HeaderMap) -> Tier {
+    if let Some(partner_id) = cookie_partner_of(headers, &state.secret) {
+        if let Some((tier, ts)) = state.plan_cache.lock().unwrap().get(&partner_id).copied() {
+            if now_unix().saturating_sub(ts) < 60 {
+                return tier;
+            }
+        }
+    }
+    let tier = tokio::time::timeout(std::time::Duration::from_secs(5), fetch_plan_tier(state, headers))
+        .await
+        .unwrap_or_else(|_| {
+            eprintln!("[plan] daxili sorğu vaxtı bitdi — tam rejimə qayıdılır");
+            Tier::Full
+        });
+    if let Some(partner_id) = cookie_partner_of(headers, &state.secret) {
+        state.plan_cache.lock().unwrap().insert(partner_id, (tier, now_unix()));
+    }
+    tier
+}
+
+fn cookie_partner_of(headers: &HeaderMap, secret: &[u8]) -> Option<String> {
+    let token = cookie_value(headers, "qosul_session")?;
+    verify_session(&token, secret).and_then(|c| c.partner_id)
+}
+
+async fn fetch_plan_tier(state: &Arc<AppState>, headers: &HeaderMap) -> Tier {
+    let port = state.app_port;
+    let cookie = cookie_value(headers, "qosul_session").unwrap_or_default();
+    let fut = async {
+        use http_body_util::Empty;
+        use hyper_util::rt::TokioIo;
+        let stream = match TcpStream::connect(("127.0.0.1", port)).await {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("[plan] TCP bağlana bilmədi: {e}");
+                return None;
+            }
+        };
+        let io = TokioIo::new(stream);
+        let (mut sender, conn) = match http1::Builder::new().handshake::<TokioIo<TcpStream>, Empty<Bytes>>(io).await {
+            Ok(v) => v,
+            Err(e) => {
+                eprintln!("[plan] handshake xətası: {e}");
+                return None;
+            }
+        };
+        tokio::spawn(async move {
+            let _ = conn.await;
+        });
+        let req = Request::builder()
+            .method("GET")
+            .uri("/api/partner/subscription")
+            .header("host", format!("127.0.0.1:{port}"))
+            .header("cookie", format!("qosul_session={cookie}"))
+            .body(Empty::<Bytes>::new())
+            .ok()?;
+        let resp = match sender.send_request(req).await {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!("[plan] sorğu xətası: {e}");
+                return None;
+            }
+        };
+        let status = resp.status();
+        let body = match http_body_util::BodyExt::collect(resp.into_body()).await {
+            Ok(b) => b.to_bytes(),
+            Err(e) => {
+                eprintln!("[plan] body xətası: {e}");
+                return None;
+            }
+        };
+        eprintln!("[plan] HTTP {status}, {} bayt", body.len());
+        let parsed: SubscriptionResp = match serde_json::from_slice(&body) {
+            Ok(p) => p,
+            Err(e) => {
+                eprintln!("[plan] JSON parse xətası: {e} — cavab: {}", String::from_utf8_lossy(&body[..body.len().min(400)]));
+                return None;
+            }
+        };
+        let code = parsed.subscription.and_then(|s| s.plan_code).unwrap_or_default();
+        eprintln!("[plan] planCode = {code}");
+        Some(match code.as_str() {
+            "PRO" | "ENTERPRISE" => Tier::Full,
+            _ => Tier::Limited,
+        })
+    };
+    fut.await.unwrap_or(Tier::Limited)
+}
+
+fn limits_for(tier: Tier) -> Limits {
+    match tier {
+        Tier::Full => Limits { plan_code: "PRO".into(), tier: "full".into(), max_photos: 60, can_reels: true },
+        Tier::Limited => Limits { plan_code: "STARTER".into(), tier: "limited".into(), max_photos: 6, can_reels: false },
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Fayl saxlanması
+// ---------------------------------------------------------------------------
+
+fn store_path(state: &AppState) -> PathBuf {
+    state.media_dir.join("store.json")
+}
+
+fn save_store(state: &AppState, store: &Store) {
+    let path = store_path(state);
+    if let Ok(json) = serde_json::to_vec_pretty(store) {
+        let tmp = path.with_extension("json.tmp");
+        if std::fs::write(&tmp, &json).is_ok() {
+            let _ = std::fs::rename(&tmp, &path);
+        }
+    }
+}
+
+fn ext_of(mime: &str) -> &'static str {
+    match mime {
+        "image/jpeg" | "image/jpg" => "jpg",
+        "image/png" => "png",
+        "image/webp" => "webp",
+        "video/mp4" => "mp4",
+        "video/webm" => "webm",
+        "image/gif" => "gif",
+        _ => "bin",
+    }
+}
+
+fn is_image_mime(mime: &str) -> bool {
+    matches!(mime, "image/jpeg" | "image/jpg" | "image/png" | "image/webp")
+}
+
+fn is_video_mime(mime: &str) -> bool {
+    matches!(mime, "video/mp4" | "video/webm" | "video/quicktime")
+}
+
+async fn save_file(state: &Arc<AppState>, bytes: &[u8], mime: &str) -> Result<String, Response> {
+    let file_id = Uuid::new_v4().simple().to_string();
+    let ext = ext_of(mime);
+    let dir = state.media_dir.join("files");
+    std::fs::create_dir_all(&dir).map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Media qovluğu yaradıla bilmədi."))?;
+    let fname = format!("{file_id}.{ext}");
+    std::fs::write(dir.join(&fname), bytes).map_err(|_| err(StatusCode::INTERNAL_SERVER_ERROR, "Fayl yazıla bilmədi."))?;
+    let mut store = state.store.lock().unwrap();
+    store.files.insert(file_id.clone(), FileMeta { mime: mime.to_string(), ext: ext.to_string(), size: bytes.len() as u64 });
+    save_store(state, &store);
+    Ok(format!("/api/media/file/{file_id}"))
+}
+
+fn delete_file_if_local(state: &AppState, src: &str) {
+    if let Some(file_id) = src.strip_prefix("/api/media/file/") {
+        let file_id = file_id.to_string();
+        let mut store = state.store.lock().unwrap();
+        if let Some(meta) = store.files.remove(&file_id) {
+            let p = state.media_dir.join("files").join(format!("{file_id}.{}", meta.ext));
+            let _ = std::fs::remove_file(p);
+            save_store(state, &store);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Multipart yardımçıları
+// ---------------------------------------------------------------------------
+
+struct UploadedFile {
+    bytes: Vec<u8>,
+    mime: String,
+}
+
+async fn read_field_file(field: &mut axum::extract::multipart::Field<'_>, max: usize, want: &str) -> Result<UploadedFile, Response> {
+    let mime = field.content_type().unwrap_or("application/octet-stream").to_string();
+    if !matches!(want, "image" | "video") {
+        return Err(err(StatusCode::BAD_REQUEST, "Bilinməyən fayl növü."));
+    }
+    if want == "image" && !is_image_mime(&mime) {
+        return Err(err(StatusCode::BAD_REQUEST, "Yalnız JPG, PNG və WEBP şəkillər qəbul olunur."));
+    }
+    if want == "video" && !is_video_mime(&mime) {
+        return Err(err(StatusCode::BAD_REQUEST, "Yalnız MP4 və WEBM videoları qəbul olunur."));
+    }
+    let mut buf: Vec<u8> = Vec::with_capacity(64 * 1024);
+    while let Some(chunk) = field.chunk().await.map_err(|_| err(StatusCode::BAD_REQUEST, "Fayl oxuna bilmədi."))? {
+        buf.extend_from_slice(&chunk);
+        if buf.len() > max {
+            return Err(err(StatusCode::PAYLOAD_TOO_LARGE, "Fayl ölçüsü limitdən böyükdür."));
+        }
+    }
+    Ok(UploadedFile { bytes: buf, mime })
+}
+
+async fn read_field_text(field: &mut axum::extract::multipart::Field<'_>, max: usize) -> Result<String, Response> {
+    let mut buf = String::new();
+    while let Some(chunk) = field.chunk().await.map_err(|_| err(StatusCode::BAD_REQUEST, "Mətn oxuna bilmədi."))? {
+        buf.push_str(&String::from_utf8_lossy(&chunk));
+        if buf.len() > max {
+            return Err(err(StatusCode::BAD_REQUEST, "Mətn limitdən uzundur."));
+        }
+    }
+    Ok(buf.trim().to_string())
+}
+
+// ---------------------------------------------------------------------------
+// Handler-lər
+// ---------------------------------------------------------------------------
+
+async fn api_health() -> Json<serde_json::Value> {
+    Json(serde_json::json!({ "ok": true, "service": "qosul-media", "version": "0.4" }))
+}
+
+// GET /api/media/state — vahid profil+media vəziyyəti
+async fn media_state(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let tier = plan_tier(&state, &headers).await;
+    let limits = limits_for(tier);
+    let store = state.store.lock().unwrap();
+    let pm = store.partners.get(&partner_id).cloned().unwrap_or_default();
+    drop(store);
+    Json(serde_json::json!({
+        "profile": { "photoUrl": pm.profile_photo, "bio": pm.bio },
+        "gallery": pm.gallery,
+        "reels": pm.reels,
+        "limits": limits,
+    })).into_response()
+}
+
+// PUT /api/media/profile — bio redaktəsi
+async fn update_profile(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let bio = body.get("bio").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    if bio.chars().count() > 500 {
+        return err(StatusCode::BAD_REQUEST, "Bio ən çox 500 simvol ola bilər.");
+    }
+    let mut store = state.store.lock().unwrap();
+    {
+        let pm = store.partners.entry(partner_id).or_default();
+        pm.bio = bio.clone();
+    }
+    save_store(&state, &store);
+    (StatusCode::OK, Json(serde_json::json!({ "ok": true, "bio": bio }))).into_response()
+}
+
+// POST /api/media/profile-photo — profil fotosu yüklə
+async fn upload_profile_photo(State(state): State<Arc<AppState>>, headers: HeaderMap, mut multipart: Multipart) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    while let Some(mut field) = multipart.next_field().await.unwrap_or(None) {
+        if field.name() != Some("photo") {
+            continue;
+        }
+        match read_field_file(&mut field, 4 * 1024 * 1024, "image").await {
+            Ok(f) => {
+                let src = match save_file(&state, &f.bytes, &f.mime).await {
+                    Ok(s) => s,
+                    Err(e) => return e,
+                };
+                let mut store = state.store.lock().unwrap();
+                let src2 = src.clone();
+                {
+                    let pm = store.partners.entry(partner_id).or_default();
+                    if let Some(old) = pm.profile_photo.replace(src2) {
+                        delete_file_if_local(&state, &old);
+                    }
+                }
+                save_store(&state, &store);
+                return (StatusCode::OK, Json(serde_json::json!({ "ok": true, "photoUrl": src }))).into_response();
+            }
+            Err(e) => return e,
+        }
+    }
+    err(StatusCode::BAD_REQUEST, "'photo' faylı tapılmadı.")
+}
+
+// DELETE /api/media/profile-photo
+async fn delete_profile_photo(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let mut store = state.store.lock().unwrap();
+    {
+        let pm = store.partners.entry(partner_id).or_default();
+        if let Some(old) = pm.profile_photo.take() {
+            delete_file_if_local(&state, &old);
+        }
+    }
+    save_store(&state, &store);
+    (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
+}
+
+// POST /api/media/gallery/import — qeydiyyat şəkillərini store-a köçür (idempotent: src-lər üzrə)
+async fn import_gallery(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let urls: Vec<String> = body
+        .get("urls")
+        .and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .unwrap_or_default();
+    if urls.is_empty() {
+        return err(StatusCode::BAD_REQUEST, "Boş şəkil siyahısı.");
+    }
+    let mut store = state.store.lock().unwrap();
+    let (added, total) = {
+        let pm = store.partners.entry(partner_id).or_default();
+        let existing: std::collections::HashSet<String> = pm.gallery.iter().map(|g| g.src.clone()).collect();
+        let mut added = 0;
+        for src in urls.into_iter().take(16) {
+            if !src.starts_with("data:image/") && !src.starts_with("/") {
+                continue;
+            }
+            if existing.contains(&src) {
+                continue;
+            }
+            pm.gallery.push(GalleryItem {
+                id: Uuid::new_v4().simple().to_string(),
+                src,
+                caption: String::new(),
+                created_at: now_unix() as i64,
+            });
+            added += 1;
+        }
+        (added, pm.gallery.len())
+    };
+    save_store(&state, &store);
+    (StatusCode::OK, Json(serde_json::json!({ "ok": true, "added": added, "total": total }))).into_response()
+}
+
+// POST /api/media/gallery — yeni şəkil (multipart photo + caption?)
+async fn upload_gallery_photo(State(state): State<Arc<AppState>>, headers: HeaderMap, mut multipart: Multipart) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let tier = plan_tier(&state, &headers).await;
+    let limits = limits_for(tier);
+    let mut caption = String::new();
+    let mut photo: Option<UploadedFile> = None;
+    while let Some(mut field) = multipart.next_field().await.unwrap_or(None) {
+        match field.name() {
+            Some("photo") => {
+                match read_field_file(&mut field, 8 * 1024 * 1024, "image").await {
+                    Ok(f) => photo = Some(f),
+                    Err(e) => return e,
+                }
+            }
+            Some("caption") => {
+                match read_field_text(&mut field, 300).await {
+                    Ok(t) => caption = t,
+                    Err(e) => return e,
+                }
+            }
+            _ => {}
+        }
+    }
+    let Some(f) = photo else {
+        return err(StatusCode::BAD_REQUEST, "'photo' faylı tapılmadı.");
+    };
+    {
+        let store = state.store.lock().unwrap();
+        let pm = store.partners.get(&partner_id);
+        if let Some(pm) = pm {
+            if pm.gallery.len() >= limits.max_photos {
+                return err(StatusCode::FORBIDDEN, &format!("Paket limiti: ən çox {} şəkil. Plus/Pro paketləri üçün geniş limit.", limits.max_photos));
+            }
+        }
+    }
+    let src = match save_file(&state, &f.bytes, &f.mime).await {
+        Ok(s) => s,
+        Err(e) => return e,
+    };
+    let mut store = state.store.lock().unwrap();
+    let (id, total) = {
+        let pm = store.partners.entry(partner_id).or_default();
+        let item = GalleryItem { id: Uuid::new_v4().simple().to_string(), src, caption, created_at: now_unix() as i64 };
+        let id = item.id.clone();
+        pm.gallery.push(item);
+        (id, pm.gallery.len())
+    };
+    save_store(&state, &store);
+    (StatusCode::CREATED, Json(serde_json::json!({ "ok": true, "id": id, "total": total }))).into_response()
+}
+
+// PATCH /api/media/gallery/reorder { ids: [] }
+async fn reorder_gallery(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let ids: Vec<String> = body
+        .get("ids")
+        .and_then(|v| v.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .unwrap_or_default();
+    {
+        let store = state.store.lock().unwrap();
+        if let Some(pm) = store.partners.get(&partner_id) {
+            if ids.len() != pm.gallery.len() {
+                return err(StatusCode::BAD_REQUEST, "Sıralama bütün şəkilləri əhatə etməlidir.");
+            }
+        }
+    }
+    let mut store = state.store.lock().unwrap();
+    let pm = store.partners.entry(partner_id).or_default();
+    let mut next: Vec<GalleryItem> = Vec::with_capacity(ids.len());
+    for id in &ids {
+        if let Some(pos) = pm.gallery.iter().position(|g| &g.id == id) {
+            next.push(pm.gallery.remove(pos));
+        }
+    }
+    if next.len() == ids.len() {
+        pm.gallery = next;
+        drop(pm);
+        save_store(&state, &store);
+        (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
+    } else {
+        err(StatusCode::BAD_REQUEST, "Yanlış şəkil identifikatorları.")
+    }
+}
+
+// PATCH /api/media/gallery/{id} { caption }
+async fn update_gallery_item(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let caption = body.get("caption").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    if caption.chars().count() > 300 {
+        return err(StatusCode::BAD_REQUEST, "Təsvir ən çox 300 simvol ola bilər.");
+    }
+    let mut store = state.store.lock().unwrap();
+    let pm = store.partners.entry(partner_id).or_default();
+    let found = match pm.gallery.iter_mut().find(|g| g.id == id) {
+        Some(item) => {
+            item.caption = caption;
+            true
+        }
+        None => false,
+    };
+    drop(pm);
+    if found {
+        save_store(&state, &store);
+        (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
+    } else {
+        err(StatusCode::NOT_FOUND, "Şəkil tapılmadı.")
+    }
+}
+
+// DELETE /api/media/gallery/{id}
+async fn delete_gallery_item(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let mut store = state.store.lock().unwrap();
+    {
+        let pm = store.partners.entry(partner_id).or_default();
+        if let Some(pos) = pm.gallery.iter().position(|g| g.id == id) {
+            let item = pm.gallery.remove(pos);
+            delete_file_if_local(&state, &item.src);
+        } else {
+            return err(StatusCode::NOT_FOUND, "Şəkil tapılmadı.");
+        }
+    }
+    save_store(&state, &store);
+    (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
+}
+
+// POST /api/media/reels — multipart: video, thumbnail?, caption?, link?
+async fn upload_reel(State(state): State<Arc<AppState>>, headers: HeaderMap, mut multipart: Multipart) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let tier = plan_tier(&state, &headers).await;
+    let limits = limits_for(tier);
+    if !limits.can_reels {
+        return err(StatusCode::FORBIDDEN, "Reels funksiyası Plus və Pro paketlərində mövcuddur. Paketinizi yüksəltin.");
+    }
+    let mut video: Option<UploadedFile> = None;
+    let mut thumb: Option<UploadedFile> = None;
+    let mut caption = String::new();
+    let mut link = String::new();
+    while let Some(mut field) = multipart.next_field().await.unwrap_or(None) {
+        match field.name() {
+            Some("video") => {
+                match read_field_file(&mut field, 32 * 1024 * 1024, "video").await {
+                    Ok(f) => video = Some(f),
+                    Err(e) => return e,
+                }
+            }
+            Some("thumbnail") => {
+                match read_field_file(&mut field, 4 * 1024 * 1024, "image").await {
+                    Ok(f) => thumb = Some(f),
+                    Err(e) => return e,
+                }
+            }
+            Some("caption") => {
+                match read_field_text(&mut field, 300).await {
+                    Ok(t) => caption = t,
+                    Err(e) => return e,
+                }
+            }
+            Some("link") => {
+                match read_field_text(&mut field, 300).await {
+                    Ok(t) => link = t,
+                    Err(e) => return e,
+                }
+            }
+            _ => {}
+        }
+    }
+    let Some(v) = video else {
+        return err(StatusCode::BAD_REQUEST, "'video' faylı tapılmadı.");
+    };
+    if !link.is_empty() && !link.starts_with('/') && !link.starts_with("https://") && !link.starts_with("http://") {
+        return err(StatusCode::BAD_REQUEST, "Link '/...' və ya 'https://...' ilə başlamalıdır.");
+    }
+    let video_url = match save_file(&state, &v.bytes, &v.mime).await {
+        Ok(s) => s,
+        Err(e) => return e,
+    };
+    let thumb_url = match thumb {
+        Some(t) => match save_file(&state, &t.bytes, &t.mime).await {
+            Ok(s) => Some(s),
+            Err(e) => return e,
+        },
+        None => None,
+    };
+    let mut store = state.store.lock().unwrap();
+    let (id, total) = {
+        let pm = store.partners.entry(partner_id).or_default();
+        let reel = Reel {
+            id: Uuid::new_v4().simple().to_string(),
+            video: video_url,
+            mime: v.mime,
+            thumbnail: thumb_url,
+            caption,
+            link,
+            views: 0,
+            created_at: now_unix() as i64,
+        };
+        let id = reel.id.clone();
+        pm.reels.push(reel);
+        (id, pm.reels.len())
+    };
+    save_store(&state, &store);
+    (StatusCode::CREATED, Json(serde_json::json!({ "ok": true, "id": id, "total": total }))).into_response()
+}
+
+// PATCH /api/media/reels/{id} { caption, link }
+async fn update_reel(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let caption = body.get("caption").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    let link = body.get("link").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    if !link.is_empty() && !link.starts_with('/') && !link.starts_with("https://") && !link.starts_with("http://") {
+        return err(StatusCode::BAD_REQUEST, "Link '/...' və ya 'https://...' ilə başlamalıdır.");
+    }
+    let mut store = state.store.lock().unwrap();
+    let pm = store.partners.entry(partner_id).or_default();
+    let found = match pm.reels.iter_mut().find(|r| r.id == id) {
+        Some(reel) => {
+            reel.caption = caption;
+            reel.link = link;
+            true
+        }
+        None => false,
+    };
+    drop(pm);
+    if found {
+        save_store(&state, &store);
+        (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
+    } else {
+        err(StatusCode::NOT_FOUND, "Reels tapılmadı.")
+    }
+}
+
+// POST /api/media/reels/{id}/thumbnail — qapaq şəklini dəyiş
+async fn update_reel_thumbnail(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>, mut multipart: Multipart) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    while let Some(mut field) = multipart.next_field().await.unwrap_or(None) {
+        if field.name() != Some("thumbnail") {
+            continue;
+        }
+        match read_field_file(&mut field, 4 * 1024 * 1024, "image").await {
+            Ok(f) => {
+                let src = match save_file(&state, &f.bytes, &f.mime).await {
+                    Ok(s) => s,
+                    Err(e) => return e,
+                };
+                let mut store = state.store.lock().unwrap();
+                let pm = store.partners.entry(partner_id).or_default();
+                let found = match pm.reels.iter_mut().find(|r| r.id == id) {
+                    Some(reel) => {
+                        if let Some(old) = reel.thumbnail.replace(src.clone()) {
+                            delete_file_if_local(&state, &old);
+                        }
+                        true
+                    }
+                    None => false,
+                };
+                drop(pm);
+                if found {
+                    save_store(&state, &store);
+                    return (StatusCode::OK, Json(serde_json::json!({ "ok": true, "thumbnail": src }))).into_response();
+                } else {
+                    return err(StatusCode::NOT_FOUND, "Reels tapılmadı.");
+                }
+            }
+            Err(e) => return e,
+        }
+    }
+    err(StatusCode::BAD_REQUEST, "'thumbnail' faylı tapılmadı.")
+}
+
+// DELETE /api/media/reels/{id}
+async fn delete_reel(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let mut store = state.store.lock().unwrap();
+    {
+        let pm = store.partners.entry(partner_id).or_default();
+        if let Some(pos) = pm.reels.iter().position(|r| r.id == id) {
+            let reel = pm.reels.remove(pos);
+            delete_file_if_local(&state, &reel.video);
+            if let Some(t) = reel.thumbnail {
+                delete_file_if_local(&state, &t);
+            }
+        } else {
+            return err(StatusCode::NOT_FOUND, "Reels tapılmadı.");
+        }
+    }
+    save_store(&state, &store);
+    (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
+}
+
+// POST /api/media/reels/{id}/view — baxış sayını artır
+async fn view_reel(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let mut store = state.store.lock().unwrap();
+    let views = {
+        let pm = store.partners.entry(partner_id).or_default();
+        match pm.reels.iter_mut().find(|r| r.id == id) {
+            Some(reel) => {
+                reel.views += 1;
+                reel.views
+            }
+            None => -1,
+        }
+    };
+    if views < 0 {
+        return err(StatusCode::NOT_FOUND, "Reels tapılmadı.");
+    }
+    save_store(&state, &store);
+    (StatusCode::OK, Json(serde_json::json!({ "ok": true, "views": views }))).into_response()
+}
+
+// GET /api/media/file/{fileId} — faylı təqdim et (ictimai, uuid-lər tapılmaz; Range dəstəyi)
+async fn serve_file(State(state): State<Arc<AppState>>, Path(file_id): Path<String>, headers: HeaderMap) -> Response {
+    let meta = {
+        let store = state.store.lock().unwrap();
+        store.files.get(&file_id).cloned()
+    };
+    let Some(meta) = meta else {
+        return err(StatusCode::NOT_FOUND, "Fayl tapılmadı.");
+    };
+    let path = state.media_dir.join("files").join(format!("{file_id}.{}", meta.ext));
+    let Ok(data) = tokio::fs::read(&path).await else {
+        return err(StatusCode::NOT_FOUND, "Fayl oxuna bilmədi.");
+    };
+    let bytes: Bytes = data.into();
+    let total = bytes.len() as u64;
+
+    // Range: "bytes=start-end"
+    if let Some(range) = headers.get(header::RANGE).and_then(|v| v.to_str().ok()) {
+        let range = range.trim().strip_prefix("bytes=").unwrap_or("");
+        let parts: Vec<&str> = range.split('-').collect();
+        if let (Some(start_s), end_s) = (parts.first(), parts.get(1)) {
+            let start: u64 = start_s.parse().unwrap_or(0);
+            let end = end_s.and_then(|e| e.parse::<u64>().ok()).unwrap_or(total.saturating_sub(1)).min(total.saturating_sub(1));
+            if start <= end && start < total {
+                let slice = bytes.slice((start as usize)..=(end as usize));
+                return Response::builder()
+                    .status(StatusCode::PARTIAL_CONTENT)
+                    .header(header::CONTENT_TYPE, &meta.mime)
+                    .header(header::ACCEPT_RANGES, "bytes")
+                    .header(header::CONTENT_RANGE, format!("bytes {start}-{end}/{total}"))
+                    .header(header::CONTENT_LENGTH, slice.len())
+                    .header(header::CACHE_CONTROL, "public, max-age=3600")
+                    .body(Body::from(slice))
+                    .unwrap();
+            }
+        }
+    }
+
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, &meta.mime)
+        .header(header::ACCEPT_RANGES, "bytes")
+        .header(header::CONTENT_LENGTH, total)
+        .header(header::CACHE_CONTROL, "public, max-age=3600")
+        .body(Body::from(bytes))
+        .unwrap()
+}
+
+// ---------------------------------------------------------------------------
+// main — servisi başlat
+// ---------------------------------------------------------------------------
+
+#[tokio::main]
+async fn main() {
+    let port: u16 = std::env::var("MEDIA_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(4000);
+    let app_port: u16 = std::env::var("QOSUL_APP_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(3000);
+    let media_dir = PathBuf::from(std::env::var("QOSUL_MEDIA_DIR").unwrap_or_else(|_| "./media-data".to_string()));
+    std::fs::create_dir_all(media_dir.join("files")).expect("media qovluğu yaradıla bilmədi");
+
+    let secret = std::env::var("AUTH_SECRET").unwrap_or_else(|_| "dev-secret-change-me".to_string()).into_bytes();
+
+    // store.json-u yüklə
+    let store: Store = std::fs::read(media_dir.join("store.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+
+    let state = Arc::new(AppState {
+        media_dir,
+        store: Mutex::new(store),
+        secret,
+        app_port,
+        plan_cache: Mutex::new(HashMap::new()),
+    });
+
+    let app = Router::new()
+        .route("/api/media/health", get(api_health))
+        .route("/api/media/state", get(media_state))
+        .route("/api/media/profile", put(update_profile))
+        .route("/api/media/profile-photo", post(upload_profile_photo).delete(delete_profile_photo))
+        .route("/api/media/gallery", post(upload_gallery_photo))
+        .route("/api/media/gallery/import", post(import_gallery))
+        .route("/api/media/gallery/reorder", patch(reorder_gallery))
+        .route("/api/media/gallery/{id}", patch(update_gallery_item).delete(delete_gallery_item))
+        .route("/api/media/reels", post(upload_reel))
+        .route("/api/media/reels/{id}", patch(update_reel).delete(delete_reel))
+        .route("/api/media/reels/{id}/thumbnail", post(update_reel_thumbnail))
+        .route("/api/media/reels/{id}/view", post(view_reel))
+        .route("/api/media/file/{fileId}", get(serve_file))
+        .layer(DefaultBodyLimit::max(36 * 1024 * 1024))
+        .with_state(state);
+
+    let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    println!("qosul-media (Rust) — {addr} ünvanında dinləyir");
+    let listener = tokio::net::TcpListener::bind(addr).await.expect("port bağlana bilmədi");
+    axum::serve(listener, app).await.expect("server xətası");
+}

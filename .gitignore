@@ -55,3 +55,6 @@ dev.log
 # Yerli SQLite bazaları (demo seed yalnız stage-də daşıyanır)
 db/*.db
 db/*.db-journal
+
+# Rust media servisi — target qovluğu (binariya yalnız stage-də)
+rust-media/target/

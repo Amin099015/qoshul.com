@@ -25,6 +25,8 @@ export async function GET() {
       closeTime: v.closeTime,
       capacity: v.capacity,
       currentAvailableSeats: v.currentAvailableSeats,
+      address: v.address,
+      photos: JSON.parse(v.photosJson || "[]"),
       amenities: JSON.parse(v.amenitiesJson || "[]"),
       zones: v.zones.map((z) => ({ id: z.id, name: z.name, totalTables: z.totalTables, availableTables: z.availableTables })),
       events: v.events.map((e) => ({

@@ -1,0 +1,33 @@
+[package]
+name = "qosul-media"
+version = "0.4.0"
+edition = "2021"
+description = "Qoşul B2B — Partnyor media servisi (profil fotosu, qalereya, Reels) — 100% Rust"
+
+[[bin]]
+name = "qosul-media"
+path = "src/main.rs"
+
+[dependencies]
+# Veb çərçivə (100% Rust — musl statik qururma üçün C asılılığı yoxdur)
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# JWT (HS256) — jose ilə eyni imza sxemi, əl ilə yaradılmış yoxlama
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+# Fayl adları / identifikatorlar
+uuid = { version = "1", features = ["v4"] }
+# Next.js daxili API-sinə plan yoxlaması üçün minimal HTTP klienti
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http = "1"
+http-body-util = "0.1"
+bytes = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true

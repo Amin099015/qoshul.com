@@ -1,0 +1,21 @@
+{
+  "name": "Qoşul",
+  "short_name": "Qoşul",
+  "description": "Turlar və Məkanlar üçün B2B İdarəetmə Platforması",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#15803D",
+  "icons": [
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

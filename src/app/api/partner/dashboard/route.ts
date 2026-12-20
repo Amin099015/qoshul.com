@@ -69,6 +69,8 @@ export async function GET() {
       name: partner.name,
       type: partner.type,
       status: partner.status,
+      logoUrl: partner.logoUrl,
+      verifiedBadge: partner.verifiedBadge,
     },
     kpis: {
       todayReservations,

@@ -6,9 +6,14 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-echo "1/4 — Production build (output: standalone)..."
+echo "1/4 — Production build (output: standalone) + Rust media servisi..."
 rm -rf .next
 npm run build
+# Rust media servisi (qosul-media) — musl statik linux x86-64 binariyası
+if [ ! -f rust-media/target/x86_64-unknown-linux-musl/release/qosul-media ]; then
+  echo "⚠ qosul-media binariyası tapılmadı — cargo build --release --target x86_64-unknown-linux-musl işə salın"
+  exit 1
+fi
 
 echo "2/4 — Stage qovluğu təmizlənir..."
 rm -rf .zcode-site/stage
@@ -28,6 +33,10 @@ cp -r public .zcode-site/stage/public
 # Demo seed bazası — start.sh ilk açılışda $DATA_DIR-a kopyalayır
 mkdir -p .zcode-site/stage/db
 cp prisma/dev.db .zcode-site/stage/db/seed.db
+# Rust media servisi (profil fotosu / qalereya / Reels) — statik musl binariyası
+mkdir -p .zcode-site/stage/bin
+cp rust-media/target/x86_64-unknown-linux-musl/release/qosul-media .zcode-site/stage/bin/qosul-media
+chmod +x .zcode-site/stage/bin/qosul-media
 # Başlanğıc skripti (repo-da saxlanılır — deploy/start.sh)
 cp deploy/start.sh .zcode-site/stage/start.sh
 chmod +x .zcode-site/stage/start.sh

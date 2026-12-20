@@ -98,9 +98,59 @@ Düymələr yuxarıdakı seed hesabları ilə `/api/auth/login` endpointinə sor
 
 > Sandbox mühitində SMTP olmadığından bütün e-poçtlar `email_outbox` cədvəlinə yazılır və Super Admin panelində «E-poçt outbox» tabında görünür. Produksiyada SMTP adapteri `src/lib/email.ts`-dəki `send()` funksiyasına qoşulur.
 
+## Google loqosu (favicon / SEO)
+
+`public/` qovluğunda orijinal Qoşul loqosundan (heç bir yeni SVG/cizgi yoxdur) yaradılmış fayllar:
+
+| Fayl | Ölçü | Məqsəd |
+| --- | --- | --- |
+| `favicon.ico` | 16+32+48 (multi-size) | brauzer tab / Google axtarış ikonu |
+| `favicon-48x48.png` | 48×48 | Google Search minimum kvadrat ikon |
+| `favicon-192x192.png` / `favicon-512x512.png` | 192 / 512 | PWA + JSON-LD loqo |
+| `apple-touch-icon.png` | 180×180 | iOS ana ekran ikonu |
+| `site.webmanifest` | — | name "Qoşul", theme_color `#15803D`, icons 192/512 |
+| `og-image.png` | 1200×630 | Open Graph / Twitter önizləmə (loqo + brend adı) |
+
+Head teqləri `src/app/layout.tsx`-də metadata API vasitəsilə qurulub: `title`,
+`og:title/og:description/og:image`, `twitter:card = summary_large_image`, ikon linkləri
+və **JSON-LD `Organization`** şeması (`name: "Qoşul"`, `logo: favicon-192x192.png`).
+
+## Profil və Media (`/panel/profil`) — Instagram tipli idarəetmə
+
+Panelə «Profil və Media» bölməsi əlavə edilib (həm məkan, həm tur partnyorları üçün):
+
+- **A) Canlı profil başlığı** — dairəvi profil fotosu (kliklə yüklə/sil, kvadrat kəsim),
+  ad + təsdiq nişanı + kateqoriya/paket etiketləri, redaktə edilə bilən bio, ünvan,
+  statistika zolağı (Paylaşımlar / Reels / Baxış / Yönləndirilən müştərilər).
+- **B) 3 tablı məzmun grid-i** — Şəkillər (qeydiyyat şəkilləri avtomatik köçürülür +
+  drag&drop yükləmə, təsvir, sıralama, silmə), Reels (9:16 MP4/WEBM ≤32 MB, qapaq
+  şəkli, caption, əlaqəli keçid, baxış sayı, şaquli pleyer modal, paylaş/redaktə/sil),
+  Tədbirlər (aktiv turlar / elanlar / kampaniyaların önizləməsi).
+- **C) Paket məntiqi** — limitlər Rust servisindən gəlir: PRO/ENTERPRISE = tam;
+  STARTER = məhdud (6 şəkil, Reels bağlı). Demo hesablar PRO-dur → hamısı açıqdır.
+
+### Media backend — 100% Rust (qosul-media)
+
+Bütün yeni media endpoint-ləri `rust-media/` layihəsində **Rust** (axum + tokio + serde)
+üzərində qurulub — musl statik linux x86-64 binariyası. Frontend Node.js-də qalır və
+`/api/media/*` sorğularını Next.js rewrites (proxy) ilə Rust-a yönləndirir.
+
+| Endpoint | İstiqamət |
+| --- | --- |
+| `GET /api/media/state` | profil fotosu, bio, qalereya, reels, limitlər (vahid cavab) |
+| `POST/DELETE /api/media/profile-photo` | profil fotosu yüklə/sil (≤4 MB) |
+| `PUT /api/media/profile` | bio redaktəsi (≤500 simvol) |
+| `POST /api/media/gallery` (+`/import`, `/{id}`, `/reorder`) | qalereya idarəsi (≤8 MB/şəkil) |
+| `POST /api/media/reels` (+`/{id}`, `/{id}/thumbnail`, `/{id}/view`) | Reels idarəsi (≤32 MB video) |
+| `GET /api/media/file/{fileId}` | fayl təqdimatı (uuid, Range/206 dəstəyi) |
+
+Sessiya yoxlaması: `qosul_session` JWT (HS256) Rust-da əl ilə yoxlanılır (jose ilə eyni sirr).
+Paket qapısı: Rust daxili `/api/partner/subscription` cavabından `planCode` oxuyur (60 s cache).
+Yüklənən fayllar `$QOSUL_MEDIA_DIR`-də saxlanılır, metadata `store.json`-da.
+
 ## Produksiya yayımı (ZCode Sites)
 
-Sayt **Next.js standalone** çıxışı ilə ZCode Sites buluduna yayımlanır:
+Sayt **Next.js standalone + Rust qosul-media servisi** ilə ZCode Sites buluduna yayımlanır:
 
 ```bash
 bash scripts/stage.sh          # next build + .zcode-site/stage hazırlanır
@@ -109,7 +159,9 @@ bash scripts/stage.sh          # next build + .zcode-site/stage hazırlanır
 
 Arxitektura: `output: "standalone"` (`next.config.ts`) + Prisma mühərriki üçün `outputFileTracingIncludes`;
 `deploy/start.sh` — bulud instansiyasında: SQLite bazası demo seed-dən `$DATA_DIR`-ə kopyalanır,
-`AUTH_SECRET` instansiya üçün yaradılır (paketə sirr daxil edilmir), server `0.0.0.0:$PORT`-da işləyir.
+`AUTH_SECRET` instansiya üçün yaradılır (paketə sirr daxil edilmir), server `0.0.0.0:$PORT`-da işləyir;
+**Rust `bin/qosul-media` servisi** fon rejimində `127.0.0.1:4000`-da işə salınır və media faylları
+`$DATA_DIR/media`-da saxlanılır (Next.js `/api/media/*` rewrites ilə yönləndirir).
 
 **Live URL:** `https://qosul-t71r.zai-ai.site`
 

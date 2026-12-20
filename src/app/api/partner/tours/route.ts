@@ -60,6 +60,7 @@ export async function GET() {
         startDatetime: t.startDatetime.toISOString(),
         endDatetime: t.endDatetime.toISOString(),
         status: t.status,
+        coverUrl: t.coverUrl ?? null,
         busName: t.busLayout?.name ?? null,
         totalSeats: t.busLayout?.totalSeats ?? 0,
         availableSeats: t.seats.filter((s) => s.status === "AVAILABLE").length,
