@@ -39,7 +39,7 @@ export async function GET(req: Request) {
     "Oturacaq №": r.seatNumber ?? "",
     "İştirakçı adı": r.customerName,
     "Telefon": r.customerPhone ?? "",
-    "Mənbə": r.source === "APP" ? "Qoşul App" : "Oflayn",
+    "Mənbə": r.source === "APP" ? "Qoshul App" : "Oflayn",
     "Status": r.status === "CONFIRMED" ? "Təsdiqləndi" : r.status === "CHECKED_IN" ? "İştirak etdi / Gəldi" : "Ləğv edildi",
     "Check-in vaxtı": r.checkedInAt ? r.checkedInAt.toLocaleString("az") : "",
     "Tarix": r.createdAt.toLocaleString("az"),

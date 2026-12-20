@@ -34,8 +34,8 @@ export function PublicHeader() {
           scrolled ? "shadow-[0_18px_50px_-12px_rgba(15,23,42,0.18)]" : ""
         }`}
       >
-        {/* Loqo — yalnız "Qoşul" */}
-        <Link href="/" aria-label="Qoşul ana səhifə" className="shrink-0 transition-transform duration-300 hover:scale-[1.03]">
+        {/* Loqo — yalnız "Qoshul" */}
+        <Link href="/" aria-label="Qoshul ana səhifə" className="shrink-0 transition-transform duration-300 hover:scale-[1.03]">
           <QosulWordmark size={34} />
         </Link>
 

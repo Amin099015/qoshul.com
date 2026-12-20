@@ -164,7 +164,7 @@ export function SubscriptionClient() {
       {/* Manual ödəniş izahı — dəqiq mətn */}
       <div className="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/80 p-4 text-sm leading-relaxed text-blue-900">
         <Info size={18} className="mt-0.5 shrink-0 text-blue-600" aria-hidden />
-        <p>{data.notice || "Qoşul-da ödənişlər rəsmi e-poçt üzərindən bank kartı köçürməsi və çek təsdiqi ilə həyata keçirilir. Təsdiqdən sonra admin paneliniz 30 gün ərzində tam aktiv olur."}</p>
+        <p>{data.notice || "Qoshul-da ödənişlər rəsmi e-poçt üzərindən bank kartı köçürməsi və çek təsdiqi ilə həyata keçirilir. Təsdiqdən sonra admin paneliniz 30 gün ərzində tam aktiv olur."}</p>
       </div>
 
       {error && <Alert tone="error">{error}</Alert>}
@@ -372,7 +372,7 @@ export function SubscriptionClient() {
             <p className="text-center text-lg font-bold text-slate-900">{requestResult.planName}</p>
             <p className="text-center text-sm text-slate-500">{fmtAzn(requestResult.amountAzn)} • 30 gün • {requestResult.receiptNo}</p>
             <div className="rounded-xl bg-blue-50 px-4 py-3 text-xs leading-relaxed text-blue-800">
-              Qoşul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərəcək. Köçürməni etdikdən sonra
+              Qoshul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərəcək. Köçürməni etdikdən sonra
               çekinizi həmin e-poçta cavab olaraq göndərin və ya paneldəki «Çek göndərdim» formasını istifadə edin.
               Status təsdiqənə qədər <strong>«Çek yoxlanılır (Təsdiq gözləyir)»</strong> qalır.
             </div>

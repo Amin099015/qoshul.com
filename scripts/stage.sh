@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qoşul — production stage hazırlığı (ZCode Sites / standalone çıxış)
+# Qoshul — production stage hazırlığı (ZCode Sites / standalone çıxış)
 # İşə salınma: bash scripts/stage.sh
 # Nəticə: .zcode-site/stage/ — server.js, minimal node_modules (linux x64),
 #         .next/static, public/, db/seed.db (demo), start.sh

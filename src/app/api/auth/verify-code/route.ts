@@ -57,7 +57,7 @@ export async function POST(req: Request) {
   if (match.expiresAt < new Date()) {
     await recordAttempt({ email, ip, attempt: "CODE", success: false });
     return NextResponse.json(
-      { error: "Təsdiq kodunun vaxtı bitib (72 saat). Qoşul komandası ilə əlaqə saxlayın." },
+      { error: "Təsdiq kodunun vaxtı bitib (72 saat). Qoshul komandası ilə əlaqə saxlayın." },
       { status: 410 }
     );
   }

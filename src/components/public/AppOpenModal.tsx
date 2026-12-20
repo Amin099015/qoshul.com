@@ -6,6 +6,37 @@ import { BRAND } from "@/lib/constants";
 
 // MODAL: 'QOŞUL TƏTBİQİNDƏ AÇ VƏ YERİNİ TUT' — Bölmə 4.3
 // Kompüterdə QR, telefonda deep link + mağaza keçidləri.
+// Depozit tələbi — Rust /api/media/deposit-dən oxunur və modalda aydın göstərilir.
+function DepositNotice({ itemId }: { itemId: string }) {
+  const [deposit, setDeposit] = useState<{ enabled: boolean; amount: number; per: string; note: string } | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!itemId) return;
+    (async () => {
+      try {
+        // partnyorun sabit check-in tokenini ictimai resolve vasitəsilə tap
+        // venue kartları üçün: showcase-də venueId = targetId
+        const checkin = await fetch(`/api/public/deposit?targetId=${encodeURIComponent(itemId)}`, { cache: "no-store" });
+        if (checkin.ok) {
+          const d = await checkin.json();
+          setDeposit(d.deposit);
+        }
+      } catch { /* depositsiz — göstərmə */ }
+    })();
+    void setToken;
+  }, [itemId]);
+
+  if (!deposit?.enabled) return null;
+  const perLabel = deposit.per === "PERSON" ? "adam başı" : deposit.per === "TABLE" ? "masa başı" : "ümumi";
+  return (
+    <div className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm leading-relaxed text-orange-900">
+      <strong className="font-bold">Depozit tələbi:</strong> {deposit.amount.toFixed(2)} AZN ({perLabel}).
+      {deposit.note && <span className="mt-1 block text-xs text-orange-700">{deposit.note}</span>}
+    </div>
+  );
+}
+
 export function AppOpenModal({
   open, onClose, itemId, itemType, title,
 }: { open: boolean; onClose: () => void; itemId: string; itemType: "tour" | "venue"; title: string }) {
@@ -18,12 +49,14 @@ export function AppOpenModal({
   }, []);
 
   return (
-    <Modal open={open} onClose={onClose} title="Qoşul tətbiqində aç və yerini tut">
+    <Modal open={open} onClose={onClose} title="Qoshul tətbiqində aç və yerini tut">
       <div className="space-y-5">
         <p className="text-sm leading-relaxed text-slate-600">
           <strong className="text-slate-900">{title}</strong> — {itemType === "tour" ? "bu tura" : "bu məkana"} dərhal qoşulmaq üçün
           mobil tətbiqi açın.
         </p>
+
+        <DepositNotice itemId={itemId} />
 
         {!isMobile && (
           <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -57,7 +90,7 @@ export function AppOpenModal({
         </div>
 
         <p className="rounded-xl bg-blue-50 px-3 py-2.5 text-center text-xs text-blue-700">
-          Rezervasiya və ödənişlər yalnız Qoşul mobil tətbiqi üzərindən həyata keçirilir.
+          Rezervasiya və ödənişlər yalnız Qoshul mobil tətbiqi üzərindən həyata keçirilir.
         </p>
       </div>
     </Modal>

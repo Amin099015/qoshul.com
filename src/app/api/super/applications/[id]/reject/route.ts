@@ -8,7 +8,7 @@ import { audit } from "@/lib/audit";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireSuperAdmin();
-  if (!session) return NextResponse.json({ error: "Yalnız Qoşul komandası üçün." }, { status: 403 });
+  if (!session) return NextResponse.json({ error: "Yalnız Qoshul komandası üçün." }, { status: 403 });
 
   const { id } = await params;
   const body = await req.json().catch(() => ({}));

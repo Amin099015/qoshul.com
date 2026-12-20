@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Partnyorlar",
   description:
-    "Qoşul platformasında fəaliyyət göstərən məkanlar və tur şirkətlərinin ümumi profilləri — yalnız qeydiyyat məlumatları və şəkillər əsasında.",
+    "Qoshul platformasında fəaliyyət göstərən məkanlar və tur şirkətlərinin ümumi profilləri — yalnız qeydiyyat məlumatları və şəkillər əsasında.",
 };
 
 function parseJsonArray(raw: string | null | undefined): string[] {
@@ -33,7 +33,7 @@ async function getPartners(): Promise<PartnerProfileData[]> {
         select: {
           category: true, subcategory: true, addressText: true, phone: true,
           lat: true, lng: true,
-          priceTier: true, capacity: true, areaSqm: true, openTime: true, closeTime: true,
+          locationType: true, tableCount: true, capacity: true, areaSqm: true, openTime: true, closeTime: true,
           amenitiesJson: true, photosJson: true, fleetDescription: true,
         },
       },
@@ -68,7 +68,8 @@ async function getPartners(): Promise<PartnerProfileData[]> {
       phone: p.application?.phone ?? null,
       lat: p.application?.lat ?? null,
       lng: p.application?.lng ?? null,
-      priceTier: p.application?.priceTier ?? null,
+      locationType: p.application?.locationType ?? null,
+      tableCount: p.application?.tableCount ?? null,
       capacity: p.application?.capacity ?? null,
       tables,
       areaSqm: p.application?.areaSqm ?? null,

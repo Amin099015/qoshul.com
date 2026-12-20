@@ -100,7 +100,7 @@ export function ReservationsClient() {
           <label className="mb-1 block text-xs font-semibold text-slate-500">Mənbə</label>
           <select value={source} onChange={(e) => setSource(e.target.value)} className={`${inputCls} min-w-[150px]`}>
             <option value="">Hamısı</option>
-            <option value="APP">Qoşul App</option>
+            <option value="APP">Qoshul App</option>
             <option value="OFFLINE">Oflayn</option>
           </select>
         </div>

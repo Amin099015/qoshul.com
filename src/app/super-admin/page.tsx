@@ -1,4 +1,4 @@
-// /super-admin — Qoşul Daxili Komandası paneli (Bölmə 8)
+// /super-admin — Qoshul Daxili Komandası paneli (Bölmə 8)
 // Sərt server-side RBAC: yalnız SUPER_ADMIN rolu buraya daxil ola bilər (QA #14)
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";

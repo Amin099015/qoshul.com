@@ -16,7 +16,7 @@ import { BulletList, InfoCard, LegalCard, LegalHero, LegalSectionHeader } from "
 export const metadata: Metadata = {
   title: "İstifadə Şərtləri və Platforma Qaydaları",
   description:
-    "Qoşul B2B platformasının istifadə şərtləri: platformanın təyinatı, kodla təsdiqlənmə qaydası, partnyorun öhdəlikləri və qayda pozuntularında dayandırma (Suspend) mexanizmi.",
+    "Qoshul B2B platformasının istifadə şərtləri: platformanın təyinatı, kodla təsdiqlənmə qaydası, partnyorun öhdəlikləri və qayda pozuntularında dayandırma (Suspend) mexanizmi.",
 };
 
 export default function QaydalarPage() {
@@ -26,7 +26,7 @@ export default function QaydalarPage() {
         <LegalHero
           kicker="Hüquqi Baza"
           title="İstifadə Şərtləri və Platforma Qaydaları"
-          intro="Bu sənəd Qoşul B2B veb platformasının təyinatını, kodla təsdiqlənmə qaydasını, partnyorun öhdəliklərini və qayda pozuntuları halında tətbiq olunan mexanizmləri müəyyən edir. Platformadan istifadə bu şərtlərlə razılaşma sayılır."
+          intro="Bu sənəd Qoshul B2B veb platformasının təyinatını, kodla təsdiqlənmə qaydasını, partnyorun öhdəliklərini və qayda pozuntuları halında tətbiq olunan mexanizmləri müəyyən edir. Platformadan istifadə bu şərtlərlə razılaşma sayılır."
           updated="Son yenilənmə: Dekabr 2026"
         />
 
@@ -35,16 +35,16 @@ export default function QaydalarPage() {
           <LegalCard>
             <LegalSectionHeader n="1" title="Platformanın təyinatı" icon={FileText} />
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
-              Qoşul veb platforması <strong className="font-semibold text-slate-700">100% B2B</strong>{" "}
+              Qoshul veb platforması <strong className="font-semibold text-slate-700">100% B2B</strong>{" "}
               idarəetmə mərkəzidir: burada adi istifadəçi (B2C) alışı yoxdur — platforma yalnız partnyor
               (məkan və tur şirkəti) idarəetməsi üçün nəzərdə tutulub.
             </p>
             <BulletList
               items={[
-                "Vebsaytda səbət, bilet alma və ya rezervasiya əməliyyatı aparıla bilməz — bu funksiyalar yalnız Qoşul mobil tətbiqinə aiddir.",
+                "Vebsaytda səbət, bilet alma və ya rezervasiya əməliyyatı aparıla bilməz — bu funksiyalar yalnız Qoshul mobil tətbiqinə aiddir.",
                 "Vitrin səhifələrindəki bütün məlumatlar (turlar, məkanlar, qiymətlər, boş yer sayı) yalnız oxunuş məqsədi daşıyır və partnyor tərəfindən real vaxtda yenilənir.",
                 "Veb panel və mobil tətbiq eyni mərkəzli verilənlər bazasında işləyir — paneldə edilən hər dəyişiklik tətbiqdə dərhal əks olunur.",
-                "Platformaya daxil olmaq üçün hər partnyor Qoşul komandasının daxili yoxlamasından keçməlidir.",
+                "Platformaya daxil olmaq üçün hər partnyor Qoshul komandasının daxili yoxlamasından keçməlidir.",
               ]}
             />
           </LegalCard>
@@ -55,7 +55,7 @@ export default function QaydalarPage() {
           <LegalCard>
             <LegalSectionHeader n="2" title="Müraciət və kodla təsdiqlənmə qaydası" icon={KeyRound} />
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
-              Müraciət formaları göndərildikdən sonra hər müraciət «Təsdiq gözləyir» statusuna düşür və Qoşul
+              Müraciət formaları göndərildikdən sonra hər müraciət «Təsdiq gözləyir» statusuna düşür və Qoshul
               komandası tərəfindən yoxlanılır. Təsdiqlənən müraciət üzrə partnyora e-poçtla{" "}
               <strong className="font-semibold text-slate-700">QSL-XXXX-XX</strong> formatlı təsdiq kodu
               göndərilir.

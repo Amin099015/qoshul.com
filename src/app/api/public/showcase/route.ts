@@ -78,7 +78,7 @@ export async function GET(req: Request) {
     verified: v.partner.verifiedBadge,
     category: v.category,
     city: v.city,
-    priceTier: v.priceTier,
+    locationType: v.locationType,
     openTime: v.openTime,
     closeTime: v.closeTime,
     coverUrl: v.photosJson ? JSON.parse(v.photosJson)[0] ?? null : null,

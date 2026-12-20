@@ -1,6 +1,6 @@
 "use client";
 
-// Qoşul — Partnyor vitrin kartları (ictimai profil).
+// Qoshul — Partnyor vitrin kartları (ictimai profil).
 // QAYDA (dəqiq): kartda YALNIZ qeydiyyat formasında topladığımız real sahələr var:
 //   Məkanlar: şəkillər, ad, kateqoriya/alt-kateqoriya, xəritə konumu/ünvan, tutum
 //   (nəfər/masa), sahə (m²), iş saatları, orta hesab (₼/₼₼/₼₼₼), seçilmiş
@@ -27,7 +27,7 @@ export interface PartnerProfileData {
   // xəritə konumu (qeydiyyatda xəritədən seçilir)
   lat: number | null;
   lng: number | null;
-  priceTier: number | null;
+  locationType: string | null;
   capacity: number | null;
   tables: number | null;
   areaSqm: number | null;
@@ -46,9 +46,16 @@ function initialsOf(name: string): string {
   return parts.map((p) => p[0] ?? "").join("").toUpperCase();
 }
 
-function tierLabel(tier: number | null): string | null {
-  if (!tier) return null;
-  return "₼".repeat(Math.min(tier, 3));
+const LOCATION_LABELS: Record<string, string> = {
+  INDOOR: "Qapalı məkan",
+  OUTDOOR: "Açıq hava",
+  BOTH: "Hər ikisi",
+  SEASONAL: "Mövsümi",
+};
+
+function locationLabel(t: string | null): string | null {
+  if (!t) return null;
+  return LOCATION_LABELS[t] ?? t;
 }
 
 function fmtTime(t: string | null): string | null {
@@ -69,7 +76,7 @@ function osmUrl(lat: number, lng: number): string {
 export function PartnerProfileCard({ partner }: { partner: PartnerProfileData }) {
   const [photoIdx, setPhotoIdx] = useState(0);
   const photos = partner.photos.slice(0, 6);
-  const tier = tierLabel(partner.priceTier);
+  const location = locationLabel(partner.locationType);
   const isVenue = partner.type === "VENUE";
   const mapLink = partner.lat != null && partner.lng != null ? osmUrl(partner.lat, partner.lng) : null;
   const hours = fmtTime(partner.openTime) && fmtTime(partner.closeTime)
@@ -140,8 +147,8 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
             {partner.subcategory && (
               <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-white/80">{partner.subcategory}</span>
             )}
-            {tier && (
-              <span title="Orta hesab" className="rounded-full bg-slate-900/5 px-2.5 py-0.5 text-[11px] font-bold tracking-widest text-slate-600">{tier}</span>
+            {location && (
+              <span title="Yerləşmə növü" className="rounded-full bg-slate-900/5 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">{location}</span>
             )}
           </div>
         </div>
@@ -199,7 +206,7 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
             </div>
             <div className="px-3 text-center">
               <div className="font-display text-lg font-extrabold text-slate-900">{new Date(partner.since).getFullYear()}</div>
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Qoşuldan</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Qoshuldan</div>
             </div>
           </div>
         )}
@@ -235,7 +242,7 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
 
         {/* Aşağı zolaq */}
         <div className="mt-auto flex items-center justify-between border-t border-white/80 pt-4">
-          <p className="text-[11px] font-medium text-slate-400">Qoşulda {new Date(partner.since).getFullYear()}-cü ildən</p>
+          <p className="text-[11px] font-medium text-slate-400">Qoshulda {new Date(partner.since).getFullYear()}-cü ildən</p>
           <span className="text-[11px] font-bold text-green-700 opacity-0 transition-all duration-300 group-hover:opacity-100">
             Profili tam bax →
           </span>

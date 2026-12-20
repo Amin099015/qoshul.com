@@ -17,7 +17,7 @@ import { getPricing, type PricingPlan } from "@/lib/pricing";
 export const metadata: Metadata = {
   title: "Partnyorluq və Abunəlik Şərtləri (B2B)",
   description:
-    "Qoşul B2B partnyorluq şərtləri: məkanlar və tur şirkətləri üçün tarif modelləri, yönləndirilən müştəri üzrə qəpik hesablaması, ödəniş, yenilənmə, ləğv və gecikmə halları.",
+    "Qoshul B2B partnyorluq şərtləri: məkanlar və tur şirkətləri üçün tarif modelləri, yönləndirilən müştəri üzrə qəpik hesablaması, ödəniş, yenilənmə, ləğv və gecikmə halları.",
 };
 
 interface Tier {
@@ -87,7 +87,7 @@ export default async function MuqavilePage() {
         <LegalHero
           kicker="Hüquqi Baza"
           title="Partnyorluq və Abunəlik Şərtləri"
-          intro="Bu sənəd Qoşul platforması ilə partnyor (məkan və tur şirkəti) arasındakı B2B əməkdaşlıq şərtlərini — tarif modelini, yönləndirilən müştəri hesablamasını, ödəniş, yenilənmə, ləğv və gecikmə hallarını müəyyən edir."
+          intro="Bu sənəd Qoshul platforması ilə partnyor (məkan və tur şirkəti) arasındakı B2B əməkdaşlıq şərtlərini — tarif modelini, yönləndirilən müştəri hesablamasını, ödəniş, yenilənmə, ləğv və gecikmə hallarını müəyyən edir."
           updated="Son yenilənmə: Dekabr 2026"
         />
 
@@ -96,7 +96,7 @@ export default async function MuqavilePage() {
           <LegalCard>
             <LegalSectionHeader n="1" title="Ümumi müddəalar" icon={Handshake} />
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
-              Partnyorluq münasibəti Qoşul veb panelinə (B2B) daxil olmaqla başlayır. Abunəlik modeli iki
+              Partnyorluq münasibəti Qoshul veb panelinə (B2B) daxil olmaqla başlayır. Abunəlik modeli iki
               komponentdən ibarətdir: <strong className="font-semibold text-slate-700">30 günlük abunə</strong>{" "}
               və{" "}
               <strong className="font-semibold text-slate-700">yönləndirilən müştəri başına qəpik</strong>{" "}
@@ -130,15 +130,15 @@ export default async function MuqavilePage() {
           <LegalCard>
             <LegalSectionHeader n="4" title="Yönləndirilən müştəri hesablama qaydası" icon={Smartphone} />
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
-              Yönləndirilən müştəri — Qoşul mobil tətbiqi üzərindən partnyorun elanına/turuna qoşulub
+              Yönləndirilən müştəri — Qoshul mobil tətbiqi üzərindən partnyorun elanına/turuna qoşulub
               rezervasiyanı tətbiq daxilində tamamlayan istifadəçidir. Hesablama qaydası:
             </p>
             <BulletList
               items={[
                 <>
-                  Hesablamaya <strong className="font-semibold text-slate-700">yalnız Qoşul tətbiqi üzərindən
+                  Hesablamaya <strong className="font-semibold text-slate-700">yalnız Qoshul tətbiqi üzərindən
                   təsdiqlənmiş real yönləndirmələr</strong> daxildir — sistemdə hər rezervasiyanın mənbəyi
-                  (Qoşul App) avtomatik qeyd olunur.
+                  (Qoshul App) avtomatik qeyd olunur.
                 </>,
                 "Partnyorun öz qonaqları, oflayn satışları və tətbiqdən gəlməyən ziyarətçilər üçün qəpik ödənişi tətbiq olunmur.",
                 "Müştəri rezervasiyanı tətbiq daxilində ləğv edərsə, həmin yönləndirmə aylıq hesablamaya daxil edilmir.",
@@ -162,7 +162,7 @@ export default async function MuqavilePage() {
               </InfoCard>
               <InfoCard icon={RefreshCw} tone="orange" title="Manual ödəniş axını">
                 <p>
-                  Partnyor paketi seçib «Ödəniş məlumatı al» düyməsini basır. Qoşul komandası bank kartı
+                  Partnyor paketi seçib «Ödəniş məlumatı al» düyməsini basır. Qoshul komandası bank kartı
                   məlumatlarını rəsmi e-poçtla göndərir; partnyor köçürmə edib çekini cavab olaraq
                   (və ya paneldə «Çek göndərdim» formu ilə) göndərir.
                 </p>
@@ -178,7 +178,7 @@ export default async function MuqavilePage() {
             <BulletList
               items={[
                 "Ödənişlər onlayn kart ödənişi ilə deyil — yalnız rəsmi e-poçt üzərindən bank kartı köçürməsi və çek təsdiqi ilə həyata keçirilir.",
-                "Qoşul-da ödənişlər rəsmi e-poçt üzərindən bank kartı köçürməsi və çek təsdiqi ilə həyata keçirilir. Təsdiqdən sonra admin paneliniz 30 gün ərzində tam aktiv olur.",
+                "Qoshul-da ödənişlər rəsmi e-poçt üzərindən bank kartı köçürməsi və çek təsdiqi ilə həyata keçirilir. Təsdiqdən sonra admin paneliniz 30 gün ərzində tam aktiv olur.",
                 "Blok edilmiş hesabda yalnız Abunəlik bölməsi açıq qalır; yeni çek təsdiqlənəndə hesab yenidən açılır.",
                 <>
                   Ödəniş xətası və ya anlaşmazlığı olduqda{" "}

@@ -13,6 +13,7 @@ import {
   Menu,
   QrCode,
   Settings,
+  Users,
   Ticket,
   UtensilsCrossed,
   type LucideIcon,
@@ -39,7 +40,8 @@ const TOUR_ITEMS: PanelNavItem[] = [
   { href: "/panel/qr", label: "QR Check-in", icon: QrCode },
   { href: "/panel/profil", label: "Profil və Media", icon: Images },
   { href: "/panel/abunelik", label: "Abunəlik & Ödənişlər", icon: CreditCard },
-  { href: "/panel/tenzimlemeler", label: "Profil & İşçilər", icon: Settings },
+  { href: "/panel/isciler", label: "İşçilər", icon: Users },
+  { href: "/panel/ayarlar", label: "Ayarlar", icon: Settings },
 ];
 
 const VENUE_ITEMS: PanelNavItem[] = [
@@ -49,7 +51,8 @@ const VENUE_ITEMS: PanelNavItem[] = [
   { href: "/panel/qr", label: "QR Check-in", icon: QrCode },
   { href: "/panel/profil", label: "Profil və Media", icon: Images },
   { href: "/panel/abunelik", label: "Abunəlik & Ödənişlər", icon: CreditCard },
-  { href: "/panel/tenzimlemeler", label: "Profil & İşçilər", icon: Settings },
+  { href: "/panel/isciler", label: "İşçilər", icon: Users },
+  { href: "/panel/ayarlar", label: "Ayarlar", icon: Settings },
 ];
 
 export function PanelShell({ partner, user, suspended, children }: Props) {
@@ -59,14 +62,16 @@ export function PanelShell({ partner, user, suspended, children }: Props) {
 
   const items = partner.type === "TOUR" ? TOUR_ITEMS : VENUE_ITEMS;
   // SUSPENDED: yalnız Abunəlik + Profil görünür (Bölmə 6.1 #4)
-  const visibleItems = suspended ? items.filter((i) => i.href === "/panel/abunelik") : items;
+  const allowedSuspended = ["/panel/abunelik", "/panel/ayarlar"];
+  const visibleItems = suspended ? items.filter((i) => allowedSuspended.includes(i.href)) : items;
 
   // Bloklanan partnyor yalnız /panel/abunelik ekranını görür.
   useEffect(() => {
-    if (suspended && pathname !== "/panel/abunelik") {
+    if (suspended && !allowedSuspended.some((h) => pathname.startsWith(h))) {
       router.replace("/panel/abunelik");
     }
-  }, [suspended, pathname, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suspended, pathname]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -83,7 +88,7 @@ export function PanelShell({ partner, user, suspended, children }: Props) {
             <span className="rounded-xl bg-white p-0.5 ring-1 ring-slate-200">
               <QosulLogo size={32} />
             </span>
-            <span className="font-display text-lg font-extrabold text-slate-900">Qoşul</span>
+            <span className="font-display text-lg font-extrabold text-slate-900">Qoshul</span>
           </Link>
           <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-600">Biznes</span>
         </div>

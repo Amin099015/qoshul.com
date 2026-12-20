@@ -204,7 +204,7 @@ export function LoginClient() {
                 </label>
                 <Button type="submit" full size="lg" loading={busy}>Daxil ol</Button>
                 <p className="text-center text-xs font-medium text-slate-500">
-                  Şifrəni unutmusunuzsa Qoşul komandası sizə sıfırlama kodu göndərənə qədər gözləyin.
+                  Şifrəni unutmusunuzsa Qoshul komandası sizə sıfırlama kodu göndərənə qədər gözləyin.
                 </p>
               </form>
             )}

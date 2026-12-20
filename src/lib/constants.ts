@@ -1,12 +1,12 @@
-// Qoşul — brend sabitləri, kateqoriyalar, teqlər və etiketlər
-// QƏTİ QAYDA: Platformanın adı hər yerdə YALNIZ "Qoşul" yazılır.
+// Qoshul — brend sabitləri, kateqoriyalar, teqlər və etiketlər
+// QƏTİ QAYDA: Platformanın adı hər yerdə YALNIZ "Qoshul" yazılır.
 export const BRAND = {
-  name: "Qoşul",
-  tagline: "Biznesini Qoşul ilə idarə et, boş yerlərini canlı doldur",
+  name: "Qoshul",
+  tagline: "Biznesini Qoshul ilə idarə et, boş yerlərini canlı doldur",
   // Deep link sxemi (mobil tətbiq)
   deepLinkScheme: "qoshul",
-  appStoreUrl: "https://apps.apple.com/app/qosul",
-  playStoreUrl: "https://play.google.com/store/apps/details?id=az.qosul.app",
+  appStoreUrl: "https://apps.apple.com/app/qoshul",
+  playStoreUrl: "https://play.google.com/store/apps/details?id=az.qoshul.app",
 } as const;
 
 // Bölmə 2.2 — Rəsmi Rəng Palitrası (CSS tokenləri)
@@ -64,8 +64,9 @@ export const TOUR_CATEGORIES: Record<string, string[]> = {
   "Mədəni turlar": ["Muzeylər", "Qala-səngərlər", "Sənət turu"],
 };
 
-// Bölmə 5.1 — MƏKAN XÜSUSİYYƏTLƏRİ (MOBİL TƏTBİQDƏKİ BÜTÜN 16 TEQ — DƏQİQ ADLARLA)
+// Bölmə 5.1 — MƏKAN XÜSUSİYYƏTLƏRİ (genişləndirilmiş siyahı: 16 köhnə + yeni situasiyalar)
 export const AMENITIES = [
+  // Əvvəlki 16 teq qorunur
   "Wi-Fi",
   "Açıq hava",
   "Parkinq",
@@ -82,13 +83,26 @@ export const AMENITIES = [
   "Yemək çatdırılması",
   "Sərf suyu / Şirniyyat",
   "24 saat açıq",
+  // Yəni əlavə teqlər
+  "Qapalı zal",
+  "Qış bağı / İstilik sistemi",
+  "Kondisioner",
+  "Valet parkinq",
+  "Özəl tədbir / Banket zalı",
+  "DJ / Akustika",
+  "Ev heyvanı ilə giriş (Pet-friendly)",
+  "Səhər yeməyi / Brunch",
+  "Özü ilə apar (Takeaway)",
+  "Şarj nöqtəsi",
+  "Dua/ibadət otağı",
 ] as const;
 
-// Orta hesab pilləri
-export const PRICE_TIERS = [
-  { value: 1, label: "₼", hint: "25 AZN-ə qədər" },
-  { value: 2, label: "₼₼", hint: "25–70 AZN" },
-  { value: 3, label: "₼₼₼", hint: "70+ AZN" },
+// Məkanın yerləşmə növü
+export const VENUE_LOCATION_TYPES = [
+  { value: "INDOOR", label: "Qapalı məkan" },
+  { value: "OUTDOOR", label: "Açıq hava" },
+  { value: "BOTH", label: "Hər ikisi" },
+  { value: "SEASONAL", label: "Mövsümi" },
 ] as const;
 
 // Abunə paketləri artıq Rust `pricing_plans` konfiqurasiyasında saxlanılır
@@ -112,7 +126,7 @@ export const SEAT_STATUS = {
 
 // Rezervasiya mənbələri
 export const RESERVATION_SOURCES = {
-  APP: "Qoşul App",
+  APP: "Qoshul App",
   OFFLINE: "Oflayn",
 } as const;
 

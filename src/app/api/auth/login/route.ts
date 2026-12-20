@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   }
 
   if (user.role === "USER") {
-    return NextResponse.json({ error: "Bu hesab veb üçün deyil — Qoşul mobil tətbiqindən daxil olun." }, { status: 403 });
+    return NextResponse.json({ error: "Bu hesab veb üçün deyil — Qoshul mobil tətbiqindən daxil olun." }, { status: 403 });
   }
 
   await recordAttempt({ email, ip, attempt: "LOGIN", success: true });

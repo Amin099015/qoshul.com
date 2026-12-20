@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { Plus, Sparkles } from "lucide-react";
+import { BadgeCheck, Bus, PieChart, Plus, Sparkles, UserCheck, type LucideIcon } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/public/Reveal";
-import { Parallax } from "@/components/public/Parallax";
 import { PhotoBackdrop } from "@/components/public/PhotoBackdrop";
-import { SeatMapPreview } from "@/components/public/SeatMapPreview";
 import { PricingSection } from "@/components/public/PricingSection";
 import { PartnerProfileCard, PartnersEmpty, type PartnerProfileData } from "@/components/public/Partners";
 
@@ -37,7 +35,7 @@ async function getData() {
           select: {
             category: true, subcategory: true, addressText: true, phone: true,
             lat: true, lng: true,
-            priceTier: true, capacity: true, areaSqm: true, openTime: true, closeTime: true,
+            locationType: true, tableCount: true, capacity: true, areaSqm: true, openTime: true, closeTime: true,
             amenitiesJson: true, photosJson: true, fleetDescription: true,
           },
         },
@@ -80,7 +78,8 @@ async function getData() {
       phone: p.application?.phone ?? null,
       lat: p.application?.lat ?? null,
       lng: p.application?.lng ?? null,
-      priceTier: p.application?.priceTier ?? null,
+      locationType: p.application?.locationType ?? null,
+      tableCount: p.application?.tableCount ?? null,
       capacity: p.application?.capacity ?? null,
       tables,
       areaSqm: p.application?.areaSqm ?? null,
@@ -106,16 +105,16 @@ export default async function HomePage() {
   const partners = payload?.partners ?? [];
   const stats = payload?.stats ?? { partners: 0, monthReservations: 0, activeTours: 0, occupancy: 0 };
 
-  const kpis = [
-    { label: "Təsdiqlənmiş partnyor", value: stats.partners, hint: "Qoşulda fəaliyyət göstərən məkan və tur şirkəti" },
-    { label: "Canlı turlar", value: stats.activeTours, hint: "Bu an satışda olan aktiv turlar" },
-    { label: "Aylıq qoşulma", value: stats.monthReservations, hint: "Mobil tətbiq üzərindən edilən rezervasiyalar" },
-    { label: "Məşğulluq", value: `${stats.occupancy}%`, hint: "Dərc olunan turların oturacaq doluluğu" },
+  const kpis: { icon: LucideIcon; tone: "green" | "orange"; label: string; value: string | number; hint: string }[] = [
+    { icon: BadgeCheck, tone: "green", label: "Təsdiqlənmiş partnyor", value: stats.partners, hint: "Qoshulda fəaliyyət göstərən məkan və tur şirkəti" },
+    { icon: Bus, tone: "orange", label: "Canlı turlar", value: stats.activeTours, hint: "Bu an satışda olan aktiv turlar" },
+    { icon: UserCheck, tone: "green", label: "Aylıq qoşulma", value: stats.monthReservations, hint: "Mobil tətbiq üzərindən edilən rezervasiyalar" },
+    { icon: PieChart, tone: "orange", label: "Məşğulluq", value: `${stats.occupancy}%`, hint: "Dərc olunan turların oturacaq doluluğu" },
   ];
 
   const steps = [
     { n: "01", title: "Müraciət et", text: "Məkan və ya tur şirkəti formasını 5 dəqiqədə doldurun — müraciətiniz «Təsdiq gözləyir» statusuna düşür." },
-    { n: "02", title: "Qoşul komandası yoxlayır", text: "Daxili yoxlama tamamlanandan sonra təsdiq kodu (QSL-XXXX-XX) e-poçtla göndərilir — 72 saat keçərlidir." },
+    { n: "02", title: "Qoshul komandası yoxlayır", text: "Daxili yoxlama tamamlanandan sonra təsdiq kodu (QSL-XXXX-XX) e-poçtla göndərilir — 72 saat keçərlidir." },
     { n: "03", title: "Kodla ilk giriş", text: "Kod və e-poçtla birinci girişdə daimi şifrənizi yaradırsınız — kod təkistifadəlik olur." },
     { n: "04", title: "Panelə qoşul", text: "Turlar, avtobus oturacaqları, masalar və rezervasiyalar — hamısı bir paneldə, tətbiqlə real vaxt sinxron." },
   ];
@@ -139,20 +138,20 @@ export default async function HomePage() {
   ];
 
   const faqs = [
-    { q: "Vebsaytdan bilet ala bilərəmmi?", a: "Xeyr — Qoşul veb platforması tam B2B-dir. Rezervasiya və ödənişlər yalnız Qoşul mobil tətbiqi üzərindən həyata keçirilir. Vitrindəki «Qoşul tətbiqində aç» düyməsi sizi birbaşa tətbiqə yönləndirir (QR və ya deep link ilə)." },
+    { q: "Vebsaytdan bilet ala bilərəmmi?", a: "Xeyr — Qoshul veb platforması tam B2B-dir. Rezervasiya və ödənişlər yalnız Qoshul mobil tətbiqi üzərindən həyata keçirilir. Vitrindəki «Qoshul tətbiqində aç» düyməsi sizi birbaşa tətbiqə yönləndirir (QR və ya deep link ilə)." },
     { q: "Partnyor profili nədən ibarətdir?", a: "Qeydiyyat formasında topladığımız məlumatlar — kateqoriya, ünvan, xəritə konumu, tutum, iş saatları, orta hesab, rahatlıqlar və yüklədiyiniz şəkillər — partnyorun ümumi profilini yaradır. Bu profil «Partnyorlar» səhifəsində ictimai vitrində yayımlanır." },
-    { q: "Partnyor olmaq üçün nə lazımdır?", a: "Məkan (restoran, kafe, lounge) və ya tur şirkəti formalarından birini doldurun. Qoşul komandası müraciəti yoxlayır, təsdiqləndikdə e-poçtla təsdiq kodu (QSL-XXXX-XX) göndərilir. Kodla ilk girişdə şifrənizi yaradırsınız." },
+    { q: "Partnyor olmaq üçün nə lazımdır?", a: "Məkan (restoran, kafe, lounge) və ya tur şirkəti formalarından birini doldurun. Qoshul komandası müraciəti yoxlayır, təsdiqləndikdə e-poçtla təsdiq kodu (QSL-XXXX-XX) göndərilir. Kodla ilk girişdə şifrənizi yaradırsınız." },
     { q: "AI xidmətləri necə açılır?", a: "AI analiz və digər AI xidmətləri Pro abunəliyində açılır. Standart və Plus istifadəçiləri paketi yüksəltdikdə AI analiz dərhal panelində aktivləşir." },
     { q: "Veb panel mobil tətbiqlə necə sinxronlaşır?", a: "Hər ikisi eyni mərkəzli verilənlər bazasına qoşulub. Vebdə oturacağı bağlayan kimi 1 saniyədən az müddətdə tətbiqdə həmin oturacaq «Dolu» görünür — ayrıca sinxronizasiya yoxdur, tək baza var." },
-    { q: "Yönləndirilən müştəri üzrə qəpik necə işləyir?", a: "Abunə paketinə əlavə olaraq, Qoşul tətbiqi vasitəsilə sizə yönləndirilən hər real müştəri üçün paketinizə uyğun qəpik ödənişi tətbiq olunur — detallar «Qiymətlər» bölməsindədir." },
+    { q: "Yönləndirilən müştəri üzrə qəpik necə işləyir?", a: "Abunə paketinə əlavə olaraq, Qoshul tətbiqi vasitəsilə sizə yönləndirilən hər real müştəri üçün paketinizə uyğun qəpik ödənişi tətbiq olunur — detallar «Qiymətlər» bölməsindədir." },
   ];
 
   return (
     <PublicShell>
       {/* ============ HERO — Azərbaycan təbiəti foto fonu + Liquid Glass ============ */}
-      <PhotoBackdrop src="/bg/hero-mountains.jpg" alt="" overlay="medium" speed={0.07}>
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 lg:px-8 lg:pt-24">
-          <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+      <PhotoBackdrop src="/bg/hero-evening.jpg" alt="" overlay="medium" speed={0.07}>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-28 pt-20 sm:px-6 lg:px-8 lg:pt-28">
+          <div className="mx-auto max-w-3xl text-center">
             <div>
               <span className="glass-dark inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white ring-1 ring-white/40">
                 <span className="pulse-dot h-2 w-2 rounded-full bg-green-400" />
@@ -167,7 +166,7 @@ export default async function HomePage() {
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">
                 Məkanlar və tur şirkətləri üçün vahid platforma. Partnyor profiliniz —
                 qeydiyyatdakı məlumatlar və şəkilləriniz — ictimai vitrində görünür,
-                minlərlə istifadəçi isə Qoşul tətbiqindən birbaşa sizə qoşulur.
+                minlərlə istifadəçi isə Qoshul tətbiqindən birbaşa sizə qoşulur.
               </p>
               <div className="mt-9 flex flex-wrap gap-4">
                 <Link href="/qeydiyyat" className="btn-liquid sheen relative rounded-full px-8 py-4 text-base font-semibold text-white">
@@ -177,51 +176,42 @@ export default async function HomePage() {
                   Partnyorları gör
                 </Link>
               </div>
-              <div className="mt-9 flex flex-wrap gap-3">
-                {[
-                  { v: `${stats.partners}`, l: "partnyor" },
-                  { v: `${stats.activeTours}`, l: "canlı tur" },
-                  { v: `${stats.monthReservations}`, l: "aylıq qoşulma" },
-                ].map((s) => (
-                  <span key={s.l} className="glass-dark rounded-2xl px-4 py-2.5">
-                    <span className="font-display text-base font-extrabold text-white">{s.v}</span>
-                    <span className="ml-1.5 text-xs font-medium text-white/70">{s.l}</span>
-                  </span>
-                ))}
-              </div>
               <p className="mt-6 text-xs text-white/50">
-                Rezervasiya və ödənişlər yalnız Qoşul mobil tətbiqi üzərindən həyata keçirilir.
+                Rezervasiya və ödənişlər yalnız Qoshul mobil tətbiqi üzərindən həyata keçirilir.
               </p>
             </div>
-
-            {/* Canlı şüşə interfeys önizləməsi — avtobus oturacaq xəritəsi */}
-            <Parallax speed={0.05}>
-              <div className="relative mx-auto max-w-md lg:mr-0">
-                <SeatMapPreview />
-              </div>
-            </Parallax>
           </div>
         </div>
       </PhotoBackdrop>
 
-      {/* KPI zolağı — hero-nun altına daşan şüşə kartlar */}
-      <div className="relative z-20 mx-auto -mt-14 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="glass grid grid-cols-2 gap-2 rounded-[2rem] p-3 shadow-2xl lg:grid-cols-4">
-            {kpis.map((k) => (
-              <div key={k.label} className="rounded-[1.4rem] bg-white/55 px-5 py-5 text-center ring-1 ring-white/80 transition-all duration-500 hover:bg-white/80">
-                <div className="font-display text-3xl font-extrabold tracking-tight text-slate-900">{k.value}</div>
-                <div className="mt-1 text-xs font-bold text-slate-500">{k.label}</div>
-                <div className="mt-0.5 hidden text-[11px] leading-snug text-slate-400 sm:block">{k.hint}</div>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </div>
+      {/* Təsdiqlənmiş partnyor / Canlı turlar — ağ statistika bölməsi (vahid kart dizaynı) */}
+      <section className="relative z-20 -mt-16 scroll-mt-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+              {kpis.map((k, i) => (
+                <div
+                  key={k.label}
+                  className={`glass group rounded-[1.75rem] px-5 py-6 text-center shadow-xl ring-1 ring-white/80 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl ${
+                    i % 2 === 0 ? "" : ""
+                  }`}
+                >
+                  <span className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${k.tone === "orange" ? "bg-orange-500/12 text-orange-600 ring-1 ring-orange-500/20" : "bg-green-500/12 text-green-700 ring-1 ring-green-500/20"}`}>
+                    <k.icon size={22} aria-hidden />
+                  </span>
+                  <div className="mt-3.5 font-display text-3xl font-extrabold tracking-tight text-slate-900">{k.value}</div>
+                  <div className="mt-1 text-xs font-bold text-slate-600">{k.label}</div>
+                  <div className="mt-0.5 hidden text-[11px] leading-snug text-slate-400 sm:block">{k.hint}</div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       {/* ============ PARTNYORLAR — yalnız qeydiyyat məlumatları ============ */}
       <section id="partnyorlar" className="scroll-mt-24">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
@@ -231,7 +221,7 @@ export default async function HomePage() {
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-slate-500">
                   Yalnız qeydiyyatdan toplanan real məlumatlar: kateqoriya, ünvan, xəritə konumu,
-                  tutum, iş saatları, orta hesab, seçilmiş xüsusiyyətlər və şəkil qalereyası.
+                  tutum, masa sayı, sahə, iş saatları, seçilmiş xüsusiyyətlər və şəkil qalereyası.
                 </p>
               </div>
               <Link href="/partnyorlar" className="btn-glass rounded-full px-5 py-2.5 text-sm font-semibold text-slate-700">
@@ -261,7 +251,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-300">Qoşulma axını</p>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-300">Qoshulma axını</p>
               <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white drop-shadow-md sm:text-4xl">Necə işləyir?</h2>
               <p className="mt-3 text-white/75">
                 Müraciət → Daxili yoxlama → Təsdiq kodu (e-poçtla) → Admin panel. Heç bir şirkət formasını göndərən kimi avtomatik panelləşmir.

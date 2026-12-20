@@ -902,13 +902,22 @@ export function ProfileMediaClient() {
         {reelPlayer && (
           <div className="space-y-3">
             <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl bg-slate-900">
-              <video
-                src={reelPlayer.video}
-                className="aspect-[9/16] w-full object-contain"
-                controls
-                autoPlay
-                playsInline
-              />
+              {reelPlayer.mime === "text/uri-list" ? (
+                <iframe
+                  src={reelPlayer.video}
+                  className="aspect-[9/16] w-full"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  title={reelPlayer.caption || "Reels"}
+                />
+              ) : (
+                <video
+                  src={reelPlayer.video}
+                  className="aspect-[9/16] w-full object-contain"
+                  controls
+                  autoPlay
+                  playsInline
+                />
+              )}
             </div>
             <div className="flex items-center justify-between text-xs text-slate-600">
               <span className="flex items-center gap-1">
@@ -958,6 +967,7 @@ export function ProfileMediaClient() {
 }
 
 // --- Reels yükləmə modalı ----------------------------------------------------
+// İki üsul: [ Video fayl yüklə ] (cihazdan/qalereyadan, drag&drop, progress) | [ Link əlavə et ]
 
 function ReelUploadModal({
   open, onClose, busy, setBusy, onDone, showToast,
@@ -969,61 +979,208 @@ function ReelUploadModal({
   onDone: () => void | Promise<void>;
   showToast: (tone: "success" | "error", msg: string) => void;
 }) {
+  const [mode, setMode] = useState<"file" | "link">("file");
   const [video, setVideo] = useState<File | null>(null);
+  const [videoUrl, setVideoUrl] = useState<string>("");
+  const [dragOver, setDragOver] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [thumb, setThumb] = useState<File | null>(null);
   const [caption, setCaption] = useState("");
   const [link, setLink] = useState("");
 
   useEffect(() => {
     if (open) {
+      setMode("file");
       setVideo(null);
+      setVideoUrl("");
+      setDragOver(false);
+      setProgress(0);
       setThumb(null);
       setCaption("");
       setLink("");
     }
   }, [open]);
 
+  function pickFile(f: File | null) {
+    if (!f) return;
+    if (!/video\/(mp4|webm|quicktime)$/i.test(f.type)) {
+      showToast("error", "Yalnız MP4, WEBM və MOV videoları qəbul olunur.");
+      return;
+    }
+    if (f.size > 32 * 1024 * 1024) {
+      showToast("error", `Fayl ölçüsü limitdən böyükdür (${(f.size / 1048576).toFixed(1)} MB > 32 MB).`);
+      return;
+    }
+    setVideo(f);
+  }
+
   async function submit() {
-    if (!video) {
-      showToast("error", "Video faylı seçin (MP4 / WEBM).");
+    if (mode === "file" && !video) {
+      showToast("error", "Video faylı seçin (MP4 / WEBM / MOV).");
+      return;
+    }
+    if (mode === "link" && !videoUrl.trim()) {
+      showToast("error", "Video linkini yazın (https://…).");
       return;
     }
     setBusy(true);
+    setProgress(0);
     try {
-      const fd = new FormData();
-      fd.append("video", video);
-      if (thumb) fd.append("thumbnail", thumb);
-      fd.append("caption", caption);
-      fd.append("link", link);
-      const res = await fetch("/api/media/reels", { method: "POST", body: fd });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        showToast("error", data?.error ?? "Reels yüklənmədi.");
-        return;
+      if (mode === "file" && video) {
+        // Progress bar ilə yükləmə (XHR — fetch upload progress dəstəkləmir)
+        await new Promise<void>((resolve, reject) => {
+          const fd = new FormData();
+          fd.append("video", video);
+          if (thumb) fd.append("thumbnail", thumb);
+          fd.append("caption", caption);
+          fd.append("link", link);
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", "/api/media/reels");
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable) setProgress(Math.round((ev.loaded / ev.total) * 100));
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) resolve();
+            else {
+              try {
+                const d = JSON.parse(xhr.responseText);
+                reject(new Error(d.error ?? "Reels yüklənmədi."));
+              } catch {
+                reject(new Error("Reels yüklənmədi."));
+              }
+            }
+          };
+          xhr.onerror = () => reject(new Error("Şəbəkə xətası — yenidən cəhd edin."));
+          xhr.send(fd);
+        });
+      } else {
+        const res = await fetch("/api/media/reels", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sourceUrl: videoUrl.trim(), caption, link }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          showToast("error", data?.error ?? "Reels yüklənmədi.");
+          return;
+        }
       }
       await onDone();
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Reels yüklənmədi.");
     } finally {
       setBusy(false);
+      setProgress(0);
     }
   }
 
   return (
-    <Modal open={open} onClose={busy ? () => {} : onClose} title="Yeni Reels (şaquli video)">
+    <Modal open={open} onClose={busy ? () => {} : onClose} title="Yeni Reels (şaquli video)" wide>
       <div className="space-y-4">
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-slate-700">Video faylı (9:16, MP4 / WEBM, maks. 32 MB)</span>
-          <input
-            type="file"
-            accept="video/mp4,video/webm"
-            className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-green-700 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white`}
-            onChange={(e) => setVideo(e.target.files?.[0] ?? null)}
-          />
-          {video && (
-            <div className="mt-2 w-32 overflow-hidden rounded-xl border border-slate-200">
-              <video src={URL.createObjectURL(video)} className="aspect-[9/16] w-full object-cover" muted />
+        {/* Üsul seçimi: fayl | link */}
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "file"}
+            onClick={() => setMode("file")}
+            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${mode === "file" ? "bg-white text-green-700 shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:text-slate-700"}`}
+          >
+            <Upload size={15} aria-hidden /> Video fayl yüklə
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "link"}
+            onClick={() => setMode("link")}
+            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${mode === "link" ? "bg-white text-green-700 shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:text-slate-700"}`}
+          >
+            <Link2 size={15} aria-hidden /> Link əlavə et
+          </button>
+        </div>
+
+        {mode === "file" ? (
+          <>
+            {/* Drag & drop + cihazdan seçmə */}
+            <div
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                pickFile(e.dataTransfer.files?.[0] ?? null);
+              }}
+              className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition ${dragOver ? "border-green-600 bg-green-50" : "border-slate-300 bg-white/60"}`}
+            >
+              <Clapperboard size={28} className="mb-2 text-green-700" aria-hidden />
+              <p className="text-sm font-semibold text-slate-700">Videonu buraya sürüşdürün</p>
+              <p className="mt-1 text-xs text-slate-500">MP4 / WEBM / MOV • 9:16 • maks. 32 MB</p>
+              <label className="mt-3 cursor-pointer">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-green-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-green-800">
+                  <Upload size={13} aria-hidden /> Cihazdan / qalereyadan seç
+                </span>
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm,video/quicktime"
+                  className="hidden"
+                  onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+                />
+              </label>
             </div>
-          )}
-        </label>
+
+            {/* Önizləmə (Play/Pause) + fayl ölçüsü */}
+            {video && (
+              <div className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                <div className="relative w-24 overflow-hidden rounded-xl bg-slate-900">
+                  <video
+                    src={URL.createObjectURL(video)}
+                    className="aspect-[9/16] w-full object-cover"
+                    muted
+                    playsInline
+                    controls
+                    preload="metadata"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-slate-800">{video.name}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{(video.size / 1048576).toFixed(1)} MB • {video.type}</p>
+                  <button
+                    type="button"
+                    onClick={() => setVideo(null)}
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:underline"
+                  >
+                    <Trash2 size={12} aria-hidden /> Sil
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Yükləmə progress */}
+            {busy && progress > 0 && (
+              <div>
+                <div className="flex justify-between text-xs font-semibold text-slate-500">
+                  <span>Yüklənir…</span>
+                  <span>{progress}%</span>
+                </div>
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-gradient-to-r from-green-600 to-orange-500 transition-all" style={{ width: `${progress}%` }} />
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-semibold text-slate-700">Video linki (YouTube / Instagram / URL)</span>
+            <input
+              className={inputCls}
+              placeholder="https://…"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+            />
+            <span className="mt-1 block text-xs text-slate-500">Link paneldə saxlanılır və tətbiqə ötürülür.</span>
+          </label>
+        )}
+
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-slate-700">Qapaq şəkli (iştirakçı seçim)</span>
           <input

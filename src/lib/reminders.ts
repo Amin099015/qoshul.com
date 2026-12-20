@@ -33,7 +33,7 @@ export async function runDueReminders() {
       data: { reminder5SentAt: now },
     });
     await audit({
-      actorEmail: "system@qosul.app",
+      actorEmail: "system@qoshul.com",
       action: "REMINDER_SENT",
       entityType: "subscription",
       entityId: s.id,
@@ -60,7 +60,7 @@ export async function runDueReminders() {
       data: { status: "EXPIRED", reminderExpiredSentAt: now },
     });
     await audit({
-      actorEmail: "system@qosul.app",
+      actorEmail: "system@qoshul.com",
       action: "SUBSCRIPTION_EXPIRED",
       entityType: "subscription",
       entityId: s.id,

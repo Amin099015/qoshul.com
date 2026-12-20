@@ -55,7 +55,7 @@ export function CheckinConfirmClient({
           <span className="rounded-2xl bg-white/80 p-1 shadow-sm ring-1 ring-black/5">
             <QosulLogo size={40} />
           </span>
-          <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">Qoşul</span>
+          <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">Qoshul</span>
         </div>
 
         <div className="glass-strong rounded-[2rem] p-7 sm:p-8">
@@ -68,7 +68,7 @@ export function CheckinConfirmClient({
             </p>
             <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-slate-900">{partnerName}</h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
-              Qoşul tətbiqi ilə bu məkandakı tədbirə və ya qrupa qoşulmusunuzsa, gəlişinizi təsdiqləyin.
+              Qoshul tətbiqi ilə bu məkandakı tədbirə və ya qrupa qoşulmusunuzsa, gəlişinizi təsdiqləyin.
             </p>
           </div>
 
@@ -145,7 +145,7 @@ export function CheckinConfirmClient({
         </div>
 
         <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-400">
-          <Smartphone size={12} aria-hidden /> Qoşul tətbiqi ilə oxudunuz •{" "}
+          <Smartphone size={12} aria-hidden /> Qoshul tətbiqi ilə oxudunuz •{" "}
           <a href="/" className="inline-flex items-center gap-1 font-semibold text-green-700 hover:underline">
             <ArrowLeft size={11} aria-hidden /> Ana səhifə
           </a>

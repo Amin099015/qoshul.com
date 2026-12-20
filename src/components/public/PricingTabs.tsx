@@ -117,7 +117,7 @@ export function PricingTabs({ pricing }: { pricing: PricingData }) {
 
       {/* QEYD — dəqiq mətn */}
       <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-slate-400">
-        Hər müştəri üzrə qəpik ödənişi yalnız Qoşul tətbiqi vasitəsilə sizə yönləndirilən real istifadəçilərə tətbiq olunur.
+        Hər müştəri üzrə qəpik ödənişi yalnız Qoshul tətbiqi vasitəsilə sizə yönləndirilən real istifadəçilərə tətbiq olunur.
       </p>
     </div>
   );

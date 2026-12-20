@@ -19,7 +19,7 @@ export async function GET(req: Request) {
       take: limit,
       include: {
         owner: { select: { fullName: true, phone: true } },
-        application: { select: { category: true, subcategory: true, addressText: true, phone: true, lat: true, lng: true, priceTier: true, capacity: true, areaSqm: true, openTime: true, closeTime: true, amenitiesJson: true, photosJson: true, fleetDescription: true } },
+        application: { select: { category: true, subcategory: true, addressText: true, phone: true, lat: true, lng: true, locationType: true, tableCount: true, capacity: true, areaSqm: true, openTime: true, closeTime: true, amenitiesJson: true, photosJson: true, fleetDescription: true } },
         venues: {
           where: { isPublished: true },
           select: { id: true, name: true, city: true, category: true, currentAvailableSeats: true, zones: { select: { totalTables: true } } },
@@ -44,7 +44,8 @@ export async function GET(req: Request) {
       phone: p.application?.phone ?? p.owner.phone ?? null,
       lat: p.application?.lat ?? null,
       lng: p.application?.lng ?? null,
-      priceTier: p.application?.priceTier ?? null,
+      locationType: p.application?.locationType ?? null,
+      tableCount: p.application?.tableCount ?? null,
       capacity: p.application?.capacity ?? null,
       tables: p.venues.reduce((acc, v) => acc + v.zones.reduce((a, z) => a + z.totalTables, 0), 0) || null,
       areaSqm: p.application?.areaSqm ?? null,

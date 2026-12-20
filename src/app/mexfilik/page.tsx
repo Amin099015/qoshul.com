@@ -8,7 +8,7 @@ import { BulletList, InfoCard, LegalCard, LegalHero, LegalSectionHeader } from "
 export const metadata: Metadata = {
   title: "Məxfilik Siyasəti və Məlumatların Qorunması",
   description:
-    "Qoşul B2B platformasında toplanan məlumatlar, onların istifadə məqsədi, təhlükəsizlik tədbirləri (şifrələnmiş kodlar, RBAC, rate-limiting) və partnyorun məlumat hüquqları.",
+    "Qoshul B2B platformasında toplanan məlumatlar, onların istifadə məqsədi, təhlükəsizlik tədbirləri (şifrələnmiş kodlar, RBAC, rate-limiting) və partnyorun məlumat hüquqları.",
 };
 
 export default function MexfilikPage() {
@@ -18,7 +18,7 @@ export default function MexfilikPage() {
         <LegalHero
           kicker="Hüquqi Baza"
           title="Məxfilik Siyasəti və Məlumatların Qorunması"
-          intro="Bu siyasət Qoşul B2B platformasında qeydiyyat zamanı hansı məlumatların toplandığını, bu məlumatların necə istifadə edildiyini, hansı təhlükəsizlik tədbirlərinin görüldüyünü və partnyorun öz məlumatları üzrə hüquqlarını izah edir."
+          intro="Bu siyasət Qoshul B2B platformasında qeydiyyat zamanı hansı məlumatların toplandığını, bu məlumatların necə istifadə edildiyini, hansı təhlükəsizlik tədbirlərinin görüldüyünü və partnyorun öz məlumatları üzrə hüquqlarını izah edir."
           updated="Son yenilənmə: Dekabr 2026"
         />
 

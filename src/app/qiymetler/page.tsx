@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const faqs = [
   { q: "Ödənişlərə komissiya tətbiq olunurmu?", a: "Xeyr. Ödənişlər onlayn kart ödənişi ilə deyil, rəsmi e-poçt üzərindən bank kartı köçürməsi və çek təsdiqi ilə həyata keçirilir — App Store və Google Play komissiyaları tətbiq olunmur." },
   { q: "Paketləri dəyişə bilərəmmi?", a: "Bəli, istənilən vaxt panelinizdəki «Abunəlik və Ödənişlər» bölməsindən paketi seçib yeni ödəniş sorğusu göndərə bilərsiniz; çeki təsdiqlənəndən sonra yeni paket 30 gün aktiv olur." },
-  { q: "Qəpik ödənişi nə vaxt tətbiq olunur?", a: "Hər müştəri üzrə qəpik ödənişi yalnız Qoşul tətbiqi vasitəsilə sizə yönləndirilən real istifadəçilərə tətbiq olunur — tətbiqdən gəlməyən qonaqlara görə ödəniş yoxdur." },
+  { q: "Qəpik ödənişi nə vaxt tətbiq olunur?", a: "Hər müştəri üzrə qəpik ödənişi yalnız Qoshul tətbiqi vasitəsilə sizə yönləndirilən real istifadəçilərə tətbiq olunur — tətbiqdən gəlməyən qonaqlara görə ödəniş yoxdur." },
 ];
 
 export default function QiymetlerPage() {

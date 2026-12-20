@@ -9,15 +9,15 @@ type EmailKind = "APPROVED" | "REJECTED" | "INFO" | "NEW_APPLICATION" | "PAYMENT
 async function send(to: string, subject: string, bodyText: string, kind: EmailKind) {
   await prisma.emailOutbox.create({ data: { toEmail: to, subject, bodyText, kind } });
   // Produksiya qeydi: burada real SMTP/API adapteri (məs. Resend, SES) çağırılacaq.
-  console.log(`[Qoşul e-poçt] → ${to} | Mövzu: ${subject}`);
+  console.log(`[Qoshul e-poçt] → ${to} | Mövzu: ${subject}`);
 }
 
 /** TƏSDİQ E-POÇTU ŞABLONU (APPROVED) — Bölmə 6.3-dən birbaşa */
 export function sendApprovalEmail(opts: { businessName: string; email: string; code: string; loginUrl: string }) {
-  const subject = `Təbriklər! ${opts.businessName} Qoşul partnyoru kimi təsdiqləndi`;
+  const subject = `Təbriklər! ${opts.businessName} Qoshul partnyoru kimi təsdiqləndi`;
   const body = `Salam, ${opts.businessName} komandası!
 
-Qoşul platformasına etdiyiniz müraciət yoxlanıldı və uğurla təsdiqləndi.
+Qoshul platformasına etdiyiniz müraciət yoxlanıldı və uğurla təsdiqləndi.
 Admin panelinizə ilk giriş etmək və şifrənizi təyin etmək üçün aşağıdakı
 tək istifadəlik təsdiq kodundan istifadə edin:
 
@@ -27,27 +27,27 @@ Giriş linki: ${opts.loginUrl}
 Qeyd: Bu kod yalnız ${opts.email} ünvanı üçün keçərlidir və 72 saat ərzində aktivdir.
 
 Hörmətlə,
-Qoşul Komandası`;
+Qoshul Komandası`;
   return send(opts.email, subject, body, "APPROVED");
 }
 
 /** RƏDD / İMTİNA E-POÇTU ŞABLONU (REJECTED) — Bölmə 6.3-dən birbaşa */
 export function sendRejectionEmail(opts: { businessName: string; email: string; reason?: string }) {
-  const subject = "Qoşul partnyor müraciətiniz barədə yenilik";
+  const subject = "Qoshul partnyor müraciətiniz barədə yenilik";
   const reasonLine = opts.reason ? `\nSəbəb qeydi: ${opts.reason}\n` : "\n";
   const body = `Salam, ${opts.businessName} komandası!
 
-Qoşul platformasına göstərdiyiniz marağa görə təşəkkür edirik. Hazırda müraciətiniz
+Qoshul platformasına göstərdiyiniz marağa görə təşəkkür edirik. Hazırda müraciətiniz
 daxili seçim və keyfiyyət meyarlarımıza uyğun gəlmədiyi üçün təsdiqlənmədi.${reasonLine}
 Əlavə sualınız olarsa və ya məlumatlarınızı yeniləyib yenidən müraciət etmək istəsənz,
 bu e-poçta cavab yaza bilərsiniz.
 
 Hörmətlə,
-Qoşul Komandası`;
+Qoshul Komandası`;
   return send(opts.email, subject, body, "REJECTED");
 }
 
-/** Yeni müraciət Qoşul komandasına bildiriş */
+/** Yeni müraciət Qoshul komandasına bildiriş */
 export function notifyTeamOfApplication(opts: { appNumber: string; businessName: string; type: string }) {
   const subject = `Yeni partnyor müraciəti: ${opts.businessName} (${opts.appNumber})`;
   const body = `Yeni ${opts.type === "VENUE" ? "məkan" : "tur şirkəti"} müraciəti daxil oldu.
@@ -56,12 +56,12 @@ Müraciət nömrəsi: ${opts.appNumber}
 Biznes: ${opts.businessName}
 
 Super Admin panelindən yoxlayın: /super-admin`;
-  return send("komanda@qosul.app", subject, body, "NEW_APPLICATION");
+  return send("komanda@qoshul.com", subject, body, "NEW_APPLICATION");
 }
 
 /** Abunəlik təsdiqi (ödəniş qəbzi e-poçtu) */
 export function sendSubscriptionEmail(opts: { email: string; planName: string; amountAzn: number; receiptNo: string; endAt: Date }) {
-  const subject = `Qoşul abunəliyi aktivdir: ${opts.planName} paketi`;
+  const subject = `Qoshul abunəliyi aktivdir: ${opts.planName} paketi`;
   const body = `Salam!
 
 "${opts.planName}" paketi üzrə ödənişiniz qəbul edildi.
@@ -78,7 +78,7 @@ ${BRAND.name} Komandası`;
 
 /** Manual ödəniş sorğusu — partnyora bank kartı məlumatı göndəriləcəyi barədə */
 export function sendPaymentRequestEmail(opts: { email: string; partnerName: string; planName: string; amountAzn: number; receiptNo: string }) {
-  const subject = `Qoşul: "${opts.planName}" paketi üçün ödəniş məlumatı`;
+  const subject = `Qoshul: "${opts.planName}" paketi üçün ödəniş məlumatı`;
   const body = `Salam, ${opts.partnerName} komandası!
 
 "${opts.planName}" paketi üçün ödəniş sorğunuz qeydə alındı.
@@ -86,7 +86,7 @@ export function sendPaymentRequestEmail(opts: { email: string; partnerName: stri
 Məbləğ: ${opts.amountAzn.toFixed(2)} AZN (30 gün)
 Sorğu nömrəsi: ${opts.receiptNo}
 
-Qoşul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərəcək.
+Qoshul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərəcək.
 Köçürməni etdikdən sonra çekinizi bu e-poçta cavab olaraq göndərin və ya
 panelinizdəki "Çek göndərdim" formasından istifadə edin.
 
@@ -105,7 +105,7 @@ export function sendPaymentConfirmedEmail(opts: { email: string; planName: strin
 
 /** Yeniləmə xatırlatması — bitməyə 5 gün qalan və ya bitmə günü */
 export function sendRenewalReminderEmail(opts: { email: string; planName: string; amountAzn: number; daysLeft: number; endAt: Date }) {
-  const subject = opts.daysLeft <= 0 ? "Qoşul: abunəlik müddəti bitdi" : "Qoşul: abunəliyi yeniləyin";
+  const subject = opts.daysLeft <= 0 ? "Qoshul: abunəlik müddəti bitdi" : "Qoshul: abunəliyi yeniləyin";
   const body = `Salam!
 
 "${opts.planName}" paketinizin müddəti${opts.daysLeft <= 0 ? " bitib" : ` bitməyinə ${opts.daysLeft} gün qalıb`}.
@@ -122,7 +122,7 @@ ${BRAND.name} Komandası`;
 
 /** Müddət bitdi xatırlatması */
 export function sendSubscriptionExpiredEmail(opts: { email: string; planName: string; endAt: Date }) {
-  const subject = "Qoşul: 30 günlük abunəlik müddəti bitdi";
+  const subject = "Qoshul: 30 günlük abunəlik müddəti bitdi";
   const body = `Salam!
 
 "${opts.planName}" paketinizin 30 günlük müddəti ${opts.endAt.toLocaleDateString("az")} tarixində bitdi.
@@ -151,7 +151,7 @@ Super Admin panelində "Partnyorlar" tabında çekini yoxlayıb
 
 Hörmətlə,
 ${BRAND.name} Komandası`;
-  return send("super@qosul.app", subject, body, "PAYMENT");
+  return send("super@qoshul.com", subject, body, "PAYMENT");
 }
 
 /** Super Admin komandasına: yeni ödəniş sorğusu */
@@ -166,5 +166,5 @@ Məbləğ: ${opts.amountAzn.toFixed(2)} AZN (30 gün)
 Bank kartı məlumatlarını rəsmi e-poçtla göndərin və çeki gözləyin.
 Təsdiq üçün Super Admin panelində "Partnyorlar" tabında
 "+30 gün aktivləşdir / Çeki təsdiqlə" düyməsini istifadə edin.`;
-  return send("super@qosul.app", subject, body, "PAYMENT");
+  return send("super@qoshul.com", subject, body, "PAYMENT");
 }

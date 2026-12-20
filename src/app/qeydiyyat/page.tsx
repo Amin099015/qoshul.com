@@ -4,7 +4,7 @@ import { RegistrationForms } from "@/components/registration/RegistrationForms";
 
 export const metadata: Metadata = {
   title: "Partnyor Qeydiyyatı",
-  description: "Məkan və ya tur şirkəti olaraq Qoşul partnyoru olun — müraciət formu 5 dəqiqədə tamamlanır.",
+  description: "Məkan və ya tur şirkəti olaraq Qoshul partnyoru olun — müraciət formu 5 dəqiqədə tamamlanır.",
 };
 
 export default function QeydiyyatPage() {
@@ -15,7 +15,7 @@ export default function QeydiyyatPage() {
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-700">Müraciət</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-slate-900">Partnyor qeydiyyatı</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-500">
-            Formu doldurun — müraciətiniz «Təsdiq gözləyir» statusuna düşəcək. Qoşul komandası yoxlamadan sonra
+            Formu doldurun — müraciətiniz «Təsdiq gözləyir» statusuna düşəcək. Qoshul komandası yoxlamadan sonra
             təsdiq kodu (QSL-XXXX-XX) e-poçtla göndəriləcək. Heç bir şirkət avtomatik panelləşmir.
           </p>
         </div>

@@ -2,7 +2,7 @@
 
 // QR Check-in lövhəsi — /panel/qr
 // FREE-RIDER QORUMASI: partnyor öz sabit, unikal QR kodunu çap edir / yükləyir.
-// Müştəri (Qoşul mobil tətbiqi) QR-i oxuyur və gəlişi təsdiqləyir.
+// Müştəri (Qoshul mobil tətbiqi) QR-i oxuyur və gəlişi təsdiqləyir.
 // Panel yalnız canlı təsdiqlənən müştərilərin siyahısını və sayını real vaxtda göstərir.
 // Token və gəliş qeydləri 100% Rust (qosul-media) tərəfində saxlanılır.
 
@@ -134,7 +134,7 @@ export function QrCheckinClient() {
     setBusy("print");
     try {
       const svg = await fetchSvg();
-      const partnerName = state.partner?.name ?? "Qoşul partnyoru";
+      const partnerName = state.partner?.name ?? "Qoshul partnyoru";
       const w = window.open("", "_blank", "width=980,height=1180");
       if (!w) {
         flash("error", "Pop-up pəncərəsi açıla bilmədi — brauzer icazəsini yoxlayın.");
@@ -157,12 +157,12 @@ export function QrCheckinClient() {
   @media print { body { background: #fff; } .no-print { display: none; } }
 </style></head><body>
 <div class="card">
-  <div class="brand"><span>Q</span> Qoşul</div>
+  <div class="brand"><span>Q</span> Qoshul</div>
   <h1>${escapeHtml(partnerName)}</h1>
   <div class="sub">Gəliş təsdiqi üçün sabit QR kodu</div>
   <div class="qr">${svg}</div>
-  <p class="note">Qoşul tətbiqi ilə bu məkandakı tədbirə və ya qrupa qoşulan müştərilər öz telefonlarındakı skanerlə bu QR kodu oxudaraq gəlişlərini təsdiqləyir.</p>
-  <div class="foot">QR kodu sabitdir və yalnız bu partnyora aiddir • Qoşul</div>
+  <p class="note">Qoshul tətbiqi ilə bu məkandakı tədbirə və ya qrupa qoşulan müştərilər öz telefonlarındakı skanerlə bu QR kodu oxudaraq gəlişlərini təsdiqləyir.</p>
+  <div class="foot">QR kodu sabitdir və yalnız bu partnyora aiddir • Qoshul</div>
 </div>
 <script>window.onload=function(){setTimeout(function(){window.print()},350)}<\/script>
 </body></html>`);
@@ -205,14 +205,14 @@ export function QrCheckinClient() {
       ctx.fillRect(0, 0, W, 210);
       ctx.fillStyle = "#ffffff";
       ctx.font = "800 58px Arial, Helvetica, sans-serif";
-      ctx.fillText("Qoşul", 64, 92);
+      ctx.fillText("Qoshul", 64, 92);
       ctx.font = "500 24px Arial, Helvetica, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.85)";
       ctx.fillText("Gəliş təsdiqi • QR Check-in", 64, 140);
 
       ctx.fillStyle = "#0f172a";
       ctx.font = "800 44px Arial, Helvetica, sans-serif";
-      ctx.fillText((state.partner?.name ?? "Qoşul partnyoru").slice(0, 34), 64, 290);
+      ctx.fillText((state.partner?.name ?? "Qoshul partnyoru").slice(0, 34), 64, 290);
       ctx.fillStyle = "#64748b";
       ctx.font = "500 24px Arial, Helvetica, sans-serif";
       ctx.fillText(state.partner?.type === "TOUR" ? "Tur şirkəti" : "Məkan", 64, 328);
@@ -229,7 +229,7 @@ export function QrCheckinClient() {
       ctx.font = "500 26px Arial, Helvetica, sans-serif";
       wrapText(
         ctx,
-        "Qoşul tətbiqi ilə bu məkandakı tədbirə və ya qrupa qoşulan müştərilər öz telefonlarındakı skanerlə bu QR kodu oxudaraq gəlişlərini təsdiqləyir.",
+        "Qoshul tətbiqi ilə bu məkandakı tədbirə və ya qrupa qoşulan müştərilər öz telefonlarındakı skanerlə bu QR kodu oxudaraq gəlişlərini təsdiqləyir.",
         110,
         1180,
         860,
@@ -295,7 +295,7 @@ export function QrCheckinClient() {
     );
   }
 
-  const partnerName = state.partner?.name ?? "Qoşul partnyoru";
+  const partnerName = state.partner?.name ?? "Qoshul partnyoru";
   const isTour = state.partner?.type === "TOUR";
   const arrivals = state.arrivals ?? [];
   const masked = `••••••••${state.token.slice(-6)}`;
@@ -376,7 +376,7 @@ export function QrCheckinClient() {
             <span className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-green-700">
               <ShieldCheck size={13} aria-hidden /> Necə işləyir
             </span>
-            Qoşul tətbiqi ilə bu məkandakı tədbirə və ya qrupa qoşulan müştərilər öz telefonlarındakı
+            Qoshul tətbiqi ilə bu məkandakı tədbirə və ya qrupa qoşulan müştərilər öz telefonlarındakı
             skanerlə bu QR kodu oxudaraq gəlişlərini təsdiqləyir.
           </div>
 

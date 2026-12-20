@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck } from "lucide-react";
 import { Button, Alert, inputCls, Badge } from "@/components/ui/kit";
+import { DepositSettingsCard } from "@/components/panel/DepositSettingsCard";
 import { fmtDate } from "@/lib/utils";
 
 interface StaffRow { id: string; email: string; role: string; isActive: boolean; fullName?: string | null; position?: string | null; photoUrl?: string | null; bio?: string | null; invitedAt: string }
@@ -87,7 +88,7 @@ export function SettingsClient({ partnerName, partnerType }: { partnerName: stri
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <Info label="Biznes adı" value={partnerName} />
           <Info label="Növ" value={partnerType === "TOUR" ? "Tur şirkəti" : "Məkan"} />
-          <Info label="Təsdiq nişanı" value={<span className="inline-flex items-center gap-1"><BadgeCheck size={14} className="text-green-700" aria-hidden />Qoşul tərəfindən təsdiqlənib</span>} />
+          <Info label="Təsdiq nişanı" value={<span className="inline-flex items-center gap-1"><BadgeCheck size={14} className="text-green-700" aria-hidden />Qoshul tərəfindən təsdiqlənib</span>} />
         </div>
       </div>
 
@@ -160,6 +161,9 @@ export function SettingsClient({ partnerName, partnerType }: { partnerName: stri
           </table>
         </div>
       </div>
+
+      {/* Depozit tələbi */}
+      <DepositSettingsCard partnerType={partnerType} />
 
       {/* Şifrə dəyişmə */}
       <div className="max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

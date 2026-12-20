@@ -10,7 +10,7 @@ import { Bus, Check, MapPin, Send } from "lucide-react";
 import { Tabs, Alert, inputCls } from "@/components/ui/kit";
 import { QosulMascots } from "@/components/ui/Logo";
 import { PhotoUploader } from "./PhotoUploader";
-import { AMENITIES, VENUE_CATEGORIES, TOUR_CATEGORIES, PRICE_TIERS } from "@/lib/constants";
+import { AMENITIES, VENUE_CATEGORIES, TOUR_CATEGORIES, VENUE_LOCATION_TYPES } from "@/lib/constants";
 import { isValidEmail, isValidPhone, isValidTime } from "@/lib/utils";
 
 // Xəritə yalnız brauzerdə yüklənir (Leaflet window tələb edir)
@@ -21,7 +21,7 @@ const MapPicker = dynamic(() => import("./MapPicker").then((m) => m.MapPicker), 
 
 const emptyVenue = {
   businessName: "", phone: "+994 ", email: "", category: "", subcategory: "",
-  priceTier: 0, addressText: "", capacity: "", areaSqm: "", openTime: "", closeTime: "",
+  locationType: "", tableCount: "", addressText: "", capacity: "", areaSqm: "", openTime: "", closeTime: "",
 };
 const emptyTour = {
   businessName: "", phone: "+994 ", email: "", category: "", subcategory: "",
@@ -63,11 +63,12 @@ export function RegistrationForms() {
     if (!isValidPhone(venue.phone)) e.phone = "Telefon +994 formatında olmalıdır (məs. +994 50 000 00 00).";
     if (!isValidEmail(venue.email)) e.email = "Düzgün e-poçt ünvanı yazın — təsdiq kodu bu ünvana göndəriləcək.";
     if (!venue.category) e.category = "Kateqoriya seçin.";
-    if (!venue.priceTier) e.priceTier = "Orta hesab pilləsini seçin.";
     if (pin.lat === null || pin.lng === null) e.map = "Xəritədə məkanın yerini pinləyin.";
     if (venue.addressText.trim().length < 3) e.addressText = "Pinin üzərinə açıq ünvan yazın — küçə, bina, istiqamət.";
     const cap = parseInt(venue.capacity, 10);
     if (!cap || cap < 1 || cap > 10000) e.capacity = "Ümumi tutum üçün müsbət tam ədəd yazın (1–10000).";
+    const tables = parseInt(venue.tableCount, 10);
+    if (!tables || tables < 1 || tables > 2000) e.tableCount = "Masa sayı üçün müsbət tam ədəd yazın (1–2000).";
     const area = parseFloat(venue.areaSqm);
     if (!area || area <= 0) e.areaSqm = "Sahə üçün müsbət ədəd yazın.";
     if (!isValidTime(venue.openTime)) e.openTime = "Açılış saatı HH:MM formatında olmalıdır.";
@@ -107,7 +108,8 @@ export function RegistrationForms() {
             email: venue.email.trim(),
             category: venue.category,
             subcategory: venue.subcategory || null,
-            priceTier: venue.priceTier,
+            locationType: venue.locationType,
+            tableCount: parseInt(venue.tableCount, 10),
             lat: pin.lat, lng: pin.lng,
             addressText: venue.addressText.trim(),
             capacity: parseInt(venue.capacity, 10),
@@ -160,7 +162,7 @@ export function RegistrationForms() {
           <p className="text-xl font-extrabold tracking-wide">{result.appNumber}</p>
         </div>
         <p className="mt-4 text-sm leading-relaxed text-slate-600">
-          Müraciətiniz <strong>«Təsdiq gözləyir»</strong> statusuna düşdü. Qoşul komandası məlumatları yoxlayacaq;
+          Müraciətiniz <strong>«Təsdiq gözləyir»</strong> statusuna düşdü. Qoshul komandası məlumatları yoxlayacaq;
           təsdiqləndikdə <strong>təsdiq kodu (QSL-XXXX-XX)</strong> e-poçt ünvanınıza göndəriləcək.
         </p>
         <div className="mt-6 rounded-xl bg-blue-50 px-4 py-3 text-xs text-blue-700">
@@ -190,7 +192,7 @@ export function RegistrationForms() {
       <p className="mt-4 text-sm text-slate-500">
         {tab === "venue"
           ? "Şirkət hesabı üçün məkan müraciəti. Təsdiqləndikdən sonra məkanının admin paneli açılır — rezervasiyalar, zonalar, təkliflər bir paneldə."
-          : "Turlarını Qoşul-da yayımla: mərhələlər (toplanış, marşrut, düşərgə, aktivliklər) avtomatik tətbiqin vahid event cədvəlinə düşür — istifadəçilər həm tura, həm ayrı-ayrı aktivliklərə qoşulur."}
+          : "Turlarını Qoshul-da yayımla: mərhələlər (toplanış, marşrut, düşərgə, aktivliklər) avtomatik tətbiqin vahid event cədvəlinə düşür — istifadəçilər həm tura, həm ayrı-ayrı aktivliklərə qoşulur."}
       </p>
 
       <div className="mt-4 text-right">
@@ -245,23 +247,22 @@ export function RegistrationForms() {
                 </label>
 
                 <div className="sm:col-span-2">
-                  <FieldLabel req>Orta hesab</FieldLabel>
+                  <FieldLabel req>Yerləşmə növü</FieldLabel>
                   <div className="flex flex-wrap gap-2.5">
-                    {PRICE_TIERS.map((t) => (
+                    {VENUE_LOCATION_TYPES.map((t) => (
                       <button
                         type="button"
                         key={t.value}
-                        onClick={() => setV("priceTier", t.value)}
+                        onClick={() => setV("locationType", t.value)}
                         className={`flex min-w-[110px] flex-col rounded-xl border-2 px-4 py-2.5 text-center transition ${
-                          venue.priceTier === t.value ? "border-green-700 bg-green-50 shadow-sm" : "border-slate-200 bg-white hover:border-slate-300"
+                          venue.locationType === t.value ? "border-green-700 bg-green-50 shadow-sm" : "border-slate-200 bg-white hover:border-slate-300"
                         }`}
                       >
-                        <span className="text-base font-extrabold text-slate-900">{t.label}</span>
-                        <span className="text-[11px] text-slate-500">{t.hint}</span>
+                        <span className="text-sm font-extrabold text-slate-900">{t.label}</span>
                       </button>
                     ))}
                   </div>
-                  <FieldError e={errors.priceTier} />
+                  <FieldError e={errors.locationType} />
                 </div>
 
                 <label className="block">
@@ -271,11 +272,17 @@ export function RegistrationForms() {
                   <FieldError e={errors.addressText} />
                 </label>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-3 gap-4">
                   <label className="block">
                     <FieldLabel req>Ümumi tutum (nəfər)</FieldLabel>
                     <input type="number" min={1} max={10000} className={inputCls} placeholder="120" value={venue.capacity} onChange={(e) => setV("capacity", e.target.value)} />
                     <FieldError e={errors.capacity} />
+                  </label>
+                  <label className="block">
+                    <FieldLabel req>Masa sayı</FieldLabel>
+                    <input type="number" min={1} max={2000} className={inputCls} placeholder="28" value={venue.tableCount} onChange={(e) => setV("tableCount", e.target.value)} />
+                    <HintText>Ümumi masa/stejka sayı</HintText>
+                    <FieldError e={errors.tableCount} />
                   </label>
                   <label className="block">
                     <FieldLabel req>Sahəsi (m²)</FieldLabel>
@@ -302,7 +309,7 @@ export function RegistrationForms() {
 
               {/* 16 xüsusiyyət teqi */}
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <p className="text-sm font-semibold text-slate-700">Xüsusiyyətlər <span className="font-normal text-slate-400">(istəyə bağlı)</span></p>
+                <p className="text-sm font-semibold text-slate-700">Xüsusiyyətlər <span className="font-normal text-slate-400">(istəyə bağlı, çoxseçimli)</span></p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {AMENITIES.map((a) => {
                     const on = amenities.includes(a);
@@ -407,7 +414,7 @@ export function RegistrationForms() {
                 {submitting ? "Göndərilir..." : <span className="inline-flex items-center gap-2"><Send size={15} aria-hidden /> Göndər — müraciəti tamamla</span>}
               </button>
               <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                «Göndər» basılanda məlumatlar Qoşul komandasının rəsmi e-poçtuna yönləndirilir və müraciət
+                «Göndər» basılanda məlumatlar Qoshul komandasının rəsmi e-poçtuna yönləndirilir və müraciət
                 <strong> «Təsdiq gözləyir»</strong> statusuna düşür.
               </p>
               <Link href="/giris" className="mt-3 inline-block text-xs font-semibold text-blue-600 underline underline-offset-2">

@@ -1,11 +1,11 @@
 // QR kod generatoru — /api/qr?data=...&size=...
-// Vitrin kartlarının "Qoşul tətbiqində aç" modalı və rezervasiya bilet QR-ları üçün.
+// Vitrin kartlarının "Qoshul tətbiqində aç" modalı və rezervasiya bilet QR-ları üçün.
 import QRCode from "qrcode";
 import { NextResponse } from "next/server";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const data = searchParams.get("data") || "https://qosul.app";
+  const data = searchParams.get("data") || "https://qoshul.com";
   const size = Math.min(Math.max(parseInt(searchParams.get("size") || "200", 10), 80), 600);
 
   const svg = await QRCode.toString(data, {

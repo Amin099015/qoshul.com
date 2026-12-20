@@ -9,7 +9,7 @@ const DAY_MS = 86400000;
 
 export async function GET() {
   const session = await requireSuperAdmin();
-  if (!session) return NextResponse.json({ error: "Yalnız Qoşul komandası üçün." }, { status: 403 });
+  if (!session) return NextResponse.json({ error: "Yalnız Qoshul komandası üçün." }, { status: 403 });
 
   await runDueReminders();
 

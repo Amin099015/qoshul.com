@@ -1,7 +1,7 @@
 "use client";
 
 // Hero-nun canlı şüşə interfeys önizləməsi: avtobus oturacaq xəritəsi +
-// Qoşul App-dən gələn rezervasiya bildirişlərinin canlı animasiyası.
+// Qoshul App-dən gələn rezervasiya bildirişlərinin canlı animasiyası.
 import { useEffect, useRef, useState } from "react";
 import { Check, QrCode } from "lucide-react";
 
@@ -73,7 +73,7 @@ export function SeatMapPreview() {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate font-display text-base font-bold text-slate-900">Avtobus oturacaq xəritəsi</p>
-            <p className="mt-0.5 text-xs text-slate-500">Qoşul paneli · Sprinter · 20 yer</p>
+            <p className="mt-0.5 text-xs text-slate-500">Qoshul paneli · Sprinter · 20 yer</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-1 text-[11px] font-bold text-green-700 ring-1 ring-green-500/20">
             <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-green-500" />
@@ -138,7 +138,7 @@ export function SeatMapPreview() {
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-bold leading-tight text-slate-800">Yeni rezervasiya</p>
-              <p className="truncate text-[11px] font-medium text-slate-500">Yer {t.seat} · Qoşul App</p>
+              <p className="truncate text-[11px] font-medium text-slate-500">Yer {t.seat} · Qoshul App</p>
             </div>
           </div>
         ))}

@@ -6,8 +6,8 @@ import { notFound } from "next/navigation";
 import { CheckinConfirmClient } from "@/components/public/CheckinConfirmClient";
 
 export const metadata: Metadata = {
-  title: "Gəliş təsdiqi — Qoşul",
-  description: "Qoşul tətbiqi ilə gəlişi təsdiqləyin.",
+  title: "Gəliş təsdiqi — Qoshul",
+  description: "Qoshul tətbiqi ilə gəlişi təsdiqləyin.",
   robots: { index: false, follow: false },
 };
 

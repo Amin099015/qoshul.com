@@ -1,9 +1,9 @@
-# Qoşul — B2B Veb Platforması
+# Qoshul — B2B Veb Platforması
 
 **Tur şirkətləri və məkanlar üçün vahid B2B idarəetmə mərkəzi.**
 Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilər üçün qoşulma yeri. Hər ikisi **eyni mərkəzli bazaya** (Single Source of Truth) qoşulur.
 
-> QƏTİ QAYDA: Platformanın adı hər yerdə yalnız **«Qoşul»** yazılır. Bu platforma **100% B2B**-dir — vebdə adi istifadəçi (B2C) qeydiyyatı, səbət, bilet alma və ya rezervasiya **yoxdur**. Rezervasiya və ödənişlər yalnız Qoşul mobil tətbiqi üzərindən həyata keçirilir.
+> QƏTİ QAYDA: Platformanın adı hər yerdə yalnız **«Qoshul»** yazılır. Bu platforma **100% B2B**-dir — vebdə adi istifadəçi (B2C) qeydiyyatı, səbət, bilet alma və ya rezervasiya **yoxdur**. Rezervasiya və ödənişlər yalnız Qoshul mobil tətbiqi üzərindən həyata keçirilir.
 
 ## Texnologiya (Ən yaxşı seçim)
 
@@ -25,7 +25,7 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 | --- | --- | --- |
 | `/` | İctimai | Foto-fonlu Liquid Glass hero + oturacaq önizləməsi, KPI, partnyor profilləri, Necə işləyir, Qiymətlər, AI xidmətləri, FAQ |
 | `/partnyorlar` | İctimai | Bütün partnyorların ÜMUMİ profilləri (kateqoriya, ünvan, tutum, şəkillər) — tab + filtr + axtarış |
-| `/turlar` | İctimai | Canlı turlar vitrini (filtr + «Qoşul tətbiqində aç» QR modal) |
+| `/turlar` | İctimai | Canlı turlar vitrini (filtr + «Qoshul tətbiqində aç» QR modal) |
 | `/mekanlar` | İctimai | Canlı məkanlar vitrini (read-only) |
 | `/qiymetler` | İctimai | Vahid Rust `pricing_plans`: məkan 0/25/50 AZN + 20/30/50 qəpik; tur 0/25/50 AZN + 20/40/60 qəpik |
 | `/haqqimizda` | İctimai | B2B + B2C «WAU» səhifəsi: fəlsəfə, istifadəçilər və bizneslər üçün 2 geniş Liquid Glass blok, üç addalı ekosistem, dəyərlər, **Komandamız** — rəsmi 3 üzv (Amin Nuriyev / CFO, Muhəmməd Abdullayev / Full-Stack Developer, Ədalət Nəzirli / CTO) |
@@ -43,8 +43,10 @@ Veb — bizneslər üçün idarəetmə paneli, mobil tətbiq — istifadəçilə
 | `/panel/qr` | Partnyor | **Sabit, unikal QR Check-in lövhəsi**: böyük QR, çap/PDF, PNG kart, canlı «QR ilə gəldi» siyahısı |
 | `/panel/profil` | Partnyor | **Profil və Media** (Instagram tipli): avatar, qalereya, Reels, tədbirlər — həm məkan, həm tur demo hesabında |
 | `/panel/abunelik` | Partnyor | 30 günlük abunə, manual ödəniş (Ödəniş məlumatı al → çek → Super Admin təsdiqi), tarixçə, limitlər |
-| `/panel/tenzimlemeler` | Partnyor | Profil, işçi (staff) idarəetməsi — ad+vəzifə ilə ictimai profil, şifrə dəyişmə |
-| `/super-admin` | Qoşul komandası | Müraciət növbəsi, QSL kod, partnyorlar, paketlər, audit, outbox |
+| `/panel/isciler` | Partnyor | **İşçilər** (Users) — komanda/işçi əlavə etmə, rol və icazələr |
+| `/panel/ayarlar` | Partnyor | **Ayarlar** (Settings) — məkan məlumatlarının redaktəsi (masa sayı, tutum, sahə, xüsusiyyətlər, iş saatları), depozit standartları, şifrə |
+| `/panel/tenzimlemeler` | Köhnə link | `/panel/ayarlar`-a yönləndirir |
+| `/super-admin` | Qoshul komandası | Müraciət növbəsi, QSL kod, partnyorlar, paketlər, audit, outbox |
 
 ## Giriş axını (Approval-Code Gating)
 
@@ -102,7 +104,7 @@ Düymələr yuxarıdakı seed hesabları ilə `/api/auth/login` endpointinə sor
 
 ## Google loqosu (favicon / SEO)
 
-`public/` qovluğunda orijinal Qoşul loqosundan (heç bir yeni SVG/cizgi yoxdur) yaradılmış fayllar:
+`public/` qovluğunda orijinal Qoshul loqosundan (heç bir yeni SVG/cizgi yoxdur) yaradılmış fayllar:
 
 | Fayl | Ölçü | Məqsəd |
 | --- | --- | --- |
@@ -110,12 +112,12 @@ Düymələr yuxarıdakı seed hesabları ilə `/api/auth/login` endpointinə sor
 | `favicon-48x48.png` | 48×48 | Google Search minimum kvadrat ikon |
 | `favicon-192x192.png` / `favicon-512x512.png` | 192 / 512 | PWA + JSON-LD loqo |
 | `apple-touch-icon.png` | 180×180 | iOS ana ekran ikonu |
-| `site.webmanifest` | — | name "Qoşul", theme_color `#15803D`, icons 192/512 |
+| `site.webmanifest` | — | name "Qoshul", theme_color `#15803D`, icons 192/512 |
 | `og-image.png` | 1200×630 | Open Graph / Twitter önizləmə (loqo + brend adı) |
 
 Head teqləri `src/app/layout.tsx`-də metadata API vasitəsilə qurulub: `title`,
 `og:title/og:description/og:image`, `twitter:card = summary_large_image`, ikon linkləri
-və **JSON-LD `Organization`** şeması (`name: "Qoşul"`, `logo: favicon-192x192.png`).
+və **JSON-LD `Organization`** şeması (`name: "Qoshul"`, `logo: favicon-192x192.png`).
 
 ## Qiymətlər — vahid Rust `pricing_plans`
 
@@ -137,7 +139,7 @@ Super Admin eyni JSON-dan istifadə edir. Köhnə 49/99/199 AZN qiymətlər tama
 `/panel/abunelik` tam manual axınla işləyir:
 
 1. Partnyor paketi seçir → **«Ödəniş məlumatı al»** → `PENDING` sorğu yaranır.
-2. Qoşul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərir.
+2. Qoshul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərir.
 3. Partnyor köçürmə edir, çeki e-poçtla cavab və ya **«Çek göndərdim»** formu ilə göndərir.
 4. Status **«Çek yoxlanılır (Təsdiq gözləyir)»** qalır.
 5. Super Admin **«+30 gün / Çeki təsdiqlə»** basır → `active_until = təsdiq tarixi + 30 gün`, status `ACTIVE`.
@@ -255,4 +257,4 @@ qosul/
 
 ## QA və Qəbul Meyarları (Bölmə 13)
 
-Smoke test bu bəndləri avtomatik əhatə edir: brend qaydası (heç bir yerdə «Qoşul.az» yoxdur), B2C elementlərinin olmaması, QR modal, 14 sahə + 16 teq doğrulaması, QSL formatı və tək-istifadəliklik, rate limit (5→429), imtina axını, avtobus rəngləri, race condition (10 paralel → 1 uğur), QR check-in, RBAC (403/307), Excel ixracı, canlı mövcudluq sinxronu, audit jurnalı.
+Smoke test bu bəndləri avtomatik əhatə edir: brend qaydası (heç bir yerdə «Qoshul.az» yoxdur), B2C elementlərinin olmaması, QR modal, 14 sahə + 16 teq doğrulaması, QSL formatı və tək-istifadəliklik, rate limit (5→429), imtina axını, avtobus rəngləri, race condition (10 paralel → 1 uğur), QR check-in, RBAC (403/307), Excel ixracı, canlı mövcudluq sinxronu, audit jurnalı.

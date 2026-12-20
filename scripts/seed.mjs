@@ -1,7 +1,7 @@
-// Qoşul B2B — Seed (demo) məlumatları
+// Qoshul B2B — Seed (demo) məlumatları
 // İşə salma: node scripts/seed.mjs
 // Giriş hesabları (demo):
-//   Super Admin:   super@qosul.app   / QosulSuper2026!
+//   Super Admin:   super@qoshul.com   / QoshulSuper2026!
 //   Tur partnyoru: info@xezertravel.az / XezerTravel2026!
 //   Məkan partnyoru: info@nurgul.az   / NurgulLounge2026!
 // Həmçinin 2 ədəd PENDING müraciət yaradılır ki, Super Admin təsdiq axını canlı test edilsin.
@@ -25,7 +25,7 @@ function daysFromNow(d) {
 
 // SVG qapaq üzləri (offline-safe)
 function cover(category, title, c1, c2, icon) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="640" height="400" fill="url(#g)"/><g opacity="0.25" fill="#fff"><circle cx="560" cy="60" r="90"/><circle cx="80" cy="350" r="120"/></g><text x="320" y="180" text-anchor="middle" font-size="120" fill="#fff" opacity="0.95">${icon}</text><text x="320" y="290" text-anchor="middle" font-family="Arial" font-size="34" font-weight="bold" fill="#fff" opacity="0.95">${title.slice(0, 26)}</text><text x="320" y="330" text-anchor="middle" font-family="Arial" font-size="18" fill="#fff" opacity="0.7">${category} • Qoşul</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="640" height="400" fill="url(#g)"/><g opacity="0.25" fill="#fff"><circle cx="560" cy="60" r="90"/><circle cx="80" cy="350" r="120"/></g><text x="320" y="180" text-anchor="middle" font-size="120" fill="#fff" opacity="0.95">${icon}</text><text x="320" y="290" text-anchor="middle" font-family="Arial" font-size="34" font-weight="bold" fill="#fff" opacity="0.95">${title.slice(0, 26)}</text><text x="320" y="330" text-anchor="middle" font-family="Arial" font-size="18" fill="#fff" opacity="0.7">${category} • Qoshul</text></svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
@@ -36,7 +36,7 @@ function logo(initials, c1, c2) {
 }
 
 async function main() {
-  console.log("🌱 Qoşul seed başlayır...");
+  console.log("🌱 Qoshul seed başlayır...");
 
   // Köhnə məlumatları təmizlə (idempotent seed)
   await prisma.$transaction([
@@ -84,7 +84,7 @@ async function main() {
 
   // ---- 3. Super Admin ----
   const superAdmin = await prisma.user.create({
-    data: { email: "super@qosul.app", passwordHash: hashPassword("QosulSuper2026!"), role: "SUPER_ADMIN", fullName: "Qoşul Komandası", phone: "+994 50 111 22 33" },
+    data: { email: "super@qoshul.com", passwordHash: hashPassword("QoshulSuper2026!"), role: "SUPER_ADMIN", fullName: "Qoshul Komandası", phone: "+994 50 111 22 33" },
   });
 
   // ---- 4. Tur partnyoru: Xəzər Travel ----
@@ -92,7 +92,7 @@ async function main() {
     data: { email: "info@xezertravel.az", passwordHash: hashPassword("XezerTravel2026!"), role: "PARTNER_ADMIN", fullName: "Elnur Xəlilov", phone: "+994 50 200 10 10" },
   });
   const tourApp = await prisma.partnerApplication.create({
-    data: { appNumber: "APP-2026-0401", type: "TOUR", businessName: "Xəzər Travel", phone: "+994 50 200 10 10", email: "info@xezertravel.az", category: "Daxili turlar", subcategory: "Region turu", lat: 40.4093, lng: 49.8671, addressText: "Bakı, İçərişəhər, Qız Qalası yanı", fleetDescription: "3 minibus və 1 avtobus", photosJson: JSON.stringify(["/demo/xezer-bus.jpg", "/demo/xezer-mountain.jpg"]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 40 * 86400000) },
+    data: { appNumber: "APP-2026-0401", type: "TOUR", businessName: "Xəzər Travel", phone: "+994 50 200 10 10", email: "info@xezertravel.az", category: "Daxili turlar", subcategory: "Region turu", lat: 40.4093, lng: 49.8671, addressText: "Bakı, İçərişəhər, Qız Qalası yanı", fleetDescription: "3 minibus və 1 avtobus", photosJson: JSON.stringify(["/demo/xezer-bus.jpg", "/demo/xezer-mountain.jpg"]), status: "APPROVED", reviewedBy: "super@qoshul.com", reviewedAt: new Date(Date.now() - 40 * 86400000) },
   });
   const tourPartner = await prisma.partner.create({
     data: { applicationId: tourApp.id, ownerUserId: tourUser.id, type: "TOUR", name: "Xəzər Travel", logoUrl: logo("XT", "#15803D", "#22c55e"), verifiedBadge: true, status: "ACTIVE", fleetCount: 4 },
@@ -120,7 +120,7 @@ async function main() {
     data: { email: "info@nurgul.az", passwordHash: hashPassword("NurgulLounge2026!"), role: "PARTNER_ADMIN", fullName: "Nurgül Əliyeva", phone: "+994 55 300 20 20" },
   });
   const venueApp = await prisma.partnerApplication.create({
-    data: { appNumber: "APP-2026-0402", type: "VENUE", businessName: "Nurgül Lounge", phone: "+994 55 300 20 20", email: "info@nurgul.az", category: "Lounge", subcategory: "Music lounge", priceTier: 3, lat: 40.3863, lng: 49.8606, addressText: "Bakı, Nərimanov r-nu, Ə. Haqverdiyev pr. 12", capacity: 120, areaSqm: 240, openTime: "10:00", closeTime: "23:00", amenitiesJson: JSON.stringify(["Wi-Fi", "Parkinq", "Canlı musiqi", "VIP otaq", "Terassa / Bağ", "Kredit kartı ilə ödəniş"]), photosJson: JSON.stringify(["/demo/nurgul-lounge.jpg", "/demo/nurgul-terrace.jpg", "/demo/nurgul-vip.jpg"]), status: "APPROVED", reviewedBy: "super@qosul.app", reviewedAt: new Date(Date.now() - 30 * 86400000) },
+    data: { appNumber: "APP-2026-0402", type: "VENUE", businessName: "Nurgül Lounge", phone: "+994 55 300 20 20", email: "info@nurgul.az", category: "Lounge", subcategory: "Music lounge", locationType: "BOTH", tableCount: 28, lat: 40.3863, lng: 49.8606, addressText: "Bakı, Nərimanov r-nu, Ə. Haqverdiyev pr. 12", capacity: 120, areaSqm: 240, openTime: "10:00", closeTime: "23:00", amenitiesJson: JSON.stringify(["Wi-Fi", "Parkinq", "Canlı musiqi", "VIP otaq", "Terassa / Bağ", "Kredit kartı ilə ödəniş"]), photosJson: JSON.stringify(["/demo/nurgul-lounge.jpg", "/demo/nurgul-terrace.jpg", "/demo/nurgul-vip.jpg"]), status: "APPROVED", reviewedBy: "super@qoshul.com", reviewedAt: new Date(Date.now() - 30 * 86400000) },
   });
   const venuePartner = await prisma.partner.create({
     data: { applicationId: venueApp.id, ownerUserId: venueUser.id, type: "VENUE", name: "Nurgül Lounge", logoUrl: logo("NL", "#EA580C", "#fbbf24"), verifiedBadge: true, status: "ACTIVE" },
@@ -138,7 +138,7 @@ async function main() {
   const nurgulVenue = await prisma.venue.create({
     data: {
       partnerId: venuePartner.id, name: "Nurgül Lounge", city: "Bakı", address: "Nərimanov r-nu, Ə. Haqverdiyev pr. 12", lat: 40.3863, lng: 49.8606,
-      category: "Lounge", subcategory: "Music lounge", priceTier: 3, capacity: 120, areaSqm: 240, openTime: "10:00", closeTime: "23:00",
+      category: "Lounge", subcategory: "Music lounge", locationType: "BOTH", tableCount: 28, capacity: 120, areaSqm: 240, openTime: "10:00", closeTime: "23:00",
       currentAvailableSeats: 14, amenitiesJson: JSON.stringify(["Wi-Fi", "Parkinq", "Canlı musiqi", "VIP otaq", "Terassa / Bağ", "Kredit kartı ilə ödəniş"]),
       photosJson: JSON.stringify(["/demo/nurgul-lounge.jpg", "/demo/nurgul-terrace.jpg", "/demo/nurgul-vip.jpg"]), isPublished: true,
       zones: {
@@ -229,15 +229,15 @@ async function main() {
     data: { appNumber: "APP-2026-0412", type: "TOUR", businessName: "Şuşa Travel", phone: "+994 55 400 30 30", email: "info@sushatravel.az", category: "Daxili turlar", subcategory: "Tarixi yerlər", lat: 39.755, lng: 46.749, addressText: "Şuşa, Qaraqoyunlu küç. 5", fleetDescription: "2 minibus", photosJson: JSON.stringify([cover("Tur", "Şuşa Travel", "#7C3AED", "#a78bfa", "⛰️")]), status: "PENDING" },
   });
   await prisma.partnerApplication.create({
-    data: { appNumber: "APP-2026-0413", type: "VENUE", businessName: "Cafe Nəsimi", phone: "+994 50 500 40 40", email: "info@nesimi.az", category: "Kafe", subcategory: "Kofe evi", priceTier: 1, lat: 40.3706, lng: 49.8358, addressText: "Bakı, Nəsimi r-nu, 28 May küç. 3", capacity: 45, areaSqm: 80, openTime: "08:00", closeTime: "22:00", amenitiesJson: JSON.stringify(["Wi-Fi", "Tüstüsüz zona", "Sərf suyu / Şirniyyat", "Kredit kartı ilə ödəniş"]), photosJson: JSON.stringify([cover("Kafe", "Cafe Nəsimi", "#B45309", "#f59e0b", "☕")]), status: "PENDING" },
+    data: { appNumber: "APP-2026-0413", type: "VENUE", businessName: "Cafe Nəsimi", phone: "+994 50 500 40 40", email: "info@nesimi.az", category: "Kafe", subcategory: "Kofe evi", locationType: "INDOOR", tableCount: 12, lat: 40.3706, lng: 49.8358, addressText: "Bakı, Nəsimi r-nu, 28 May küç. 3", capacity: 45, areaSqm: 80, openTime: "08:00", closeTime: "22:00", amenitiesJson: JSON.stringify(["Wi-Fi", "Tüstüsüz zona", "Sərf suyu / Şirniyyat", "Kredit kartı ilə ödəniş"]), photosJson: JSON.stringify([cover("Kafe", "Cafe Nəsimi", "#B45309", "#f59e0b", "☕")]), status: "PENDING" },
   });
 
   // ---- 9. Audit qeydləri ----
   await prisma.auditLog.createMany({
     data: [
-      { actorId: superAdmin.id, actorEmail: "super@qosul.app", action: "APPLICATION_APPROVED", entityType: "partner_application", entityId: tourApp.id, metadataJson: JSON.stringify({ appNumber: "APP-2026-0401" }) },
-      { actorId: superAdmin.id, actorEmail: "super@qosul.app", action: "APPLICATION_APPROVED", entityType: "partner_application", entityId: venueApp.id, metadataJson: JSON.stringify({ appNumber: "APP-2026-0402" }) },
-      { actorId: superAdmin.id, actorEmail: "super@qosul.app", action: "SEED_COMPLETED", entityType: "system", metadataJson: JSON.stringify({ partners: 2, tours: 2, venues: 1 }) },
+      { actorId: superAdmin.id, actorEmail: "super@qoshul.com", action: "APPLICATION_APPROVED", entityType: "partner_application", entityId: tourApp.id, metadataJson: JSON.stringify({ appNumber: "APP-2026-0401" }) },
+      { actorId: superAdmin.id, actorEmail: "super@qoshul.com", action: "APPLICATION_APPROVED", entityType: "partner_application", entityId: venueApp.id, metadataJson: JSON.stringify({ appNumber: "APP-2026-0402" }) },
+      { actorId: superAdmin.id, actorEmail: "super@qoshul.com", action: "SEED_COMPLETED", entityType: "system", metadataJson: JSON.stringify({ partners: 2, tours: 2, venues: 1 }) },
     ],
   });
 

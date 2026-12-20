@@ -101,7 +101,7 @@ export function ShowcaseBrowser({ mode }: { mode: Mode }) {
 
       {!loading && !empty && (
         <p className="mt-8 text-center text-xs text-slate-400">
-          Rezervasiya və ödənişlər yalnız Qoşul mobil tətbiqi üzərindən həyata keçirilir.
+          Rezervasiya və ödənişlər yalnız Qoshul mobil tətbiqi üzərindən həyata keçirilir.
         </p>
       )}
     </div>

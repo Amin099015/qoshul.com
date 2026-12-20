@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BadgeCheck, Bus, UtensilsCrossed } from "lucide-react";
 import { Badge } from "@/components/ui/kit";
 import { AppOpenModal } from "./AppOpenModal";
-import { fmtAzn, fmtDate, fmtTime, priceTierLabel } from "@/lib/utils";
+import { fmtAzn, fmtDate, fmtTime } from "@/lib/utils";
 
 export interface TourCardData {
   id: string;
@@ -28,14 +28,20 @@ export interface VenueCardData {
   verified: boolean;
   category: string;
   city: string;
-  priceTier: number;
+  locationType: string | null;
   openTime: string;
   closeTime: string;
   coverUrl: string | null;
   availableSeats: number;
 }
 
-// Kart üzərində YEGANƏ düymə: "Qoşul tətbiqində aç" — 'Al'/'Səbətə at' QADAĞANDIR.
+// Kart üzərində YEGANƏ düymə: "Qoshul tətbiqində aç" — 'Al'/'Səbətə at' QADAĞANDIR.
+const VENUE_LOCATION_LABELS: Record<string, string> = {
+  INDOOR: "Qapalı məkan",
+  OUTDOOR: "Açıq hava",
+  BOTH: "Hər ikisi",
+  SEASONAL: "Mövsümi",
+};
 export function TourCard({ tour }: { tour: TourCardData }) {
   const [modal, setModal] = useState(false);
   const scarce = tour.availableSeats > 0 && tour.availableSeats <= 4;
@@ -72,7 +78,7 @@ export function TourCard({ tour }: { tour: TourCardData }) {
         <p className="flex items-center gap-1.5 text-xs text-slate-500">
           <span className="font-medium text-slate-700">{tour.partnerName}</span>
           {tour.verified && (
-            <span title="Qoşul tərəfindən təsdiqlənmiş partnyor" className="inline-flex items-center gap-0.5 text-green-700">
+            <span title="Qoshul tərəfindən təsdiqlənmiş partnyor" className="inline-flex items-center gap-0.5 text-green-700">
               <BadgeCheck size={13} strokeWidth={2} className="text-green-700" aria-hidden />
               Təsdiqlənib
             </span>
@@ -91,7 +97,7 @@ export function TourCard({ tour }: { tour: TourCardData }) {
           onClick={() => setModal(true)}
           className="mt-1 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
         >
-          Qoşul tətbiqində aç
+          Qoshul tətbiqində aç
         </button>
       </div>
 
@@ -118,9 +124,11 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-700 backdrop-blur">
           {venue.category} • {venue.city}
         </span>
-        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-orange-600 backdrop-blur">
-          Orta hesab: {priceTierLabel(venue.priceTier)}
-        </span>
+        {venue.locationType && (
+          <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-600 backdrop-blur">
+            {VENUE_LOCATION_LABELS[venue.locationType] ?? venue.locationType}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -145,7 +153,7 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
           onClick={() => setModal(true)}
           className="mt-1 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
         >
-          Qoşul tətbiqində aç
+          Qoshul tətbiqində aç
         </button>
       </div>
 

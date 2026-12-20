@@ -1,6 +1,12 @@
 "use client";
 
-// SUPER ADMİN PANELİ — Qoşul daxili komandası üçün (Bölmə 8)
+// SUPER ADMİN PANELİ — Qoshul daxili komandası üçün (Bölmə 8)
+const LOCATION_LABELS: Record<string, string> = {
+  INDOOR: "Qapalı məkan",
+  OUTDOOR: "Açıq hava",
+  BOTH: "Hər ikisi",
+  SEASONAL: "Mövsümi",
+};
 // Müraciət növbəsi → detallı yoxlama → Təsdiq/QSL kod göndər | Rədd
 // + Partnyor siyahısı (Suspend/Aktivləşdir) + Paket idarəetməsi + Audit jurnalı + Outbox
 import { useCallback, useEffect, useState } from "react";
@@ -18,11 +24,11 @@ import {
 import { Tabs, Button, Alert, inputCls, Badge, StatusBadge, Modal } from "@/components/ui/kit";
 import { QosulLogo } from "@/components/ui/Logo";
 import { STATUS_LABELS } from "@/lib/constants";
-import { fmtAzn, fmtDateTime, fmtTimeAgo, priceTierLabel } from "@/lib/utils";
+import { fmtAzn, fmtDateTime, fmtTimeAgo } from "@/lib/utils";
 
 interface AppRow {
   id: string; appNumber: string; type: string; businessName: string; phone: string; email: string;
-  category: string | null; subcategory: string | null; priceTier: number | null;
+  category: string | null; subcategory: string | null; locationType: string | null; tableCount: number | null;
   lat: number | null; lng: number | null; addressText: string;
   capacity: number | null; areaSqm: number | null; openTime: string | null; closeTime: string | null;
   amenities: string[]; fleetDescription: string | null; photos: string[];
@@ -163,7 +169,7 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
           <div className="flex items-center gap-3">
             <span className="rounded-xl ring-1 ring-slate-200 p-0.5"><QosulLogo size={34} /></span>
             <div>
-              <span className="font-display text-lg font-extrabold text-slate-900">Qoşul</span>
+              <span className="font-display text-lg font-extrabold text-slate-900">Qoshul</span>
               <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600">Super Admin</span>
             </div>
           </div>
@@ -406,7 +412,8 @@ export function SuperAdminClient({ adminName }: { adminName: string }) {
               <Detail label="Tarix" value={fmtDateTime(detail.createdAt)} />
               {detail.type === "VENUE" ? (
                 <>
-                  <Detail label="Orta hesab" value={detail.priceTier ? priceTierLabel(detail.priceTier) : "—"} />
+                  <Detail label="Yerləşmə növü" value={LOCATION_LABELS[detail.locationType ?? ""] ?? detail.locationType ?? "—"} />
+                  <Detail label="Masa sayı" value={detail.tableCount ? String(detail.tableCount) : "—"} />
                   <Detail label="Tutum" value={detail.capacity ? `${detail.capacity} nəfər` : "—"} />
                   <Detail label="Sahə" value={detail.areaSqm ? `${detail.areaSqm} m²` : "—"} />
                   <Detail label="İş saatları" value={detail.openTime && detail.closeTime ? `${detail.openTime} – ${detail.closeTime}` : "—"} />

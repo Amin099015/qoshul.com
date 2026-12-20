@@ -5,7 +5,7 @@ import { requireSuperAdmin } from "@/lib/auth";
 
 export async function GET(req: Request) {
   const session = await requireSuperAdmin();
-  if (!session) return NextResponse.json({ error: "Yalnız Qoşul komandası üçün." }, { status: 403 });
+  if (!session) return NextResponse.json({ error: "Yalnız Qoshul komandası üçün." }, { status: 403 });
 
   const { searchParams } = new URL(req.url);
   const limit = Math.min(parseInt(searchParams.get("limit") || "100", 10), 500);

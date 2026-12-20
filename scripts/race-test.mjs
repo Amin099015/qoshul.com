@@ -1,4 +1,4 @@
-// Qoşul — Race Condition dərin testi (Bölmə 9.2 / QA #12)
+// Qoshul — Race Condition dərin testi (Bölmə 9.2 / QA #12)
 // Eyni oturacağa eyni saniyədə N paralel sorğu → yalnız 1-i uğurlu olmalıdır.
 // İşə salma: node scripts/race-test.mjs [baseUrl] [parallelCount]
 const BASE = process.argv[2] || "http://localhost:3000";

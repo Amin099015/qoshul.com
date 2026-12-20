@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ZCode Sites start.sh — Qoşul B2B platforması (Next.js standalone + Prisma/SQLite
+# ZCode Sites start.sh — Qoshul B2B platforması (Next.js standalone + Prisma/SQLite
 # + Rust qosul-media servisi: profil fotosu, qalereya, Reels).
 # Foreground server on 0.0.0.0:$PORT; Rust media servisi fon rejimində :4000 portunda.
 set -euo pipefail
@@ -28,7 +28,7 @@ if [ ! -f "$AUTH_SECRET_FILE" ]; then
   node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))" > "$AUTH_SECRET_FILE"
 fi
 export AUTH_SECRET="$(cat "$AUTH_SECRET_FILE")"
-export APP_NAME="Qoşul"
+export APP_NAME="Qoshul"
 
 # --- Rust media servisi (qosul-media) — /api/media/* üçün 100% Rust backend ---
 export MEDIA_PORT="${MEDIA_PORT:-4000}"

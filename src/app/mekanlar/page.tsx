@@ -5,7 +5,7 @@ import { ShowcaseBrowser } from "@/components/public/ShowcaseBrowser";
 
 export const metadata: Metadata = {
   title: "Canlı Məkanlar",
-  description: "Qoşul platformasındakı restoran, kafe və lounge-lar — canlı boş yer sayı ilə.",
+  description: "Qoshul platformasındakı restoran, kafe və lounge-lar — canlı boş yer sayı ilə.",
 };
 
 export default function MekanlarPage() {
@@ -18,7 +18,7 @@ export default function MekanlarPage() {
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white drop-shadow-md">Canlı məkanlar</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">
             Restoran, kafe və lounge-lar (yalnız baxış üçün) — canlı boş masa sayı birbaşa paneldən gəlir.
-            Qoşulmaq üçün <strong className="text-white">Qoşul tətbiqində aç</strong> düyməsini istifadə edin.
+            Qoshulmaq üçün <strong className="text-white">Qoshul tətbiqində aç</strong> düyməsini istifadə edin.
           </p>
         </div>
       </PhotoBackdrop>

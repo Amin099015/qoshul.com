@@ -1,6 +1,6 @@
 "use client";
 
-// AVTOBUS OTURACAQ XƏRİTƏSİ — Qoşulun ən güclü B2B satış üstünlüyü (Bölmə 7.2)
+// AVTOBUS OTURACAQ XƏRİTƏSİ — Qoshulun ən güclü B2B satış üstünlüyü (Bölmə 7.2)
 // Boş (yaşıl) • Hold (sarı) • App-rezerv (narıncı) • Oflayn bağlı (tünd boz)
 // Klik: Boş/Oflayn oturacaqları admin oflayn bağlayır/açır; rezervli oturacağa
 // basanda iştirakçının məlumatı çıxır. 3 saniyədə bir avtomatik yenilənir (real vaxt).
@@ -174,7 +174,7 @@ export function SeatMap({ tourId, busName }: { tourId: string; busName: string |
           <div className="space-y-3 text-sm">
             <InfoRow label="İştirakçı adı" value={selected.reservation.customerName} />
             <InfoRow label="Telefon" value={selected.reservation.customerPhone ?? "—"} />
-            <InfoRow label="Mənbə" value={selected.reservation.source === "APP" ? "Qoşul App (mobil tətbiq)" : "Oflayn"} />
+            <InfoRow label="Mənbə" value={selected.reservation.source === "APP" ? "Qoshul App (mobil tətbiq)" : "Oflayn"} />
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Status</span>
               <Badge tone={selected.reservation.status === "CHECKED_IN" ? "green" : "orange"}>
@@ -183,7 +183,7 @@ export function SeatMap({ tourId, busName }: { tourId: string; busName: string |
             </div>
             <InfoRow label="Check-in" value={selected.reservation.checkedInAt ? `Gəldi — ${new Date(selected.reservation.checkedInAt).toLocaleString("az")}` : "Hələ gəlməyib"} />
             <p className="rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-700">
-              Bu oturacaq Qoşul tətbiqindən rezerv olunub — oflayn bağlana bilməz.
+              Bu oturacaq Qoshul tətbiqindən rezerv olunub — oflayn bağlana bilməz.
             </p>
           </div>
         ) : (

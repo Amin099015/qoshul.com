@@ -5,7 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { generateAppNumber } from "@/lib/codes";
 import { notifyTeamOfApplication } from "@/lib/email";
-import { AMENITIES } from "@/lib/constants";
+import { AMENITIES, VENUE_LOCATION_TYPES } from "@/lib/constants";
 
 const photoSchema = z
   .array(z.string().startsWith("data:image/"))
@@ -18,7 +18,8 @@ const venueSchema = z.object({
   email: z.string().trim().email(),
   category: z.string().min(1),
   subcategory: z.string().optional().nullable(),
-  priceTier: z.number().int().min(1).max(3),
+  locationType: z.enum(VENUE_LOCATION_TYPES.map((t) => t.value) as [string, ...string[]]),
+  tableCount: z.number().int().min(1).max(2000),
   lat: z.number(),
   lng: z.number(),
   addressText: z.string().trim().min(3).max(200),
@@ -26,7 +27,7 @@ const venueSchema = z.object({
   areaSqm: z.number().positive(),
   openTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Açılış saatı HH:MM formatında olmalıdır"),
   closeTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Bağlanma saatı HH:MM formatında olmalıdır"),
-  amenities: z.array(z.enum(AMENITIES as unknown as [string, ...string[]])).max(16).default([]),
+  amenities: z.array(z.enum(AMENITIES as unknown as [string, ...string[]])).max(40).default([]),
   photos: photoSchema.default([]),
 });
 
@@ -86,7 +87,8 @@ export async function POST(req: Request) {
       subcategory: data.subcategory ?? null,
       ...(data.type === "VENUE"
         ? {
-            priceTier: (data as z.infer<typeof venueSchema>).priceTier,
+            locationType: (data as z.infer<typeof venueSchema>).locationType,
+            tableCount: (data as z.infer<typeof venueSchema>).tableCount,
             capacity: (data as z.infer<typeof venueSchema>).capacity,
             areaSqm: (data as z.infer<typeof venueSchema>).areaSqm,
             openTime: (data as z.infer<typeof venueSchema>).openTime,
@@ -105,7 +107,7 @@ export async function POST(req: Request) {
     },
   });
 
-  // Qoşul komandasına bildiriş (outbox)
+  // Qoshul komandasına bildiriş (outbox)
   await notifyTeamOfApplication({
     appNumber,
     businessName: data.businessName,
@@ -135,7 +137,8 @@ function azFieldLabel(f: string): string {
     areaSqm: "Sahəsi (m²)",
     openTime: "Açılış saatı",
     closeTime: "Bağlanma saatı",
-    priceTier: "Orta hesab",
+    locationType: "Yerləşmə növü",
+    tableCount: "Masa sayı",
     fleetDescription: "Parkın həcmi / nəqliyyat sayı",
     photos: "Şəkillər",
     amenities: "Xüsusiyyətlər",

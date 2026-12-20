@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { QrCheckinClient } from "@/components/panel/QrCheckinClient";
 
 export const metadata: Metadata = {
-  title: "QR Check-in lövhəsi — Qoşul",
+  title: "QR Check-in lövhəsi — Qoshul",
   description:
     "Partnyorun sabit, unikal QR kodu: müştəri telefonla oxuyur, panel gəlişləri real vaxtda göstərir.",
 };

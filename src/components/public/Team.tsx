@@ -1,6 +1,6 @@
 import { BadgeCheck, type LucideIcon } from "lucide-react";
 
-// "Komandamız" — YALNIZ Qoşul-un rəsmi 3 üzvü.
+// "Komandamız" — YALNIZ Qoshul-un rəsmi 3 üzvü.
 // QƏTİ QAYDA: burada partnyor məkanların və ya tur şirkətlərinin komandaları
 // göstərilMİR — yalnız platformanın öz komandası.
 export interface TeamMember {
@@ -18,7 +18,7 @@ export const QOSUL_TEAM: TeamMember[] = [
     role: "Biznesin İnkişafı Meneceri / CFO",
     roleTone: "orange",
     description:
-      "Qoşulun biznes modelinin, B2B partnyorluq strategiyasının, qiymət və maliyyə planlamasının idarə edilməsinə cavabdehdir. Platformanın tur şirkətləri və məkanlarla əməkdaşlıq xəttini qurur.",
+      "Qoshulun biznes modelinin, B2B partnyorluq strategiyasının, qiymət və maliyyə planlamasının idarə edilməsinə cavabdehdir. Platformanın tur şirkətləri və məkanlarla əməkdaşlıq xəttini qurur.",
   },
   {
     initials: "MA",
@@ -26,7 +26,7 @@ export const QOSUL_TEAM: TeamMember[] = [
     role: "Full-Stack Developer",
     roleTone: "green",
     description:
-      "Qoşulun frontend və backend hissələrinin qurulması, interfeys axıcılığı, API inteqrasiyaları və real vaxt məlumat axınının texniki icrasına cavabdehdir.",
+      "Qoshulun frontend və backend hissələrinin qurulması, interfeys axıcılığı, API inteqrasiyaları və real vaxt məlumat axınının texniki icrasına cavabdehdir.",
   },
   {
     initials: "ƏN",

@@ -40,8 +40,10 @@ model PartnerApplication {
   email        String
   category     String?
   subcategory  String?
-  // 1 = ₼ | 2 = ₼₼ | 3 = ₼₼₼
-  priceTier    Int?
+  // Qapalı məkan / Açıq hava / Hər ikisi / Mövsümi (INDOOR | OUTDOOR | BOTH | SEASONAL)
+  locationType String?
+  // Ümumi masa/stejka sayı
+  tableCount   Int?
   lat          Float?
   lng          Float?
   addressText  String
@@ -139,7 +141,8 @@ model Venue {
   lng                    Float
   category               String
   subcategory            String?
-  priceTier              Int     @default(2)
+  locationType           String?
+  tableCount             Int?
   capacity               Int
   areaSqm                Float?
   openTime               String

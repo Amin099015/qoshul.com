@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   const info: Record<string, unknown> = {
-    service: "Qoşul B2B Platforması",
+    service: "Qoshul B2B Platforması",
     node: process.version,
     dbUrl: process.env.QOSUL_DB_URL ?? null,
     dataDir: process.env.DATA_DIR ?? null,

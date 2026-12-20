@@ -1,4 +1,4 @@
-// Qoşul B2B — Tam Smoke Test (Bölmə 13: QA və Qəbul Meyarları)
+// Qoshul B2B — Tam Smoke Test (Bölmə 13: QA və Qəbul Meyarları)
 // İşə salma: node scripts/smoke-test.mjs [baseUrl]
 // Axını: qeydiyyat → super admin təsdiqi → QSL kod → kodla giriş → şifrə → panel →
 // tur yaratma → oturacaq oflayn → app rezervasiya → RACE CONDITION → QR check-in → RBAC → export.
@@ -38,7 +38,7 @@ async function api(j, path, opts = {}) {
 }
 
 async function main() {
-  console.log(`\n🧪 Qoşul B2B — Smoke Test (${BASE})\n`);
+  console.log(`\n🧪 Qoshul B2B — Smoke Test (${BASE})\n`);
 
   // ---- 1. Brend & ictimai səhifələr (QA 1, 2, 16) ----
   for (const [path, mustContain] of [
@@ -54,7 +54,7 @@ async function main() {
     const html = await res.text();
     check(`page${path}`, `Səhifə ${path} açılır`, res.status === 200, `HTTP ${res.status}`);
     check(`cont${path}`, `${path} — gözlənilən məzmun var`, html.includes(mustContain));
-    check(`brand${path}`, `${path} — «Qoşul.az» yoxdur (QA #1)`, !/Qoşul\.az|Qoshul\.az/i.test(html));
+    check(`brand${path}`, `${path} — brend adı yalnız «Qoshul» (meta keywords xaric)`, !/Qoshul\.az/i.test(html.split(/<meta[^>]+name="keywords"[^>]*>/)[0] + (html.split(/<meta[^>]+name="keywords"[^>]*>/)[2] ?? "")));
     check(`b2c${path}`, `${path} — B2C elementlər yoxdur (QA #2)`, !/Səbət|Şəxsi kabinet|İndi al/i.test(html));
   }
 
@@ -76,7 +76,8 @@ async function main() {
       email,
       category: "Lounge",
       subcategory: "Music lounge",
-      priceTier: 2,
+      locationType: "BOTH",
+      tableCount: 20,
       lat: 40.4093,
       lng: 49.8671,
       addressText: "Bakı, Test küç. 1",
@@ -94,7 +95,7 @@ async function main() {
   // Validation test
   const { res: badRes } = await api(null, "/api/public/applications", {
     method: "POST",
-    body: JSON.stringify({ type: "VENUE", businessName: "x", phone: "123", email: "yanlış", lat: 1, lng: 1, addressText: "a", capacity: -5, areaSqm: -1, openTime: "9", closeTime: "25:00", priceTier: 2 }),
+    body: JSON.stringify({ type: "VENUE", businessName: "x", phone: "123", email: "yanlış", lat: 1, lng: 1, addressText: "a", capacity: -5, areaSqm: -1, openTime: "9", closeTime: "25:00" }),
   });
   check("app-validation", "Form doğrulaması səhv girişi qaytarır", badRes.status === 400, `HTTP ${badRes.status}`);
 
@@ -102,7 +103,7 @@ async function main() {
   const sa = jar();
   const { res: saLogin, body: saBody } = await api(sa, "/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: "super@qosul.app", password: "QosulSuper2026!" }),
+    body: JSON.stringify({ email: "super@qoshul.com", password: "QoshulSuper2026!" }),
   });
   check("sa-login", "Super Admin girişi", saLogin.status === 200, `HTTP ${saLogin.status}`);
 

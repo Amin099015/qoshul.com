@@ -6,7 +6,7 @@ import { requireSuperAdmin } from "@/lib/auth";
 
 export async function GET(req: Request) {
   const session = await requireSuperAdmin();
-  if (!session) return NextResponse.json({ error: "Yalnız Qoşul komandası üçün." }, { status: 403 });
+  if (!session) return NextResponse.json({ error: "Yalnız Qoshul komandası üçün." }, { status: 403 });
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get("status");
@@ -31,7 +31,8 @@ export async function GET(req: Request) {
       email: a.email,
       category: a.category,
       subcategory: a.subcategory,
-      priceTier: a.priceTier,
+      locationType: a.locationType,
+      tableCount: a.tableCount,
       lat: a.lat,
       lng: a.lng,
       addressText: a.addressText,

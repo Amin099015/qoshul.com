@@ -72,6 +72,20 @@ struct PartnerMedia {
     // Müştəri QR-i oxuyub gəlişi təsdiqləyəndə yaranan qeydlər
     #[serde(default)]
     arrivals: Vec<Arrival>,
+    // Depozit tələbi (məkan və tur partnyorları üçün)
+    #[serde(default)]
+    deposit: Option<DepositSettings>,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct DepositSettings {
+    enabled: bool,
+    // AZN — adam başı və ya masa başı
+    amount: f64,
+    // Per: PERSON (adam başı) | TABLE (masa başı) | FIXED (ümumi)
+    per: String,
+    // Qısa şərt/qayda qeydi
+    note: String,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -391,8 +405,8 @@ fn qr_payload(token: &str) -> String {
 fn checkin_token_for(partner_id: &str) -> String {
     let secret = std::env::var("QOSUL_CHECKIN_SECRET").unwrap_or_else(|_| "qosul-checkin-v1".to_string());
     let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("HMAC açarı yaradıla bilmədi");
-    mac.update(b"qosul:checkin:");
-    mac.update(partner_id.as_bytes());
+    let msg = format!("qosul:checkin:{partner_id}");
+    mac.update(msg.as_bytes());
     let out = mac.finalize().into_bytes();
     out[..16].iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -969,6 +983,51 @@ async fn delete_gallery_item(State(state): State<Arc<AppState>>, headers: Header
     (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
 }
 
+// POST /api/media/reels/link — JSON { sourceUrl, caption?, link? }
+// Link əlavə et rejimi: video faylı yox, xarici video URL-i saxlanılır.
+async fn upload_reel_link(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let tier = plan_tier(&state, &headers).await;
+    if !limits_for(tier).can_reels {
+        return err(StatusCode::FORBIDDEN, "Reels funksiyası Plus və Pro paketlərində mövcuddur. Paketinizi yüksəltin.");
+    }
+    let source_url = body.get("sourceUrl").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    let caption = body.get("caption").and_then(|v| v.as_str()).unwrap_or("").trim().chars().take(300).collect::<String>();
+    let link = body.get("link").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    if source_url.is_empty() || !(source_url.starts_with("https://") || source_url.starts_with("http://")) {
+        return err(StatusCode::BAD_REQUEST, "sourceUrl https:// və ya http:// ilə başlamalıdır.");
+    }
+    if source_url.len() > 600 {
+        return err(StatusCode::BAD_REQUEST, "Link ən çox 600 simvol ola bilər.");
+    }
+    if !link.is_empty() && !link.starts_with('/') && !link.starts_with("https://") && !link.starts_with("http://") {
+        return err(StatusCode::BAD_REQUEST, "Link '/...' və ya 'https://...' ilə başlamalıdır.");
+    }
+    let mut store = state.store.lock().unwrap();
+    let (id, total) = {
+        let pm = store.partners.entry(partner_id).or_default();
+        let reel = Reel {
+            id: Uuid::new_v4().simple().to_string(),
+            // Xarici URL birbaşa video kimi saxlanılır (pleyer iframe/embed üçün istifadə olunur)
+            video: source_url.clone(),
+            mime: "text/uri-list".into(),
+            thumbnail: None,
+            caption,
+            link,
+            views: 0,
+            created_at: now_unix() as i64,
+        };
+        let id = reel.id.clone();
+        pm.reels.push(reel);
+        (id, pm.reels.len())
+    };
+    save_store(&state, &store);
+    (StatusCode::CREATED, Json(serde_json::json!({ "ok": true, "id": id, "total": total }))).into_response()
+}
+
 // POST /api/media/reels — multipart: video, thumbnail?, caption?, link?
 async fn upload_reel(State(state): State<Arc<AppState>>, headers: HeaderMap, mut multipart: Multipart) -> Response {
     let partner_id = match auth_partner(&headers, &state.secret) {
@@ -1181,13 +1240,82 @@ async fn checkin_state(State(state): State<Arc<AppState>>, headers: HeaderMap) -
     };
     let mut sorted = arrivals;
     sorted.sort_by(|a, b| b.at.cmp(&a.at));
+    let deposit = {
+        let store = state.store.lock().unwrap();
+        store.partners.get(&partner_id).and_then(|pm| pm.deposit.clone())
+    };
     Json(serde_json::json!({
         "token": token,
         "qrPayload": qr_payload(&token),
         "arrivals": sorted,
+        "deposit": deposit,
         "partner": { "name": name, "type": kind },
     }))
     .into_response()
+}
+
+// GET /api/media/deposit — depozit tələbi (ictimai: vitrin kartları/modallar üçün)
+async fn deposit_public(State(state): State<Arc<AppState>>, Query(q): Query<ResolveQuery>) -> Response {
+    let Some(token) = q.token.filter(|t| !t.is_empty()) else {
+        return err(StatusCode::BAD_REQUEST, "QR token lazımdır.");
+    };
+    let store = state.store.lock().unwrap();
+    for pm in store.partners.values() {
+        if pm.checkin_qr_token.as_deref() == Some(token.trim()) {
+            return Json(serde_json::json!({
+                "ok": true,
+                "deposit": pm.deposit.clone(),
+                "partner": { "name": pm.partner_name.clone().unwrap_or_default() },
+            })).into_response();
+        }
+    }
+    err(StatusCode::NOT_FOUND, "Bu QR kodu tanınmadı.")
+}
+
+// GET /api/media/deposit/settings — partnyorun öz depozit parametrləri
+async fn deposit_settings(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let store = state.store.lock().unwrap();
+    let pm = store.partners.get(&partner_id);
+    Json(serde_json::json!({
+        "deposit": pm.and_then(|p| p.deposit.clone()).unwrap_or(DepositSettings {
+            enabled: false,
+            amount: 0.0,
+            per: "PERSON".into(),
+            note: String::new(),
+        }),
+    })).into_response()
+}
+
+// PUT /api/media/deposit/settings — depozit parametrlərini yenilə
+async fn deposit_update(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let enabled = body.get("enabled").and_then(|v| v.as_bool()).unwrap_or(false);
+    let amount = body.get("amount").and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let per = body.get("per").and_then(|v| v.as_str()).unwrap_or("PERSON").to_string();
+    let note = body.get("note").and_then(|v| v.as_str()).unwrap_or("").trim().chars().take(400).collect::<String>();
+    if !matches!(per.as_str(), "PERSON" | "TABLE" | "FIXED") {
+        return err(StatusCode::BAD_REQUEST, "per PERSON | TABLE | FIXED olmalıdır.");
+    }
+    if amount < 0.0 || amount > 100000.0 {
+        return err(StatusCode::BAD_REQUEST, "Depozit məbləği 0–100000 AZN arasında olmalıdır.");
+    }
+    if enabled && amount <= 0.0 {
+        return err(StatusCode::BAD_REQUEST, "Depozit aktivdirsa məbləğ 0-dan böyük olmalıdır.");
+    }
+    let mut store = state.store.lock().unwrap();
+    {
+        let pm = store.partners.entry(partner_id).or_default();
+        pm.deposit = Some(DepositSettings { enabled, amount, per: per.clone(), note: note.clone() });
+    }
+    save_store(&state, &store);
+    (StatusCode::OK, Json(serde_json::json!({ "ok": true, "deposit": { "enabled": enabled, "amount": amount, "per": per, "note": note } }))).into_response()
 }
 
 // GET /api/media/checkin/qr.svg — Rust tərəfində yaradılan QR SVG (partnyor girişi ilə)
@@ -1450,6 +1578,7 @@ async fn main() {
         .route("/api/media/gallery/reorder", patch(reorder_gallery))
         .route("/api/media/gallery/{id}", patch(update_gallery_item).delete(delete_gallery_item))
         .route("/api/media/reels", post(upload_reel))
+        .route("/api/media/reels/link", post(upload_reel_link))
         .route("/api/media/reels/{id}", patch(update_reel).delete(delete_reel))
         .route("/api/media/reels/{id}/thumbnail", post(update_reel_thumbnail))
         .route("/api/media/reels/{id}/view", post(view_reel))
@@ -1457,6 +1586,9 @@ async fn main() {
         .route("/api/media/checkin", get(checkin_state))
         .route("/api/media/checkin/qr.svg", get(checkin_qr_svg))
         .route("/api/media/checkin/resolve", get(checkin_resolve))
+        // Depozit tələbi (məkan və tur partnyorları üçün)
+        .route("/api/media/deposit", get(deposit_public))
+        .route("/api/media/deposit/settings", get(deposit_settings).put(deposit_update))
         .route("/api/media/checkin/confirm", post(checkin_confirm))
         // /faq altındakı əlaqə forması — 100% Rust store
         .route("/api/media/contact", post(contact_create))

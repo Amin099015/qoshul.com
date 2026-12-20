@@ -14,18 +14,39 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-// QƏTİ QAYDA: meta teqlərdə belə yalnız "Qoşul" yazılır
-const SITE_URL = "https://qosul-t71r.zai-ai.site";
+// QƏTİ QAYDA: meta teqlərdə belə yalnız "Qoshul" yazılır
+const SITE_URL = "https://qoshul.com";
+const SITE_URLS = ["https://qoshul.com", "https://qosul-t71r.zai-ai.site"];
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Qoşul — Turlar və Məkanlar üçün B2B İdarəetmə Platforması",
-    template: "%s | Qoşul",
+    default: "Qoshul — B2B Partnyor, Tur və Məkan İdarəetmə Platforması (Qoshul Business)",
+    template: "%s | Qoshul",
   },
   description:
-    "Məkanlar və tur şirkətləri üçün vahid B2B idarəetmə mərkəzi. Partnyor profiliniz ictimai vitrində görünür, minlərlə istifadəçi Qoşul mobil tətbiqindən birbaşa sizə qoşulur.",
-  applicationName: "Qoşul",
+    "Qoshul (Qoşul) platforması ilə restoran, kafe, lounge və tur şirkətlərini idarə edin. Qoshul Business və Qoshul Partners B2B paneli — turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
+  keywords: [
+    "Qoshul",
+    "Qoşul",
+    "qoshul.com",
+    "qoshul.az",
+    "Qoshul Partners",
+    "Qoşul Partners",
+    "Qoshul Business",
+    "Qoşul Business",
+    "Qoshul B2B",
+    "Qoşul B2B",
+    "Qoshul admin panel",
+    "Qoshul tətbiq",
+    "Qoshul app",
+    "Azərbaycan tur platforması",
+    "restoran idarəetmə",
+    "masa rezervasiyası",
+    "tur şirkətləri B2B",
+    "avtobus oturacaq rezervasiyası",
+  ],
+  applicationName: "Qoshul",
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -38,26 +59,31 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: "Qoşul",
+    siteName: "Qoshul",
     locale: "az_AZ",
-    title: "Qoşul — Turlar və Məkanlar üçün B2B İdarəetmə Platforması",
+    title: "Qoshul — B2B Partnyor, Tur və Məkan İdarəetmə Platforması (Qoshul Business)",
     description:
-      "Məkanlar və tur şirkətləri üçün vahid B2B idarəetmə mərkəzi — rezervasiyalar, avtobus oturacaq xəritəsi, masa idarəetməsi və QR check-in.",
+      "Qoshul (Qoşul) platforması ilə restoran, kafe, lounge və tur şirkətlərini idarə edin. Qoshul Business və Qoshul Partners B2B paneli — turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Qoşul — Turlar və Məkanlar üçün B2B İdarəetmə Platforması",
+        alt: "Qoshul — B2B Partnyor, Tur və Məkan İdarəetmə Platforması",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Qoşul — Turlar və Məkanlar üçün B2B İdarəetmə Platforması",
+    title: "Qoshul — B2B Partnyor, Tur və Məkan İdarəetmə Platforması",
     description:
-      "Məkanlar və tur şirkətləri üçün vahid B2B idarəetmə mərkəzi — rezervasiyalar, QR check-in və real vaxt oturacaq xəritəsi.",
+      "Qoshul (Qoşul) platforması — Qoshul Business B2B paneli: turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
     images: ["/og-image.png"],
+  },
+  alternates: { canonical: SITE_URL },
+  other: {
+    "og:url": SITE_URL,
+    "og:image": `${SITE_URL}/og-image.png`,
   },
 };
 
@@ -65,12 +91,13 @@ export const metadata: Metadata = {
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Qoşul",
+  name: "Qoshul",
+  alternateName: ["Qoşul", "Qoshul Business", "Qoshul Partners", "Qoşul Business", "Qoşul Partners", "qoshul.com", "qoshul.az"],
   url: SITE_URL,
   logo: `${SITE_URL}/favicon-192x192.png`,
   description:
-    "Turlar və Məkanlar üçün B2B İdarəetmə Platforması — restoran, kafe və lounge partnyorları ilə tur şirkətlərini vahid mərkəzdə birləşdirir.",
-  sameAs: [],
+    "Qoshul (Qoşul) — B2B Partnyor, Tur və Məkan İdarəetmə Platforması. Restoran, kafe və lounge partnyorları ilə tur şirkətlərini vahid mərkəzdə birləşdirir.",
+  sameAs: SITE_URLS.slice(1),
 };
 
 export default function RootLayout({

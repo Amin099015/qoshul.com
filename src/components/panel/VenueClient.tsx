@@ -91,7 +91,7 @@ export function VenueClient() {
     return (
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
         <p className="text-lg font-bold text-slate-700">Məkan məlumatı tapılmadı</p>
-        <p className="mt-2 text-sm text-slate-500">Qeydiyyat müraciətiniz təsdiqlənib, amma məkan qeydi yaradılmayıbsa Qoşul komandası ilə əlaqə saxlayın.</p>
+        <p className="mt-2 text-sm text-slate-500">Qeydiyyat müraciətiniz təsdiqlənib, amma məkan qeydi yaradılmayıbsa Qoshul komandası ilə əlaqə saxlayın.</p>
       </div>
     );
   }

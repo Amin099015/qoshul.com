@@ -5,7 +5,7 @@ import { requireSuperAdmin } from "@/lib/auth";
 
 export async function GET() {
   const session = await requireSuperAdmin();
-  if (!session) return NextResponse.json({ error: "Yalnız Qoşul komandası üçün." }, { status: 403 });
+  if (!session) return NextResponse.json({ error: "Yalnız Qoshul komandası üçün." }, { status: 403 });
 
   const emails = await prisma.emailOutbox.findMany({
     orderBy: { sentAt: "desc" },

@@ -86,7 +86,7 @@ export function ContactForm() {
     <form onSubmit={onSubmit} className="glass rounded-[2rem] p-7 sm:p-8">
       <h2 className="font-display text-xl font-extrabold tracking-tight text-slate-900">Bizə yazın</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-        Formu doldurun — müraciət Qoşul dəstək komandasına birbaşa çatır.
+        Formu doldurun — müraciət Qoshul dəstək komandasına birbaşa çatır.
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">

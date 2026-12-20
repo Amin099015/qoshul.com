@@ -8,17 +8,17 @@ import { ContactForm } from "@/components/public/ContactForm";
 export const metadata: Metadata = {
   title: "FAQ & Əlaqə — Tez-tez verilən suallar",
   description:
-    "Qoşul haqqında suallar: kodla giriş, qəpik hesablaması, avtobus oturacaqları, QR check-in, şəkil limitləri, paket dəyişikliyi — və cavab tapmadınızsa birbaşa əlaqə.",
+    "Qoshul haqqında suallar: kodla giriş, qəpik hesablaması, avtobus oturacaqları, QR check-in, şəkil limitləri, paket dəyişikliyi — və cavab tapmadınızsa birbaşa əlaqə.",
 };
 
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Vebsaytdan bilet ala bilərəmmi?",
-    a: "Xeyr — Qoşul veb platforması tam B2B-dir. Adi istifadəçi üçün səbət, bilet alma və ya rezervasiya vebsaytda yoxdur. Rezervasiya və ödənişlər yalnız Qoşul mobil tətbiqi (B2C) üzərindən həyata keçirilir; vebdəki hər düymə «Qoşul tətbiqində aç» şəklində tətbiqə yönləndirir (QR və ya deep link ilə).",
+    a: "Xeyr — Qoshul veb platforması tam B2B-dir. Adi istifadəçi üçün səbət, bilet alma və ya rezervasiya vebsaytda yoxdur. Rezervasiya və ödənişlər yalnız Qoshul mobil tətbiqi (B2C) üzərindən həyata keçirilir; vebdəki hər düymə «Qoshul tətbiqində aç» şəklində tətbiqə yönləndirir (QR və ya deep link ilə).",
   },
   {
     q: "Partnyor olmaq üçün nə lazımdır?",
-    a: "«Qeydiyyat» səhifəsindəki məkan (restoran, kafe, lounge və s.) və ya tur şirkəti formalarından birini doldurun — müraciət təxminən 5 dəqiqə çəkir. Müraciətiniz «Təsdiq gözləyir» statusuna düşür, Qoşul komandası daxili yoxlama aparır və təsdiqləndikdən sonra e-poçtunuza QSL-XXXX-XX təsdiq kodu göndərilir.",
+    a: "«Qeydiyyat» səhifəsindəki məkan (restoran, kafe, lounge və s.) və ya tur şirkəti formalarından birini doldurun — müraciət təxminən 5 dəqiqə çəkir. Müraciətiniz «Təsdiq gözləyir» statusuna düşür, Qoshul komandası daxili yoxlama aparır və təsdiqləndikdən sonra e-poçtunuza QSL-XXXX-XX təsdiq kodu göndərilir.",
   },
   {
     q: "Kodla giriş (QSL-XXXX-XX) necə işləyir?",
@@ -26,7 +26,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Yönləndirilən müştəri üzrə qəpik ödənişi necə hesablanır?",
-    a: "Abunə paketinizə əlavə olaraq, Qoşul tətbiqi vasitəsilə sizə yönləndirilən hər real müştəri üçün paketinizə uyğun qəpik ödənişi tətbiq olunur. Məkanlarda: Standart 20, Plus 30, Pro / VIP Premium 50 qəpik; tur şirkətlərində: Standart (Pulsuz) 20, Pro 40, VIP / Premium 60 qəpik. Tətbiqdən gəlməyən, öz qonaqlarınız üçün ödəniş yoxdur — hesablamaya yalnız tətbiq üzərindən təsdiqlənmiş real yönləndirmələr daxildir.",
+    a: "Abunə paketinizə əlavə olaraq, Qoshul tətbiqi vasitəsilə sizə yönləndirilən hər real müştəri üçün paketinizə uyğun qəpik ödənişi tətbiq olunur. Məkanlarda: Standart 20, Plus 30, Pro / VIP Premium 50 qəpik; tur şirkətlərində: Standart (Pulsuz) 20, Pro 40, VIP / Premium 60 qəpik. Tətbiqdən gəlməyən, öz qonaqlarınız üçün ödəniş yoxdur — hesablamaya yalnız tətbiq üzərindən təsdiqlənmiş real yönləndirmələr daxildir.",
   },
   {
     q: "Avtobus oturacaq xəritəsi necə idarə olunur?",
@@ -38,7 +38,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Abunəliyi necə ödəyirəm?",
-    a: "Qoşul-da onlayn kart ödənişi yoxdur. Paneldə paketi seçib «Ödəniş məlumatı al» düyməsini basırsınız; Qoşul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərir. Köçürməni etdikdən sonra çekinizi həmin e-poçta cavab olaraq və ya paneldəki «Çek göndərdim» forması ilə göndərirsiniz. Super Admin çeki təsdiqləyən kimi abunəliyiniz düz 30 gün ACTIVE olur. Ödəniş təsdiqlənənə qədər status «Çek yoxlanılır (Təsdiq gözləyir)» görünür.",
+    a: "Qoshul-da onlayn kart ödənişi yoxdur. Paneldə paketi seçib «Ödəniş məlumatı al» düyməsini basırsınız; Qoshul komandası bank kartı məlumatlarını rəsmi e-poçtla göndərir. Köçürməni etdikdən sonra çekinizi həmin e-poçta cavab olaraq və ya paneldəki «Çek göndərdim» forması ilə göndərirsiniz. Super Admin çeki təsdiqləyən kimi abunəliyiniz düz 30 gün ACTIVE olur. Ödəniş təsdiqlənənə qədər status «Çek yoxlanılır (Təsdiq gözləyir)» görünür.",
   },
   {
     q: "Müraciət zamanı neçə şəkil yükləyə bilərəm?",
@@ -117,7 +117,7 @@ export default function FaqPage() {
                 Sualınıza cavab tapmadınız?
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-500">
-                Formu doldurun — müraciətiniz Qoşul dəstək komandasına birbaşa çatır və 1 iş günü ərzində cavablanır.
+                Formu doldurun — müraciətiniz Qoshul dəstək komandasına birbaşa çatır və 1 iş günü ərzində cavablanır.
               </p>
             </div>
           </Reveal>
@@ -135,8 +135,8 @@ export default function FaqPage() {
                     </span>
                     <div>
                       <h3 className="font-display text-base font-bold text-slate-900">Rəsmi e-poçt</h3>
-                      <a href="mailto:info@qosul.app" className="text-sm font-semibold text-green-700 underline underline-offset-2">
-                        info@qosul.app
+                      <a href="mailto:info@qoshul.com" className="text-sm font-semibold text-green-700 underline underline-offset-2">
+                        info@qoshul.com
                       </a>
                     </div>
                   </div>

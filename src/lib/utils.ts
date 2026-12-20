@@ -38,9 +38,6 @@ export function daysUntil(d: Date | string): number {
   return Math.ceil((date.getTime() - Date.now()) / 86400000);
 }
 
-export function priceTierLabel(tier: number): string {
-  return tier === 1 ? "₼" : tier === 2 ? "₼₼" : "₼₼₼";
-}
 
 export function isValidPhone(p: string): boolean {
   return /^\+994\s?(50|51|55|70|77|99)\s?\d{3}\s?\d{2}\s?\d{2}$/.test(p.trim());

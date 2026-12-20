@@ -1,4 +1,4 @@
-// Qoşul rəsmi loqosu — brendin təqdim etdiyi orijinal loqo faylı (public/logo.png).
+// Qoshul rəsmi loqosu — brendin təqdim etdiyi orijinal loqo faylı (public/logo.png).
 // QAYDA: burada heç bir süni SVG/ikon/emoji ÇƏKİLMİR — yalnız <img> ilə orijinal
 // loqo, nisbəti qorunaraq (610×475), kəsilmədən istifadə olunur.
 const LOGO_SRC = "/logo.png";
@@ -13,7 +13,7 @@ export function QosulLogo({ size = 40, className = "" }: { size?: number; classN
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={size <= 52 ? LOGO_SRC_SMALL : LOGO_SRC}
-      alt="Qoşul loqosu"
+      alt="Qoshul loqosu"
       width={w}
       height={size}
       style={{ height: `${size}px`, width: `${w}px` }}
@@ -23,14 +23,14 @@ export function QosulLogo({ size = 40, className = "" }: { size?: number; classN
   );
 }
 
-/** Navbar / Footer wordmark: loqo + yalnız "Qoşul" adı. */
+/** Navbar / Footer wordmark: loqo + yalnız "Qoshul" adı. */
 export function QosulWordmark({ size = 38, className = "" }: { size?: number; className?: string }) {
   return (
     <span className={`flex items-center gap-2.5 ${className}`}>
       <span className="rounded-2xl bg-white/80 p-1 shadow-sm ring-1 ring-black/5">
         <QosulLogo size={size} />
       </span>
-      <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">Qoşul</span>
+      <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">Qoshul</span>
     </span>
   );
 }

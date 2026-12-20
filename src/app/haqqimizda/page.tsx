@@ -24,9 +24,9 @@ import { Reveal } from "@/components/public/Reveal";
 import { QOSUL_TEAM, TeamMemberCard } from "@/components/public/Team";
 
 export const metadata: Metadata = {
-  title: "Haqqımızda — Qoşul",
+  title: "Haqqımızda — Qoshul",
   description:
-    "Qoşul — insanları real həyatda bir araya gətirən, tədbir və səyahətləri asanlaşdıran, bizneslərin boş yerlərini canlı doldurmasına kömək edən B2B + B2C platforması.",
+    "Qoshul — insanları real həyatda bir araya gətirən, tədbir və səyahətləri asanlaşdıran, bizneslərin boş yerlərini canlı doldurmasına kömək edən B2B + B2C platforması.",
 };
 
 const values: { icon: LucideIcon; title: string; text: string; tone: "green" | "orange" }[] = [
@@ -45,7 +45,7 @@ const values: { icon: LucideIcon; title: string; text: string; tone: "green" | "
   {
     icon: ShieldCheck,
     title: "Yalnız keyfiyyətli partnyorlarla iş",
-    text: "Hər müraciət Qoşul komandası tərəfindən yoxlanır. Platformaya yalnız təsdiq kodu (QSL-XXXX-XX) alan, daxili yoxlamadan keçən məkan və tur şirkətləri daxil olur — kodla təsdiq süzgəci.",
+    text: "Hər müraciət Qoshul komandası tərəfindən yoxlanır. Platformaya yalnız təsdiq kodu (QSL-XXXX-XX) alan, daxili yoxlamadan keçən məkan və tur şirkətləri daxil olur — kodla təsdiq süzgəci.",
     tone: "green",
   },
 ];
@@ -55,7 +55,7 @@ const journey: { icon: LucideIcon; step: string; title: string; text: string; to
     icon: Smartphone,
     step: "01",
     title: "Mobil tətbiq (B2C)",
-    text: "İstifadəçi Qoşul tətbiqində turlara, tədbirlərə və qruplara qoşulur, oturacaq və masa rezerv edir, ödənişi tətbiq üzərindən tamamlayır.",
+    text: "İstifadəçi Qoshul tətbiqində turlara, tədbirlərə və qruplara qoşulur, oturacaq və masa rezerv edir, ödənişi tətbiq üzərindən tamamlayır.",
     tone: "green",
   },
   {
@@ -88,7 +88,7 @@ export default function HaqqimizdaPage() {
               İnsanları real həyatda bir araya gətiririk
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-slate-500">
-              <strong className="font-semibold text-slate-800">Qoşul</strong> — həm istifadəçilər, həm də bizneslər
+              <strong className="font-semibold text-slate-800">Qoshul</strong> — həm istifadəçilər, həm də bizneslər
               üçün vahid platformadır: mobil tətbiqdə spontan tədbirlərə və təhlükəsiz qrup turlarına qoşul,
               veb paneldə isə boş oturacaq və masaları canlı doldur.
             </p>
@@ -120,7 +120,7 @@ export default function HaqqimizdaPage() {
               </h2>
               <p className="mt-4 text-base leading-relaxed text-slate-500">
                 Biz onlayn layihə deyil, küçədə, məkanda və yolda baş verən real görüşlər üçün alət qururuq.
-                Qoşulun fəlsəfəsi üç sadə ideya üzərində qurulub.
+                Qoshulun fəlsəfəsi üç sadə ideya üzərində qurulub.
               </p>
             </div>
           </Reveal>
@@ -133,7 +133,7 @@ export default function HaqqimizdaPage() {
                 </span>
                 <h3 className="mt-4 font-display text-lg font-bold text-slate-900">İnsanları bir araya gətirmək</h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
-                  Şəhərdə bitən tədbir, həftəsonu qrup turu və ya yeni dostluq — Qoşul istifadəçini tək buraxmır.
+                  Şəhərdə bitən tədbir, həftəsonu qrup turu və ya yeni dostluq — Qoshul istifadəçini tək buraxmır.
                   Eyni maraq daşıyan insanları eyni məkana və eyni vaxta gətirir.
                 </p>
               </div>
@@ -146,7 +146,7 @@ export default function HaqqimizdaPage() {
                 <h3 className="mt-4 font-display text-lg font-bold text-slate-900">Spontanlığı asanlaşdırmaq</h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
                   Uzun planlaşdırma, onlarla mesaj və qaşık dəftəri yoxdur. Bir tətbiqdə yerinizi görün, rezerv edin
-                  və qoşulun — qalanını Qoşul həll edir.
+                  və qoşulun — qalanını Qoshul həll edir.
                 </p>
               </div>
             </Reveal>
@@ -157,7 +157,7 @@ export default function HaqqimizdaPage() {
                 </span>
                 <h3 className="mt-4 font-display text-lg font-bold text-slate-900">Ədalətli körpü qurmaq</h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
-                  Məkanın boş masası, avtobusun boş oturacağı bir gəlirdir. Qoşul bu boşluğu real müştəri ilə
+                  Məkanın boş masası, avtobusun boş oturacağı bir gəlirdir. Qoshul bu boşluğu real müştəri ilə
                   buluşdurur və hesablamasını şəffaf saxlayır.
                 </p>
               </div>
@@ -174,7 +174,7 @@ export default function HaqqimizdaPage() {
                 Hər iki tərəf üçün real dəyər
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-500">
-                Qoşul bir tərəfi digərinin hesabına qidalandırmır — istifadəçi və biznes eyni mərkəzli bazada
+                Qoshul bir tərəfi digərinin hesabına qidalandırmır — istifadəçi və biznes eyni mərkəzli bazada
                 bir-birini tamamlayır.
               </p>
             </div>
@@ -196,7 +196,7 @@ export default function HaqqimizdaPage() {
                     Yeni dostluqlar, canlı tədbirlər
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
-                    Qoşul tətbiqi şəhərdəki real həyatı sizin üçün açır — tək oturacaqdan qrupa qədər.
+                    Qoshul tətbiqi şəhərdəki real həyatı sizin üçün açır — tək oturacaqdan qrupa qədər.
                   </p>
                   <ul className="mt-6 space-y-3.5">
                     {[
@@ -214,7 +214,7 @@ export default function HaqqimizdaPage() {
                   </ul>
                   <div className="mt-7 flex flex-wrap items-center gap-3">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-green-700 px-4 py-2 text-xs font-bold text-white">
-                      <Smartphone size={13} aria-hidden /> Qoşul mobil tətbiqi (B2C)
+                      <Smartphone size={13} aria-hidden /> Qoshul mobil tətbiqi (B2C)
                     </span>
                     <span className="text-xs font-medium text-slate-400">Rezervasiya və ödəniş yalnız tətbiqdə</span>
                   </div>
@@ -255,7 +255,7 @@ export default function HaqqimizdaPage() {
                   </ul>
                   <div className="mt-7 flex flex-wrap items-center gap-3">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-4 py-2 text-xs font-bold text-white">
-                      <LayoutDashboard size={13} aria-hidden /> Qoşul B2B Veb Panel
+                      <LayoutDashboard size={13} aria-hidden /> Qoshul B2B Veb Panel
                     </span>
                     <Link href="/qeydiyyat" className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline">
                       Partnyor ol <ArrowRight size={13} aria-hidden />
@@ -341,7 +341,7 @@ export default function HaqqimizdaPage() {
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-700">Komandamız</p>
               <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                Qoşul komandası
+                Qoshul komandası
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-500">
                 Platformanı quran və hər gün inkişaf etdirən rəsmi komanda.
@@ -357,7 +357,7 @@ export default function HaqqimizdaPage() {
           </div>
           <Reveal>
             <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-slate-400">
-              Qeyd: bu bölmədə yalnız Qoşul platformasının rəsmi komandası təqdim olunur — partnyor məkanların
+              Qeyd: bu bölmədə yalnız Qoshul platformasının rəsmi komandası təqdim olunur — partnyor məkanların
               və tur şirkətlərinin komandaları ayrıca öz profillərində yer alır.
             </p>
           </Reveal>
@@ -371,7 +371,7 @@ export default function HaqqimizdaPage() {
                 <Sparkles size={22} aria-hidden />
               </span>
               <div>
-                <h3 className="font-display text-lg font-bold text-slate-900">Qoşul ilə real həyat</h3>
+                <h3 className="font-display text-lg font-bold text-slate-900">Qoshul ilə real həyat</h3>
                 <p className="mt-1 text-sm leading-relaxed text-slate-500">
                   Biznesiniz üçün partnyorluq, istifadəçilər üçün isə tətbiq üzərindən qoşulma — hər ikisi eyni mərkəzdən idarə olunur.
                 </p>
