@@ -383,6 +383,17 @@ fn qr_payload(token: &str) -> String {
     format!("{}/checkin/{}", base.trim_end_matches('/'), token)
 }
 
+/// Sabit token: HMAC-SHA256(partnerId, QOSUL_CHECKIN_SECRET) → 32 heks simvol.
+/// random yox, deterministikdir: instance restart/deploy zamanı çap edilmiş QR pozulmur.
+fn checkin_token_for(partner_id: &str) -> String {
+    let secret = std::env::var("QOSUL_CHECKIN_SECRET").unwrap_or_else(|_| "qosul-checkin-v1".to_string());
+    let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("HMAC açarı yaradıla bilmədi");
+    mac.update(b"qosul:checkin:");
+    mac.update(partner_id.as_bytes());
+    let out = mac.finalize().into_bytes();
+    out[..16].iter().map(|b| format!("{b:02x}")).collect()
+}
+
 /// Sabit check-in tokenini qaytarır; yoxdursa yaradır (partnyor adı/type ilə birgə saxlayır).
 async fn ensure_checkin(
     state: &Arc<AppState>,
@@ -405,7 +416,7 @@ async fn ensure_checkin(
     }
 
     let (name, kind) = fetch_partner_info(state, headers).await;
-    let token = Uuid::new_v4().simple().to_string();
+    let token = checkin_token_for(partner_id);
     let arrivals;
     {
         let mut store = state.store.lock().unwrap();

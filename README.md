@@ -135,7 +135,9 @@ Panelə «Profil və Media» bölməsi əlavə edilib (həm məkan, həm tur par
 
 Köhnü **kamera/QR oxuyucu** Admin Paneldən tamamilə ləğv edilib. Yeni model **free-rider qoruması**dır:
 
-- Hər partnyor üçün Rust servisində unikal, sabit `checkin_qr_token` yaradılır (32 heks simvol, saxlanılır).
+- Hər partnyor üçün Rust servisində unikal, sabit `checkin_qr_token` yaradılır:
+  `HMAC-SHA256(partnerId, QOSUL_CHECKIN_SECRET)` → 32 heks simvol. Deterministik olduğu üçün
+  instance restart/deploy zamanı çap edilmiş QR kod pozulmur.
 - `/panel/qr` bölməsində böyük QR kod + **«Çap et / PDF»**, **«Kartı yüklə (PNG)»**, linki kopyalama
   və «Telefonda sına» düymələri var.
 - Müştəri telefonla QR-i oxuyur, `/checkin/{token}` səhifəsində adını yazıb gəlişi təsdiqləyir.
