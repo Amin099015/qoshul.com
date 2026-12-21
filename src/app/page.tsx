@@ -149,10 +149,10 @@ export default async function HomePage() {
   ];
 
   return (
-    <PublicShell>
+    <PublicShell bleed>
       {/* ============ HERO — Azərbaycan təbiəti foto fonu + Liquid Glass ============ */}
       <PhotoBackdrop src="/bg/hero-evening.jpg" alt="" overlay="medium" speed={0.07}>
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-28 pt-20 sm:px-6 lg:px-8 lg:pt-28">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 lg:px-8 lg:pt-36">
           <div className="mx-auto max-w-3xl text-center">
             <div>
               <span className="glass-dark inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white ring-1 ring-white/40">
@@ -186,8 +186,9 @@ export default async function HomePage() {
         </div>
       </PhotoBackdrop>
 
-      {/* Təsdiqlənmiş partnyor / Canlı turlar — ağ statistika bölməsi (vahid kart dizaynı) */}
-      <section className="relative z-20 -mt-16 scroll-mt-24">
+      {/* Təsdiqlənmiş partnyor / Canlı turlar — Hero şəklindən tam aşağıda, ayrı və
+          təmiz statistika bölməsi. Heç bir mənfi margin/overlap yoxdur. */}
+      <section className="py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">

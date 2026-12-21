@@ -56,6 +56,71 @@ const GRID_CELL: Record<string, string> = {
 
 const DEFAULT_ZONES = ["Əsas zal", "Terrassa", "Açıq hava", "VIP kabinetlər"];
 
+// Kart üzərindən fərdi depozit məbləği/qeydi — blur və ya Enter ilə saxlanır.
+function DepositInlineFields({
+  space,
+  disabled,
+  onSave,
+}: {
+  space: SpaceItem;
+  disabled: boolean;
+  onSave: (patch: Partial<SpaceItem>) => void;
+}) {
+  const [amount, setAmount] = useState(String(space.depositAmount || ""));
+  const [note, setNote] = useState(space.depositNote || "");
+
+  useEffect(() => { setAmount(String(space.depositAmount || "")); }, [space.depositAmount]);
+  useEffect(() => { setNote(space.depositNote || ""); }, [space.depositNote]);
+
+  function commitAmount() {
+    const v = parseFloat(amount);
+    if (!Number.isFinite(v) || v < 0) { setAmount(String(space.depositAmount || "")); return; }
+    if (v === space.depositAmount) return;
+    onSave({ depositAmount: v });
+  }
+
+  function commitNote() {
+    if (note === space.depositNote) return;
+    onSave({ depositNote: note.trim() });
+  }
+
+  return (
+    <div className="mt-2 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-2">
+      <label className="block">
+        <span className="mb-1 block text-[9px] font-bold uppercase tracking-wide text-slate-400">Məbləğ (AZN)</span>
+        <input
+          type="number"
+          min={0}
+          step="0.01"
+          inputMode="decimal"
+          disabled={disabled}
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          onBlur={commitAmount}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.currentTarget.blur(); } }}
+          className={`${inputCls} py-1.5 text-xs`}
+          aria-label={`${space.label} depozit məbləği (AZN)`}
+        />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-[9px] font-bold uppercase tracking-wide text-slate-400">Şərt qeydi</span>
+        <input
+          disabled={disabled}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          onBlur={commitNote}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.currentTarget.blur(); } }}
+          placeholder="məs. Ləğv olunmur"
+          maxLength={200}
+          className={`${inputCls} py-1.5 text-xs`}
+          aria-label={`${space.label} depozit şərti`}
+        />
+      </label>
+    </div>
+  );
+}
+
+
 const emptyDraft = {
   kind: "TABLE",
   label: "",
@@ -356,12 +421,15 @@ export function SpacesManager() {
                   aria-checked={s.depositEnabled}
                   aria-label="Depozit tələbi açarı"
                   disabled={busy}
-                  onClick={() => patchSpace(s.id, { depositEnabled: !s.depositEnabled, depositAmount: !s.depositEnabled && s.depositAmount <= 0 ? 20 : s.depositAmount })}
+                  onClick={() => patchSpace(s.id, { depositEnabled: !s.depositEnabled, depositAmount: !s.depositEnabled && s.depositAmount <= 0 ? (s.kind === "CABINET" ? 50 : 20) : s.depositAmount })}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${s.depositEnabled ? "bg-orange-500" : "bg-slate-200"}`}
                 >
                   <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${s.depositEnabled ? "translate-x-[1.4rem]" : "translate-x-1"}`} />
                 </button>
               </div>
+              {s.depositEnabled && (
+                <DepositInlineFields space={s} disabled={busy} onSave={(patch) => patchSpace(s.id, patch)} />
+              )}
               <div className={`mt-2 w-full rounded-lg px-2 py-1 text-center text-[10px] font-bold ${STATUS_STYLES[s.status] ?? ""}`}>
                 {SPACE_STATUSES[s.status] ?? s.status}
               </div>

@@ -1,4 +1,4 @@
-// Qoşul B2B — Partnyor Media Servisi (100% Rust)
+// Qoshul B2B — Partnyor Media Servisi (100% Rust)
 // Bölmə: Profil fotosu, Qalereya, Reels/Video idarəetməsi — Node.js frontend
 // bu servisi Next.js rewrites (proxy) vasitəsilə /api/media/* altından çağırır.
 //
@@ -182,6 +182,7 @@ struct Limits {
 // JWT claims — Next.js `src/lib/auth.ts` Session obyekti ilə eyni açarlar
 #[derive(Deserialize)]
 struct Claims {
+    #[allow(dead_code)] // JWT-də saxlanılır, hazırda oxunmur
     uid: String,
     role: String,
     #[serde(default, rename = "partnerId")]
@@ -958,7 +959,6 @@ async fn reorder_gallery(State(state): State<Arc<AppState>>, headers: HeaderMap,
     }
     if next.len() == ids.len() {
         pm.gallery = next;
-        drop(pm);
         save_store(&state, &store);
         (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
     } else {
@@ -985,7 +985,6 @@ async fn update_gallery_item(State(state): State<Arc<AppState>>, headers: Header
         }
         None => false,
     };
-    drop(pm);
     if found {
         save_store(&state, &store);
         (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
@@ -1162,7 +1161,6 @@ async fn update_reel(State(state): State<Arc<AppState>>, headers: HeaderMap, Pat
         }
         None => false,
     };
-    drop(pm);
     if found {
         save_store(&state, &store);
         (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
@@ -1198,7 +1196,6 @@ async fn update_reel_thumbnail(State(state): State<Arc<AppState>>, headers: Head
                     }
                     None => false,
                 };
-                drop(pm);
                 if found {
                     save_store(&state, &store);
                     return (StatusCode::OK, Json(serde_json::json!({ "ok": true, "thumbnail": src }))).into_response();
@@ -1511,7 +1508,6 @@ async fn spaces_update(State(state): State<Arc<AppState>>, headers: HeaderMap, P
         }
         None => false,
     };
-    drop(pm);
     if found {
         save_store(&state, &store);
         (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()

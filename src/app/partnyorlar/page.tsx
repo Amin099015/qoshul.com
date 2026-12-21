@@ -94,10 +94,10 @@ export default async function PartnersPage() {
   }
 
   return (
-    <PublicShell>
+    <PublicShell bleed>
       {/* Səhifə başlığı — terras/axşam foto fonu üzərində şüşə */}
       <PhotoBackdrop src="/bg/terrace.jpg" alt="" overlay="medium" speed={0.06}>
-        <div className="mx-auto max-w-7xl px-4 pt-16 pb-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pt-28 pb-14 sm:pt-32 sm:px-6 lg:px-8">
           <Reveal>
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-300 drop-shadow-sm">Vitrin</p>

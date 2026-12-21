@@ -20,6 +20,7 @@ import {
   MapPin,
   Play,
   Route as RouteIcon,
+  Share2,
   Smartphone,
   Users,
 } from "lucide-react";
@@ -101,13 +102,22 @@ function Timeline({ items }: { items: { title: string; time?: string }[] }) {
 export function TourProfileClient({ mode, tour, company, tours, photos, reels, deposit, bio }: TourProfileProps) {
   const [tab, setTab] = useState("photos");
   const [appModal, setAppModal] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function copyProfileLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard icazəsi yoxdursa səssiz keç */ }
+  }
 
   const name = mode === "tour" ? tour!.title : company!.name;
   const cover = photos[0]?.src ?? null;
   const perLabel = deposit?.per === "PERSON" ? "adam başı" : deposit?.per === "TABLE" ? "masa başı" : "ümumi";
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 pb-16 pt-2 sm:px-6">
       {/* ===== Profil başlığı ===== */}
       <div className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm">
         <div className="relative h-56 overflow-hidden bg-gradient-to-br from-green-100 to-emerald-50 sm:h-72">
@@ -206,12 +216,20 @@ export function TourProfileClient({ mode, tour, company, tours, photos, reels, d
 
           {/* CTA — yalnız mobil tətbiqdə rezervasiya */}
           <div className="mt-6">
-            <button
-              onClick={() => setAppModal(true)}
-              className="inline-flex items-center gap-2 rounded-full bg-green-700 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-green-800"
-            >
-              <Smartphone size={16} aria-hidden /> Qoshul tətbiqində aç və yerini tut
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => setAppModal(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-green-700 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-green-800"
+              >
+                <Smartphone size={16} aria-hidden /> Qoshul tətbiqində aç və yerini tut
+              </button>
+              <button
+                onClick={copyProfileLink}
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-green-300 hover:text-green-700"
+              >
+                <Share2 size={15} aria-hidden /> {copied ? "Link kopyalandı" : "Profil linkini kopyala"}
+              </button>
+            </div>
             <p className="mt-2 text-[11px] text-slate-400">Rezervasiya və ödənişlər yalnız Qoshul mobil tətbiqi üzərindən həyata keçirilir.</p>
           </div>
         </div>

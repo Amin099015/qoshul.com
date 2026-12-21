@@ -27,7 +27,9 @@ export function PublicHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    // `fixed` + şəffaf kənarlar: header heç bir yer tutmur, hero şəklinin üzərində
+    // birbaşa oturur. Yalnız içdəki şüşə pill görünür — ətrafda ağ zolaq/yoxdur.
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <nav
         aria-label="Əsas menyu"
         className={`glass-nav mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 rounded-full pl-5 pr-3 transition-all duration-500 ${

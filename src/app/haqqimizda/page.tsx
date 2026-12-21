@@ -79,7 +79,7 @@ const teamIcons: LucideIcon[] = [Landmark, Code2, Cpu];
 export default function HaqqimizdaPage() {
   return (
     <PublicShell>
-      <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 pt-2 sm:px-6 lg:px-8">
         {/* ============ A) HERO ============ */}
         <Reveal>
           <div className="mx-auto max-w-4xl text-center">

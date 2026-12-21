@@ -83,7 +83,7 @@ export default async function MuqavilePage() {
   const tourTiers = tiersFromPlans(pricing.tour);
   return (
     <PublicShell>
-      <main className="mx-auto max-w-4xl px-4 pt-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-4xl px-4 pt-2 sm:px-6 lg:px-8">
         <LegalHero
           kicker="Hüquqi Baza"
           title="Partnyorluq və Abunəlik Şərtləri"

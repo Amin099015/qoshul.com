@@ -69,7 +69,7 @@ const FAQS: { q: string; a: string }[] = [
 export default function FaqPage() {
   return (
     <PublicShell>
-      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 pt-2 sm:px-6 lg:px-8">
         {/* Üst: FAQ */}
         <Reveal>
           <div className="mx-auto max-w-3xl text-center">

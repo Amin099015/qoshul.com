@@ -21,7 +21,7 @@ const faqs = [
 export default function QiymetlerPage() {
   return (
     <PublicShell>
-      <main className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 pt-2 sm:px-6 lg:px-8">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-700">Abunəlik</p>

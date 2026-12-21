@@ -41,7 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Qoşul — yerli fayllar
+# Qoshul — yerli fayllar
 prisma/dev.db
 prisma/dev.db-journal
 dev.log
@@ -56,5 +56,6 @@ dev.log
 db/*.db
 db/*.db-journal
 
-# Rust media servisi — target qovluğu (binariya yalnız stage-də)
+# Rust media servisi — target qovluğu və yerli media dataları
 rust-media/target/
+media-data/

@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 export default function TurlarPage() {
   return (
-    <PublicShell>
+    <PublicShell bleed>
       {/* Səyahət/avtobus foto fonlu başlıq zolağı */}
       <PhotoBackdrop src="/bg/steps-bus.jpg" alt="" overlay="deep" speed={0.06}>
-        <div className="mx-auto max-w-7xl px-4 pt-14 pb-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pt-28 pb-14 sm:pt-32 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-300">Vitrin</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white drop-shadow-md">Canlı turlar</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">

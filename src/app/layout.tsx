@@ -25,18 +25,14 @@ export const metadata: Metadata = {
     template: "%s | Qoshul",
   },
   description:
-    "Qoshul (Qoşul) platforması ilə restoran, kafe, lounge və tur şirkətlərini idarə edin. Qoshul Business və Qoshul Partners B2B paneli — turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
+    "Qoshul platforması ilə restoran, kafe, lounge və tur şirkətlərini idarə edin. Qoshul Business və Qoshul Partners B2B paneli — turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
   keywords: [
     "Qoshul",
-    "Qoşul",
     "qoshul.com",
     "qoshul.az",
     "Qoshul Partners",
-    "Qoşul Partners",
     "Qoshul Business",
-    "Qoşul Business",
     "Qoshul B2B",
-    "Qoşul B2B",
     "Qoshul admin panel",
     "Qoshul tətbiq",
     "Qoshul app",
@@ -63,7 +59,7 @@ export const metadata: Metadata = {
     locale: "az_AZ",
     title: "Qoshul — B2B Partnyor, Tur və Məkan İdarəetmə Platforması (Qoshul Business)",
     description:
-      "Qoshul (Qoşul) platforması ilə restoran, kafe, lounge və tur şirkətlərini idarə edin. Qoshul Business və Qoshul Partners B2B paneli — turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
+      "Qoshul platforması ilə restoran, kafe, lounge və tur şirkətlərini idarə edin. Qoshul Business və Qoshul Partners B2B paneli — turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
     images: [
       {
         url: "/og-image.png",
@@ -77,7 +73,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Qoshul — B2B Partnyor, Tur və Məkan İdarəetmə Platforması",
     description:
-      "Qoshul (Qoşul) platforması — Qoshul Business B2B paneli: turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
+      "Qoshul platforması — Qoshul Business B2B paneli: turlar, avtobus oturacaqları, masa rezervasiyası və canlı müştəri yönləndirməsi.",
     images: ["/og-image.png"],
   },
   alternates: { canonical: SITE_URL },
@@ -92,11 +88,11 @@ const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Qoshul",
-  alternateName: ["Qoşul", "Qoshul Business", "Qoshul Partners", "Qoşul Business", "Qoşul Partners", "qoshul.com", "qoshul.az"],
+  alternateName: ["Qoshul Business", "Qoshul Partners", "qoshul.com", "qoshul.az"],
   url: SITE_URL,
   logo: `${SITE_URL}/favicon-192x192.png`,
   description:
-    "Qoshul (Qoşul) — B2B Partnyor, Tur və Məkan İdarəetmə Platforması. Restoran, kafe və lounge partnyorları ilə tur şirkətlərini vahid mərkəzdə birləşdirir.",
+    "Qoshul — B2B Partnyor, Tur və Məkan İdarəetmə Platforması. Restoran, kafe və lounge partnyorları ilə tur şirkətlərini vahid mərkəzdə birləşdirir.",
   sameAs: SITE_URLS.slice(1),
 };
 

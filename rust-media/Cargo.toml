@@ -2,7 +2,7 @@
 name = "qosul-media"
 version = "0.4.0"
 edition = "2021"
-description = "Qoşul B2B — Partnyor media servisi (profil fotosu, qalereya, Reels) — 100% Rust"
+description = "Qoshul B2B — Partnyor media servisi (profil fotosu, qalereya, Reels) — 100% Rust"
 
 [[bin]]
 name = "qosul-media"
