@@ -72,9 +72,12 @@ struct PartnerMedia {
     // Müştəri QR-i oxuyub gəlişi təsdiqləyəndə yaranan qeydlər
     #[serde(default)]
     arrivals: Vec<Arrival>,
-    // Depozit tələbi (məkan və tur partnyorları üçün)
+    // Depozit tələbi (tur partnyorları üçün — rezervasiya başına; /panel/turlar)
     #[serde(default)]
     deposit: Option<DepositSettings>,
+    // Masalar və kabinetlər — fərdi depozit və statuslarla (/panel/mekan)
+    #[serde(default)]
+    spaces: Vec<SpaceItem>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -86,6 +89,32 @@ struct DepositSettings {
     per: String,
     // Qısa şərt/qayda qeydi
     note: String,
+}
+
+// Kabinet (VIP otağı) və ya masa — fərdi idarəetmə və fərdi depozit üçün.
+// Məkan & Masa (/panel/mekan) bölməsində idarə olunur.
+// serialize: camelCase — frontend (SpacesManager, ictimai profil) eyni açarları oxuyur.
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct SpaceItem {
+    id: String,
+    // TABLE (masa) | CABINET (VIP kabineti)
+    kind: String,
+    // "Masa #4", "VIP Kabinet #1"
+    label: String,
+    // Zona: "Əsas zal", "Terrassa", "Açıq hava", "VIP kabinetlər"...
+    zone: String,
+    // Plan görünüşü (layout grid) üçün mövqe — zona daxilində sıra/sütun
+    row: i64,
+    col: i64,
+    // Yerləşdirmə tutumu (masa başına nəfər)
+    seats: i64,
+    // FREE | RESERVED | OCCUPIED | CLOSED (Boş / Rezerv olunub / Dolu / Müvəqqəti bağlı)
+    status: String,
+    // Fərdi depozit tələbi — bu masa/kabinet üçün
+    deposit_enabled: bool,
+    deposit_amount: f64,
+    deposit_note: String,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -313,8 +342,8 @@ async fn fetch_plan_tier(state: &Arc<AppState>, headers: &HeaderMap) -> Tier {
         let code = parsed.subscription.and_then(|s| s.plan_code).unwrap_or_default();
         eprintln!("[plan] planCode = {code}");
         Some(match code.as_str() {
-            "VENUE_PRO" | "TOUR_PRO" | "TOUR_VIP" => Tier::Full,
-            "VENUE_PLUS" => Tier::Plus,
+            "VENUE_PRO" | "TOUR_VIP" => Tier::Full,
+            "VENUE_PLUS" | "TOUR_PRO" => Tier::Plus,
             _ => Tier::Limited,
         })
     };
@@ -324,7 +353,7 @@ async fn fetch_plan_tier(state: &Arc<AppState>, headers: &HeaderMap) -> Tier {
 fn limits_for(tier: Tier) -> Limits {
     match tier {
         Tier::Full => Limits { plan_code: "PRO".into(), tier: "full".into(), max_photos: 60, can_reels: true },
-        Tier::Plus => Limits { plan_code: "PLUS".into(), tier: "plus".into(), max_photos: 30, can_reels: false },
+        Tier::Plus => Limits { plan_code: "PLUS".into(), tier: "plus".into(), max_photos: 30, can_reels: true },
         Tier::Limited => Limits { plan_code: "STANDART".into(), tier: "limited".into(), max_photos: 6, can_reels: false },
     }
 }
@@ -612,12 +641,14 @@ async fn read_field_text(field: &mut axum::extract::multipart::Field<'_>, max: u
 // ---------------------------------------------------------------------------
 
 async fn api_health() -> Json<serde_json::Value> {
-    Json(serde_json::json!({ "ok": true, "service": "qosul-media", "version": "0.6" }))
+    Json(serde_json::json!({ "ok": true, "service": "qosul-media", "version": "0.9" }))
 }
 
 // GET /api/media/pricing — vahid qiymət konfiqurasiyası (bütün UI buradan oxuyur)
 // QAYDA: qiymətlər yalnız burada dəyişir; /qiymetler, /panel/abunelik,
 // /muqavile, FAQ və Super Admin eyni JSON-dan istifadə edir.
+// Vahid siyasət (məkanlar və tur şirkətləri üçün TAM EYNİ):
+//   Standart 0 AZN + 50 qəpik | Plus 25 AZN + 40 qəpik | Pro/VIP Premium 50 AZN + 50 qəpik.
 async fn api_pricing() -> Response {
     let payload = serde_json::json!({
         "currency": "AZN",
@@ -627,26 +658,26 @@ async fn api_pricing() -> Response {
                 "code": "VENUE_STANDART",
                 "name": "Standart",
                 "monthlyPrice": 0,
-                "perLeadQapik": 20,
+                "perLeadQapik": 50,
                 "popular": false,
                 "tag": null,
                 "features": [
                     "Platformada baza görünüş",
                     "Şəkil qalereyası və əlavə paylaşım yoxdur",
-                    "20 qəpik / yönləndirilən müştəri"
+                    "50 qəpik / yönləndirilən müştəri"
                 ]
             },
             {
                 "code": "VENUE_PLUS",
                 "name": "Plus",
                 "monthlyPrice": 25,
-                "perLeadQapik": 30,
+                "perLeadQapik": 40,
                 "popular": true,
                 "tag": "Ən populyar",
                 "features": [
                     "Məkan şəkilləri və qalereya",
-                    "Geniş məkan məlumatları",
-                    "30 qəpik / yönləndirilən müştəri"
+                    "Reels videolar və geniş məkan məlumatları",
+                    "40 qəpik / yönləndirilən müştəri"
                 ]
             },
             {
@@ -667,42 +698,42 @@ async fn api_pricing() -> Response {
         "tour": [
             {
                 "code": "TOUR_STANDART",
-                "name": "Standart (Pulsuz)",
+                "name": "Standart",
                 "monthlyPrice": 0,
-                "perLeadQapik": 20,
+                "perLeadQapik": 50,
                 "popular": false,
-                "tag": "Pulsuz",
+                "tag": null,
                 "features": [
                     "Başlanğıc üçün pulsuz paket",
                     "Baza tur/elan görünüşü",
-                    "20 qəpik / yönləndirilən müştəri"
+                    "50 qəpik / yönləndirilən müştəri"
                 ]
             },
             {
                 "code": "TOUR_PRO",
-                "name": "Pro",
+                "name": "Plus",
                 "monthlyPrice": 25,
                 "perLeadQapik": 40,
                 "popular": true,
-                "tag": "Önə çıxan",
+                "tag": "Ən populyar",
                 "features": [
                     "Turlar və avtobus oturacaq xəritəsi",
-                    "İstiqamətlər və geniş paylaşım",
+                    "Reels videolar, istiqamətlər və geniş paylaşım",
                     "40 qəpik / yönləndirilən müştəri"
                 ]
             },
             {
                 "code": "TOUR_VIP",
-                "name": "VIP / Premium",
+                "name": "Pro / VIP Premium",
                 "monthlyPrice": 50,
-                "perLeadQapik": 60,
+                "perLeadQapik": 50,
                 "popular": false,
                 "tag": "VIP",
                 "features": [
-                    "Bütün Pro imkanları",
+                    "Bütün Plus imkanları",
                     "Platformada prioritet VIP görünüş",
                     "Maksimum görünürlük",
-                    "60 qəpik / yönləndirilən müştəri"
+                    "50 qəpik / yönləndirilən müştəri"
                 ]
             }
         ]
@@ -1318,6 +1349,249 @@ async fn deposit_update(State(state): State<Arc<AppState>>, headers: HeaderMap, 
     (StatusCode::OK, Json(serde_json::json!({ "ok": true, "deposit": { "enabled": enabled, "amount": amount, "per": per, "note": note } }))).into_response()
 }
 
+// ---------------------------------------------------------------------------
+// Masalar və kabinetlər — fərdi idarəetmə (Məkan & Masa, /panel/mekan)
+// Hər masa/kabinetin öz statusu (Boş/Rezerv olunub/Dolu/Müvəqqəti bağlı),
+// öz depozit tələbi ( açar + AZN + şərt qeydi) və plan görünüşü mövqeyi var.
+// ---------------------------------------------------------------------------
+
+fn valid_space_status(s: &str) -> bool {
+    matches!(s, "FREE" | "RESERVED" | "OCCUPIED" | "CLOSED")
+}
+
+fn clamp_row_col(v: i64) -> i64 {
+    v.clamp(0, 50)
+}
+
+/// Demo/nümunə plan — ilk girişdə avtomatik yaradılır (idempotent, yalnız boş partnyor üçün):
+/// Əsas zal (8 masa), Terrassa (4 masa), Açıq hava (4 masa), VIP kabinetlər (2 kabinet).
+fn demo_spaces() -> Vec<SpaceItem> {
+    let mut items = Vec::new();
+    let mut push = |kind: &str, label: String, zone: &str, row: i64, col: i64, seats: i64, status: &str, dep_en: bool, dep_am: f64, dep_note: &str| {
+        items.push(SpaceItem {
+            id: Uuid::new_v4().simple().to_string(),
+            kind: kind.to_string(),
+            label,
+            zone: zone.to_string(),
+            row,
+            col,
+            seats,
+            status: status.to_string(),
+            deposit_enabled: dep_en,
+            deposit_amount: dep_am,
+            deposit_note: dep_note.to_string(),
+        });
+    };
+    // Əsas zal — 2x4 masa; #3 Dolu, #5 Rezerv olunub, qalanı Boş
+    for i in 1..=8 {
+        let row = 1 + (i - 1) / 4;
+        let col = 1 + (i - 1) % 4;
+        let status = if i == 3 { "OCCUPIED" } else if i == 5 { "RESERVED" } else { "FREE" };
+        push("TABLE", format!("Masa #{i}"), "Əsas zal", row, col, 4, status, false, 0.0, "");
+    }
+    // Terrassa — 4 masa; #9 depozit tələb edir
+    for i in 9..=12 {
+        let status = if i == 10 { "OCCUPIED" } else { "FREE" };
+        let dep = i == 9;
+        push("TABLE", format!("Masa #{i}"), "Terrassa", 1, i - 8, 4, status, dep, 15.0, "Rezervasiyanı təsdiqləmək üçün ödənilir");
+    }
+    // Açıq hava — 4 masa, depozitsiz
+    for i in 13..=16 {
+        push("TABLE", format!("Masa #{i}"), "Açıq hava", 1, i - 12, 4, "FREE", false, 0.0, "");
+    }
+    // VIP kabinetlər — fərdi depozitlə
+    push("CABINET", "VIP Kabinet #1".into(), "VIP kabinetlər", 1, 1, 10, "OCCUPIED", true, 50.0, "Önödənişsiz ləğv olunmur");
+    push("CABINET", "VIP Kabinet #2".into(), "VIP kabinetlər", 1, 2, 8, "RESERVED", true, 30.0, "Tam 24 saat əvvəl ləğv edilə bilər");
+    items
+}
+
+// GET /api/media/spaces — partnyorun masaları və kabinetləri (ilk girişdə demo plan yaranır)
+async fn spaces_list(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let mut store = state.store.lock().unwrap();
+    let spaces = {
+        let pm = store.partners.entry(partner_id.clone()).or_default();
+        if pm.spaces.is_empty() {
+            pm.spaces = demo_spaces();
+        }
+        pm.spaces.clone()
+    };
+    save_store(&state, &store);
+    Json(serde_json::json!({ "spaces": spaces })).into_response()
+}
+
+fn parse_space_body(body: &serde_json::Value) -> Result<SpaceItem, Response> {
+    let kind = body.get("kind").and_then(|v| v.as_str()).unwrap_or("TABLE").to_string();
+    if !matches!(kind.as_str(), "TABLE" | "CABINET") {
+        return Err(err(StatusCode::BAD_REQUEST, "kind TABLE və ya CABINET olmalıdır."));
+    }
+    let label = body.get("label").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    if label.chars().count() < 2 || label.chars().count() > 80 {
+        return Err(err(StatusCode::BAD_REQUEST, "Ad 2–80 simvol olmalıdır (məs. 'Masa #4', 'VIP Kabinet #1')."));
+    }
+    let zone = body.get("zone").and_then(|v| v.as_str()).unwrap_or("Əsas zal").trim().chars().take(60).collect::<String>();
+    if zone.is_empty() {
+        return Err(err(StatusCode::BAD_REQUEST, "Zona boş ola bilməz."));
+    }
+    let status = body.get("status").and_then(|v| v.as_str()).unwrap_or("FREE").to_string();
+    if !valid_space_status(&status) {
+        return Err(err(StatusCode::BAD_REQUEST, "Status FREE | RESERVED | OCCUPIED | CLOSED olmalıdır."));
+    }
+    let row = clamp_row_col(body.get("row").and_then(|v| v.as_i64()).unwrap_or(1));
+    let col = clamp_row_col(body.get("col").and_then(|v| v.as_i64()).unwrap_or(1));
+    let seats = body.get("seats").and_then(|v| v.as_i64()).unwrap_or(if kind == "CABINET" { 8 } else { 4 }).clamp(1, 200);
+    let deposit_enabled = body.get("depositEnabled").and_then(|v| v.as_bool()).unwrap_or(false);
+    let deposit_amount = body.get("depositAmount").and_then(|v| v.as_f64()).unwrap_or(0.0);
+    if deposit_amount < 0.0 || deposit_amount > 100000.0 {
+        return Err(err(StatusCode::BAD_REQUEST, "Depozit məbləği 0–100000 AZN arasında olmalıdır."));
+    }
+    if deposit_enabled && deposit_amount <= 0.0 {
+        return Err(err(StatusCode::BAD_REQUEST, "Depozit aktivdirsə məbləğ 0-dan böyük olmalıdır."));
+    }
+    let deposit_note = body.get("depositNote").and_then(|v| v.as_str()).unwrap_or("").trim().chars().take(200).collect::<String>();
+    Ok(SpaceItem {
+        id: String::new(),
+        kind,
+        label,
+        zone,
+        row,
+        col,
+        seats,
+        status,
+        deposit_enabled,
+        deposit_amount,
+        deposit_note,
+    })
+}
+
+// POST /api/media/spaces — yeni masa/kabinet
+async fn spaces_create(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let mut space = match parse_space_body(&body) {
+        Ok(s) => s,
+        Err(e) => return e,
+    };
+    space.id = Uuid::new_v4().simple().to_string();
+    let created_id = space.id.clone();
+    let mut store = state.store.lock().unwrap();
+    let total = {
+        let pm = store.partners.entry(partner_id).or_default();
+        if pm.spaces.len() >= 200 {
+            return err(StatusCode::FORBIDDEN, "Ən çox 200 masa/kabinet əlavə edilə bilər.");
+        }
+        pm.spaces.push(space);
+        pm.spaces.len()
+    };
+    save_store(&state, &store);
+    (StatusCode::CREATED, Json(serde_json::json!({ "ok": true, "id": created_id, "total": total }))).into_response()
+}
+
+// PATCH /api/media/spaces/{id} — redaktə (label, zona, mövqe, status, depozit)
+async fn spaces_update(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>, Json(body): Json<serde_json::Value>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let next = match parse_space_body(&body) {
+        Ok(s) => s,
+        Err(e) => return e,
+    };
+    let mut store = state.store.lock().unwrap();
+    let pm = store.partners.entry(partner_id).or_default();
+    let found = match pm.spaces.iter_mut().find(|s| s.id == id) {
+        Some(space) => {
+            *space = SpaceItem { id: id.clone(), ..next };
+            true
+        }
+        None => false,
+    };
+    drop(pm);
+    if found {
+        save_store(&state, &store);
+        (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
+    } else {
+        err(StatusCode::NOT_FOUND, "Masa/kabinet tapılmadı.")
+    }
+}
+
+// DELETE /api/media/spaces/{id}
+async fn spaces_delete(State(state): State<Arc<AppState>>, headers: HeaderMap, Path(id): Path<String>) -> Response {
+    let partner_id = match auth_partner(&headers, &state.secret) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let mut store = state.store.lock().unwrap();
+    {
+        let pm = store.partners.entry(partner_id).or_default();
+        if let Some(pos) = pm.spaces.iter().position(|s| s.id == id) {
+            pm.spaces.remove(pos);
+        } else {
+            return err(StatusCode::NOT_FOUND, "Masa/kabinet tapılmadı.");
+        }
+    }
+    save_store(&state, &store);
+    (StatusCode::OK, Json(serde_json::json!({ "ok": true }))).into_response()
+}
+
+// GET /api/media/public/profile?partnerId=...&type=VENUE|TOUR — ictimai tam profil
+// səhifəsi üçün (profil fotosu, bio, qalereya, Reels, masalar/kabinetlər, depozit).
+// type=VENUE göndərildikdə və partnyorun planı boş olduqda nümunə masa/kabinet
+// planı avtomatik yaranır — demo tam işlək olsun (idempotent, yalnız boş partnyor üçün).
+// Fayllar (/api/media/file/{id}) ictimaidir; burada yalnız metadata açıqlanır.
+async fn public_profile(State(state): State<Arc<AppState>>, Query(q): Query<PartnerQuery>) -> Response {
+    let Some(partner_id) = q.partner_id.filter(|p| !p.is_empty()) else {
+        return err(StatusCode::BAD_REQUEST, "partnerId lazımdır.");
+    };
+    let want_venue_demo = matches!(q.kind.as_deref(), Some("VENUE"));
+
+    // Məkan üçün: plan boşdursa nümunə masalar/kabinetlər yaradılır (bir dəfə)
+    if want_venue_demo {
+        let mut store = state.store.lock().unwrap();
+        {
+            let pm = store.partners.entry(partner_id.clone()).or_default();
+            if pm.spaces.is_empty() {
+                pm.spaces = demo_spaces();
+            }
+        }
+        save_store(&state, &store);
+    }
+
+    let store = state.store.lock().unwrap();
+    let Some(pm) = store.partners.get(&partner_id) else {
+        return Json(serde_json::json!({
+            "ok": true,
+            "profile": { "photoUrl": null, "bio": "" },
+            "gallery": [],
+            "reels": [],
+            "spaces": [],
+            "deposit": null,
+        })).into_response();
+    };
+    Json(serde_json::json!({
+        "ok": true,
+        "profile": { "photoUrl": pm.profile_photo, "bio": pm.bio },
+        "gallery": pm.gallery,
+        "reels": pm.reels,
+        "spaces": pm.spaces,
+        "deposit": pm.deposit,
+    })).into_response()
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PartnerQuery {
+    partner_id: Option<String>,
+    // İstəyə bağlı: VENUE göndərildikdə boş plan üçün nümunə yaradılır
+    #[serde(default, alias = "type")]
+    kind: Option<String>,
+}
+
 // GET /api/media/checkin/qr.svg — Rust tərəfində yaradılan QR SVG (partnyor girişi ilə)
 async fn checkin_qr_svg(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
     let partner_id = match auth_partner(&headers, &state.secret) {
@@ -1356,7 +1630,7 @@ async fn checkin_resolve(State(state): State<Arc<AppState>>, Query(q): Query<Res
             return Json(serde_json::json!({
                 "ok": true,
                 "partner": {
-                    "name": pm.partner_name.clone().unwrap_or_else(|| "Qoşul partnyoru".to_string()),
+                    "name": pm.partner_name.clone().unwrap_or_else(|| "Qoshul partnyoru".to_string()),
                     "type": pm.partner_type.clone().unwrap_or_else(|| "VENUE".to_string()),
                 }
             }))
@@ -1586,9 +1860,14 @@ async fn main() {
         .route("/api/media/checkin", get(checkin_state))
         .route("/api/media/checkin/qr.svg", get(checkin_qr_svg))
         .route("/api/media/checkin/resolve", get(checkin_resolve))
-        // Depozit tələbi (məkan və tur partnyorları üçün)
+        // Depozit tələbi (tur partnyorları üçün — /panel/turlar)
         .route("/api/media/deposit", get(deposit_public))
         .route("/api/media/deposit/settings", get(deposit_settings).put(deposit_update))
+        // Masalar və kabinetlər — fərdi idarəetmə (Məkan & Masa, /panel/mekan)
+        .route("/api/media/spaces", get(spaces_list).post(spaces_create))
+        .route("/api/media/spaces/{id}", patch(spaces_update).delete(spaces_delete))
+        // İctimai tam profil (/mekan/[id], /tur/[id] səhifələri üçün)
+        .route("/api/media/public/profile", get(public_profile))
         .route("/api/media/checkin/confirm", post(checkin_confirm))
         // /faq altındakı əlaqə forması — 100% Rust store
         .route("/api/media/contact", post(contact_create))

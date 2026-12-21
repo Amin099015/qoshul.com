@@ -4,37 +4,61 @@ import { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/kit";
 import { BRAND } from "@/lib/constants";
 
-// MODAL: 'QOŞUL TƏTBİQİNDƏ AÇ VƏ YERİNİ TUT' — Bölmə 4.3
+// MODAL: 'QOSHUL TƏTBİQİNDƏ AÇ VƏ YERİNİ TUT' — Bölmə 4.3
 // Kompüterdə QR, telefonda deep link + mağaza keçidləri.
-// Depozit tələbi — Rust /api/media/deposit-dən oxunur və modalda aydın göstərilir.
+// Depozit tələbi — Rust /api/media/public/profile-dən oxunur və modalda aydın göstərilir:
+//   * masa/kabinet depozitləri (məkanlar) hər bir yer üzrə sətir-sətir;
+//   * tur rezervasiyası üçün qlobal depozit tələbi.
 function DepositNotice({ itemId }: { itemId: string }) {
   const [deposit, setDeposit] = useState<{ enabled: boolean; amount: number; per: string; note: string } | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const [spaces, setSpaces] = useState<{ label: string; kind: string; zone: string; depositEnabled: boolean; depositAmount: number; depositNote: string }[]>([]);
 
   useEffect(() => {
     if (!itemId) return;
     (async () => {
       try {
-        // partnyorun sabit check-in tokenini ictimai resolve vasitəsilə tap
-        // venue kartları üçün: showcase-də venueId = targetId
-        const checkin = await fetch(`/api/public/deposit?targetId=${encodeURIComponent(itemId)}`, { cache: "no-store" });
-        if (checkin.ok) {
-          const d = await checkin.json();
+        const res = await fetch(`/api/public/deposit?targetId=${encodeURIComponent(itemId)}`, { cache: "no-store" });
+        if (res.ok) {
+          const d = await res.json();
           setDeposit(d.deposit);
+          setSpaces(Array.isArray(d.spaces) ? d.spaces : []);
         }
       } catch { /* depositsiz — göstərmə */ }
     })();
-    void setToken;
   }, [itemId]);
 
-  if (!deposit?.enabled) return null;
-  const perLabel = deposit.per === "PERSON" ? "adam başı" : deposit.per === "TABLE" ? "masa başı" : "ümumi";
-  return (
-    <div className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm leading-relaxed text-orange-900">
-      <strong className="font-bold">Depozit tələbi:</strong> {deposit.amount.toFixed(2)} AZN ({perLabel}).
-      {deposit.note && <span className="mt-1 block text-xs text-orange-700">{deposit.note}</span>}
-    </div>
-  );
+  const fmt = (v: number) => v.toFixed(v % 1 ? 2 : 0);
+  const spaceDeposits = spaces.filter((s) => s.depositEnabled);
+
+  if (deposit?.enabled) {
+    const perLabel = deposit.per === "PERSON" ? "adam başı" : deposit.per === "TABLE" ? "masa başı" : "ümumi";
+    return (
+      <div className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm leading-relaxed text-orange-900">
+        <strong className="font-bold">Depozit tələbi:</strong> {fmt(deposit.amount)} AZN ({perLabel}).
+        {deposit.note && <span className="mt-1 block text-xs text-orange-700">{deposit.note}</span>}
+      </div>
+    );
+  }
+
+  if (spaceDeposits.length > 0) {
+    return (
+      <div className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm leading-relaxed text-orange-900">
+        <strong className="font-bold">Depozit tələbi — masa və kabinetlər üzrə:</strong>
+        <ul className="mt-1.5 space-y-1 text-xs text-orange-800">
+          {spaceDeposits.map((s) => (
+            <li key={s.label} className="flex flex-wrap items-baseline gap-1">
+              <span className="font-semibold">{s.label}</span> — {fmt(s.depositAmount)} AZN depozit
+              {s.zone && <span className="text-orange-600/80">({s.zone})</span>}
+              {s.depositNote && <span className="text-orange-700/80">· {s.depositNote}</span>}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1.5 text-[11px] text-orange-700">Bütün siyahı məkanın tam profil səhifəsindədir.</p>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 export function AppOpenModal({

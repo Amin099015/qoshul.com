@@ -9,7 +9,9 @@
 //   park həcmi, aktiv turlar və boş yer sayı.
 // İşçi/komanda profilləri burada YOXDUR.
 import { useState } from "react";
-import { Check, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Check, MapPin, Phone } from "lucide-react";
+import { MapChooser } from "./MapChooser";
 
 // ---------- növlər ----------
 
@@ -36,6 +38,8 @@ export interface PartnerProfileData {
   amenities: string[];
   photos: string[];
   fleetDescription: string | null;
+  // Tam ictimai profil səhifəsinin ünvanı (məkan → /mekan/:id, tur şirkəti → /tur/:id)
+  profileHref: string | null;
   stats: { activeTours: number; availableSeats: number; venues: number };
 }
 
@@ -67,10 +71,6 @@ export function typeLabel(type: "TOUR" | "VENUE"): string {
   return type === "TOUR" ? "Tur şirkəti" : "Məkan";
 }
 
-function osmUrl(lat: number, lng: number): string {
-  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
-}
-
 // ---------- Partnyor profil kartı ----------
 
 export function PartnerProfileCard({ partner }: { partner: PartnerProfileData }) {
@@ -78,7 +78,6 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
   const photos = partner.photos.slice(0, 6);
   const location = locationLabel(partner.locationType);
   const isVenue = partner.type === "VENUE";
-  const mapLink = partner.lat != null && partner.lng != null ? osmUrl(partner.lat, partner.lng) : null;
   const hours = fmtTime(partner.openTime) && fmtTime(partner.closeTime)
     ? `${fmtTime(partner.openTime)}–${fmtTime(partner.closeTime)}`
     : null;
@@ -153,25 +152,19 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
           </div>
         </div>
 
-        {/* Xəritə konumu / ünvan — OpenStreetMap pin linki */}
+        {/* Xəritə konumu / ünvan — 3-lü xəritə seçimi (Google / Apple / OSM) */}
         {partner.address && (
-          (mapLink ? (
-            <a
-              href={mapLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group/map flex w-fit items-start gap-1.5 text-xs leading-relaxed text-slate-500 transition hover:text-green-700"
-              title="OpenStreetMap-də xəritə pinini aç"
-            >
-              <MapPin size={13} strokeWidth={2} className="mt-0.5 shrink-0 text-orange-500 transition-transform duration-300 group-hover/map:-translate-y-0.5" aria-hidden />
-              {partner.address} · <span className="font-semibold text-green-700 underline underline-offset-2">xəritədə</span>
-            </a>
+          partner.lat != null && partner.lng != null ? (
+            <MapChooser
+              target={{ lat: partner.lat, lng: partner.lng, name: partner.name }}
+              label={partner.address}
+            />
           ) : (
             <p className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
               <MapPin size={13} strokeWidth={2} className="mt-0.5 shrink-0 text-orange-500" aria-hidden />
               {partner.address}
             </p>
-          ))
+          )
         )}
 
         {/* Qeydiyyat məlumatları — yalnız real sahələr */}
@@ -240,12 +233,22 @@ export function PartnerProfileCard({ partner }: { partner: PartnerProfileData })
           </div>
         )}
 
-        {/* Aşağı zolaq */}
+        {/* Aşağı zolaq — tam profilə keçid */}
         <div className="mt-auto flex items-center justify-between border-t border-white/80 pt-4">
           <p className="text-[11px] font-medium text-slate-400">Qoshulda {new Date(partner.since).getFullYear()}-cü ildən</p>
-          <span className="text-[11px] font-bold text-green-700 opacity-0 transition-all duration-300 group-hover:opacity-100">
-            Profili tam bax →
-          </span>
+          {partner.profileHref ? (
+            <Link
+              href={partner.profileHref}
+              className="inline-flex items-center gap-1 rounded-full bg-green-700/90 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-green-800"
+            >
+              Profili tam bax
+              <ArrowUpRight size={12} aria-hidden />
+            </Link>
+          ) : (
+            <span className="text-[11px] font-bold text-green-700 opacity-0 transition-all duration-300 group-hover:opacity-100">
+              Profili tam bax →
+            </span>
+          )}
         </div>
       </div>
     </article>

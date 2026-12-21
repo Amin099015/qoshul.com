@@ -78,6 +78,8 @@ async function getPartners(): Promise<PartnerProfileData[]> {
       amenities: parseJsonArray(p.application?.amenitiesJson ?? fallbackVenue?.amenitiesJson),
       photos: parseJsonArray(p.application?.photosJson ?? fallbackVenue?.photosJson),
       fleetDescription: p.application?.fleetDescription ?? null,
+      // Tam profil keçidi: məkan → /mekan/:id, tur şirkəti → /tur/:id
+      profileHref: p.type === "VENUE" ? (fallbackVenue ? `/mekan/${fallbackVenue.id}` : null) : `/tur/${p.id}`,
       stats: { activeTours: p.tours.length, availableSeats, venues: p.venues.length },
     };
   });

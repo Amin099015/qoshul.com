@@ -1,9 +1,15 @@
 "use client";
 
+// Vitrin kartları — Canlı Turlar / Məkanlar (/turlar, /mekanlar).
+// Kart üzərində YEGANƏ satış düyməsi: "Qoshul tətbiqində aç" — 'Al'/'Səbətə at' QADAĞANDIR.
+// Bundan əlavə: "Profili tam bax" keçidi (ictimai tam profil səhifəsinə) və
+// 3-lü xəritə seçimi (Google Maps / Apple Maps / OpenStreetMap) düyməsi.
 import { useState } from "react";
-import { BadgeCheck, Bus, UtensilsCrossed } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, BadgeCheck, Bus, MapPin, UtensilsCrossed } from "lucide-react";
 import { Badge } from "@/components/ui/kit";
 import { AppOpenModal } from "./AppOpenModal";
+import { MapChooser } from "./MapChooser";
 import { fmtAzn, fmtDate, fmtTime } from "@/lib/utils";
 
 export interface TourCardData {
@@ -19,6 +25,9 @@ export interface TourCardData {
   categoryLabel?: string;
   availableSeats: number;
   totalSeats: number;
+  // Toplanış nöqtəsinin xəritə konumu (3-lü xəritə seçimi üçün)
+  lat: number | null;
+  lng: number | null;
 }
 
 export interface VenueCardData {
@@ -33,6 +42,9 @@ export interface VenueCardData {
   closeTime: string;
   coverUrl: string | null;
   availableSeats: number;
+  // Xəritə konumu (3-lü xəritə seçimi üçün)
+  lat: number | null;
+  lng: number | null;
 }
 
 // Kart üzərində YEGANƏ düymə: "Qoshul tətbiqində aç" — 'Al'/'Səbətə at' QADAĞANDIR.
@@ -42,6 +54,7 @@ const VENUE_LOCATION_LABELS: Record<string, string> = {
   BOTH: "Hər ikisi",
   SEASONAL: "Mövsümi",
 };
+
 export function TourCard({ tour }: { tour: TourCardData }) {
   const [modal, setModal] = useState(false);
   const scarce = tour.availableSeats > 0 && tour.availableSeats <= 4;
@@ -93,12 +106,30 @@ export function TourCard({ tour }: { tour: TourCardData }) {
             <span className="text-xs font-semibold text-green-700">{tour.availableSeats}/{tour.totalSeats} boş</span>
           )}
         </div>
-        <button
-          onClick={() => setModal(true)}
-          className="mt-1 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
-        >
-          Qoshul tətbiqində aç
-        </button>
+
+        {/* Xəritə — toplanış nöqtəsi: 3-lü seçim (Google / Apple / OSM) */}
+        {tour.lat != null && tour.lng != null && (
+          <MapChooser
+            target={{ lat: tour.lat, lng: tour.lng, name: tour.title }}
+            label="Toplanış nöqtəsi — xəritədə"
+          />
+        )}
+
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <Link
+            href={`/tur/${tour.id}`}
+            className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-700"
+          >
+            Profili tam bax
+            <ArrowUpRight size={14} aria-hidden />
+          </Link>
+          <button
+            onClick={() => setModal(true)}
+            className="rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
+          >
+            Tətbiqdə aç
+          </button>
+        </div>
       </div>
 
       <AppOpenModal open={modal} onClose={() => setModal(false)} itemId={tour.id} itemType="tour" title={tour.title} />
@@ -149,12 +180,30 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
           </Badge>
           {scarce && <Badge tone="orange">Az yer qaldı</Badge>}
         </div>
-        <button
-          onClick={() => setModal(true)}
-          className="mt-1 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
-        >
-          Qoshul tətbiqində aç
-        </button>
+
+        {/* Xəritə konumu — 3-lü seçim (Google / Apple / OSM) */}
+        {venue.lat != null && venue.lng != null && (
+          <MapChooser
+            target={{ lat: venue.lat, lng: venue.lng, name: venue.name }}
+            label="Ünvan — xəritədə"
+          />
+        )}
+
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <Link
+            href={`/mekan/${venue.id}`}
+            className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-700"
+          >
+            Profili tam bax
+            <ArrowUpRight size={14} aria-hidden />
+          </Link>
+          <button
+            onClick={() => setModal(true)}
+            className="rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800"
+          >
+            Tətbiqdə aç
+          </button>
+        </div>
       </div>
 
       <AppOpenModal open={modal} onClose={() => setModal(false)} itemId={venue.id} itemType="venue" title={venue.name} />

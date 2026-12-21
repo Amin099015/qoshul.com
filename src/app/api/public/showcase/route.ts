@@ -69,6 +69,9 @@ export async function GET(req: Request) {
     coverUrl: t.coverUrl,
     totalSeats: t.busLayout?.totalSeats ?? 0,
     availableSeats: t.seats.filter((s) => s.status === "AVAILABLE").length,
+    // Toplanış nöqtəsi — 3-lü xəritə seçimi üçün
+    lat: t.startLat ?? null,
+    lng: t.startLng ?? null,
   }));
 
   const venuePayload = venues.map((v) => ({
@@ -83,6 +86,9 @@ export async function GET(req: Request) {
     closeTime: v.closeTime,
     coverUrl: v.photosJson ? JSON.parse(v.photosJson)[0] ?? null : null,
     availableSeats: v.currentAvailableSeats,
+    // Xəritə konumu — 3-lü xəritə seçimi üçün
+    lat: v.lat ?? null,
+    lng: v.lng ?? null,
   }));
 
   return NextResponse.json(

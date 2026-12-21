@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, BusFront, CalendarDays, Flag, MapPin, Route, Undo2, Users, X } from "lucide-react";
 import { Button, Alert, inputCls, Modal, Badge, StatusBadge } from "@/components/ui/kit";
 import { SeatMap } from "./SeatMap";
+import { DepositSettingsCard } from "./DepositSettingsCard";
 import { TOUR_CATEGORIES, CITIES, STATUS_LABELS } from "@/lib/constants";
 import { fmtAzn, fmtDateTime } from "@/lib/utils";
 
@@ -153,6 +154,9 @@ export function ToursClient() {
         </div>
         <Button onClick={() => setModal(true)} size="lg">+ Yeni tur yarat</Button>
       </div>
+
+      {/* Tur rezervasiyası üçün depozit tələbi — Ayarlar'dan buraya köçürülüb */}
+      <DepositSettingsCard partnerType="TOUR" />
 
       {/* Bütün aktiv avtobuslar — vahid siyahı */}
       {activeBuses.length > 0 && (

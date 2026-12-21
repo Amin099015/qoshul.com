@@ -1,12 +1,14 @@
 "use client";
 
 // Məkan & Masa İdarəetməsi — /panel/mekan (Bölmə 7.3)
-// Canlı doluluq sliderı (+/- düymələri), zonalar, kampaniya elanları.
+// Canlı doluluq sliderı (+/- düymələri), zonalar, kampaniya elanları və
+// KABİNETLƏR VƏ MASALAR üzrə fərdi idarəetmə (status + fərdi depozit + plan görünüşü).
 import { useCallback, useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Button, Alert, inputCls, Badge, Modal } from "@/components/ui/kit";
 import { AMENITIES } from "@/lib/constants";
 import { fmtDateTime } from "@/lib/utils";
+import { SpacesManager } from "./SpacesManager";
 
 interface Zone { id: string; name: string; totalTables: number; availableTables: number }
 interface Campaign { id: string; title: string; description?: string | null; kind: string; startAt: string | null; status: string; createdAt: string }
@@ -100,7 +102,9 @@ export function VenueClient() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900">Məkan & Masa idarəetməsi</h1>
-        <p className="mt-1 text-sm text-slate-500">Boş yer sayını yenilə — dərhal tətbiqdə görünür. Zonalar ayrı-ayrı idarə olunur.</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Boş yer sayı, zonalar, masaların və kabinetlərin fərdi idarəetməsi (status + depozit) — hamısı burada.
+        </p>
       </div>
 
       {msg && <Alert tone={msg.ok ? "success" : "error"}>{msg.text}</Alert>}
@@ -201,6 +205,9 @@ export function VenueClient() {
           </div>
         );
       })}
+
+      {/* Kabinetlər və Masalar — fərdi idarəetmə (status + fərdi depozit + plan görünüşü) */}
+      <SpacesManager />
 
       {/* Kampaniya modalı */}
       <Modal open={!!campaignModal} onClose={() => setCampaignModal(null)} title={`Kampaniya elan et — ${campaignModal?.name}`}>

@@ -26,7 +26,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Yönləndirilən müştəri üzrə qəpik ödənişi necə hesablanır?",
-    a: "Abunə paketinizə əlavə olaraq, Qoshul tətbiqi vasitəsilə sizə yönləndirilən hər real müştəri üçün paketinizə uyğun qəpik ödənişi tətbiq olunur. Məkanlarda: Standart 20, Plus 30, Pro / VIP Premium 50 qəpik; tur şirkətlərində: Standart (Pulsuz) 20, Pro 40, VIP / Premium 60 qəpik. Tətbiqdən gəlməyən, öz qonaqlarınız üçün ödəniş yoxdur — hesablamaya yalnız tətbiq üzərindən təsdiqlənmiş real yönləndirmələr daxildir.",
+    a: "Abunə paketinizə əlavə olaraq, Qoshul tətbiqi vasitəsilə sizə yönləndirilən hər real müştəri üçün paketinizə uyğun qəpik ödənişi tətbiq olunur. Qiymət siyasəti məkanlar və tur şirkətləri üçün tam eynidir: Standart (0 AZN/ay) 50 qəpik, Plus (25 AZN/ay) 40 qəpik, Pro / VIP Premium (50 AZN/ay) 50 qəpik. Tətbiqdən gəlməyən, öz qonaqlarınız üçün ödəniş yoxdur — hesablamaya yalnız tətbiq üzərindən təsdiqlənmiş real yönləndirmələr daxildir.",
   },
   {
     q: "Avtobus oturacaq xəritəsi necə idarə olunur?",

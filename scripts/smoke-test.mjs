@@ -306,8 +306,8 @@ async function main() {
   const tourLeads = (pricingBody?.tour ?? []).map((p) => p.perLeadQapik);
   check(
     "pricing-sync",
-    "Qiymətlər vahiddir: məkan 0/25/50 + 20/30/50, tur 0/25/50 + 20/40/60",
-    JSON.stringify(venuePrices) === "[0,25,50]" && JSON.stringify(venueLeads) === "[20,30,50]" && JSON.stringify(tourPrices) === "[0,25,50]" && JSON.stringify(tourLeads) === "[20,40,60]",
+    "Qiymətlər vahiddir (məkan = tur): 0/25/50 AZN + 50/40/50 qəpik",
+    JSON.stringify(venuePrices) === "[0,25,50]" && JSON.stringify(venueLeads) === "[50,40,50]" && JSON.stringify(tourPrices) === "[0,25,50]" && JSON.stringify(tourLeads) === "[50,40,50]",
     JSON.stringify({ venuePrices, venueLeads, tourPrices, tourLeads })
   );
 

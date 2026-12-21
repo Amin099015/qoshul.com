@@ -2,11 +2,12 @@
 
 // Ayarlar — /panel/ayarlar
 // Şirkət/məkan məlumatlarının redaktəsi (masa sayı, tutum, sahə, xüsusiyyətlər, iş saatları),
-// depozit standartları, bildirişlər və şifrə/təhlükəsizlik.
+// bildirişlər və şifrə/təhlükəsizlik.
+// Qeyd: depozit idarəetməsi buradan ÇIXARILIB — masalar/kabinetlər üzrə fərdi depozit
+// «Məkan & Masa» (/panel/mekan), tur depoziti isə «Tur & Avtobus» (/panel/turlar) bölməsindədir.
 import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, Save, Settings, ShieldCheck } from "lucide-react";
 import { Button, Alert, inputCls, Badge } from "@/components/ui/kit";
-import { DepositSettingsCard } from "@/components/panel/DepositSettingsCard";
 import { AMENITIES, VENUE_LOCATION_TYPES } from "@/lib/constants";
 
 interface VenueSettings {
@@ -122,7 +123,7 @@ export function SettingsPageClient({ partnerName, partnerType }: { partnerName: 
           <Settings size={24} className="text-green-700" aria-hidden /> Ayarlar
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Şirkət/məkan məlumatları, depozit standartları, bildirişlər və şifrə/təhlükəsizlik.
+          Şirkət/məkan məlumatları, bildirişlər və şifrə/təhlükəsizlik.
         </p>
       </div>
 
@@ -204,9 +205,6 @@ export function SettingsPageClient({ partnerName, partnerType }: { partnerName: 
           </div>
         </div>
       )}
-
-      {/* Depozit standartları */}
-      <DepositSettingsCard partnerType={partnerType} />
 
       {/* Şifrə / təhlükəsizlik */}
       <div className="max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
